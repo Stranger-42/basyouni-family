@@ -15,7 +15,7 @@ button{background:#80603d;color:white;border:0;padding:11px 17px;border-radius:7
 button:disabled{opacity:.5;cursor:not-allowed}
 .red{background:#a43e35}
 .item{border:1px solid #ddd;padding:13px;border-radius:9px;margin:10px 0}
-.msg{padding:10px;background:#eee;border-radius:7px;margin:10px 0}
+.msg{padding:10px;background:#eee;border-radius:7px;margin:10px 0;min-height:20px}
 .hidden{display:none}
 a{color:#795b3c}
 </style>
@@ -32,7 +32,7 @@ a{color:#795b3c}
 <h2>دخول المدير</h2>
 <input id="email" type="email" placeholder="البريد الإلكتروني">
 <input id="password" type="password" placeholder="كلمة المرور">
-<button onclick="login()">دخول</button>
+<button id="loginBtn" onclick="login()">دخول</button>
 <div id="loginMsg" class="msg"></div>
 </div>
 
@@ -73,378 +73,380 @@ a{color:#795b3c}
 </main>
 
 <script>
-const SUPABASE_URL="https://fxrbuhabmifjetuieqtx.supabase.co";
-const SUPABASE_KEY="sb_publishable_Ila9gApHxn5YKSw1Y_W-UA_8T90-mUH";
+const SUPABASE_URL = "https://fxrbuhabmifjetuieqtx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Ila9gApHxn5YKSw1Y_W-UA_8T90-mUH";
 
-let db=null;
-let dbPromise=null;
-let members=[];
-const processing=new Set();
+let db = null;
+let dbPromise = null;
+let members = [];
+const processing = new Set();
 
-async function getDb(){
- if(db) return db;
-
- if(!dbPromise){
- dbPromise=import("https://esm.sh/@supabase/supabase-js@2?bundle")
-   .then(({createClient})=>{
-    db=createClient(SUPABASE_URL,SUPABASE_KEY);
-    return db;
-   })
-   .catch(error=>{
-    dbPromise=null;
-    throw error;
-   });
- }
-
- return await dbPromise;
+function normalizeId(val) {
+  if (val === null || val === undefined || val === "") return null;
+  const str = String(val).trim();
+  if (/^\d+$/.test(str)) {
+    const num = Number(str);
+    return Number.isSafeInteger(num) ? num : str;
+  }
+  return str;
 }
 
-function safe(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
-  "&":"&amp;",
-  "<":"&lt;",
-  ">":"&gt;",
-  '"':"&quot;",
-  "'":"&#39;"
- }[c]));
-}
+async function getDb() {
+  if (db) return db;
 
-async function login(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const msg=document.getElementById("loginMsg");
- const btn=document.querySelector("#login button");
-
- if(!email||!password){
-  msg.textContent="أدخل البريد الإلكتروني وكلمة المرور.";
-  return;
- }
-
- btn.disabled=true;
- btn.textContent="جارٍ التحقق...";
- msg.textContent="يتم الاتصال...";
-
- try{
-  const client=await getDb();
-  const {error}=await client.auth.signInWithPassword({email,password});
-
-  if(error){
-   msg.textContent="خطأ في الدخول: "+error.message;
-   return;
+  if (!dbPromise) {
+    dbPromise = import("https://esm.sh/@supabase/supabase-js@2?bundle")
+      .then(({ createClient }) => {
+        db = createClient(SUPABASE_URL, SUPABASE_KEY);
+        return db;
+      })
+      .catch(error => {
+        dbPromise = null;
+        throw error;
+      });
   }
 
-  await start();
-
- }catch(error){
-  msg.textContent="خطأ في الاتصال: "+error.message;
-
- }finally{
-  btn.disabled=false;
-  btn.textContent="دخول";
- }
+  return await dbPromise;
 }
 
-async function start(){
- const client=await getDb();
- const {data:{user},error:userError}=await client.auth.getUser();
-
- if(userError||!user){
-  document.getElementById("loginMsg").textContent="يرجى تسجيل الدخول.";
-  return;
- }
-
- const {data,error}=await client.rpc("is_family_admin");
-if(error){
-  document.getElementById("loginMsg").textContent=
-   "خطأ التحقق: "+error.message+
-   " | user_id: "+user.id;
-  return;
+function safe(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
 }
 
-if(data!==true){
-  document.getElementById("loginMsg").textContent=
-   "الحساب دخل بنجاح، لكن ليس لديه صلاحية مدير. "+
-   "user_id: "+user.id+
-   " | نتيجة التحقق: "+String(data);
-  return;
-}
- 
- }
+async function login() {
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+  const msg = document.getElementById("loginMsg");
+  const btn = document.getElementById("loginBtn");
 
- document.getElementById("login").classList.add("hidden");
- document.getElementById("panel").classList.remove("hidden");
-
- await loadAll();
-}
-
-async function loadAll(){
- await loadMembers();
- await loadRequests();
-}
-
-async function loadMembers(){
- const client=await getDb();
-
- const {data,error}=await client
-  .from("family_members")
-  .select("id,full_name,parent_id")
-  .order("full_name");
-
- if(error){
-  alert("خطأ تحميل الأسماء: "+error.message);
-  return;
- }
-
- members=data||[];
-
- let options='<option value="">اختر الأب</option>';
-
- members.forEach(m=>{
-  options+=`<option value="${m.id}">${safe(m.full_name)}</option>`;
- });
-
- document.getElementById("newParent").innerHTML=options;
-
- document.getElementById("editPerson").innerHTML=
-  '<option value="">اختر الفرد</option>'+
-  members.map(m=>
-   `<option value="${m.id}">${safe(m.full_name)}</option>`
-  ).join("");
-}
-
-async function loadRequests(){
- const client=await getDb();
- const area=document.getElementById("requests");
-
- area.textContent="جار تحميل الطلبات...";
-
- const {data,error}=await client
-  .from("family_suggestions")
-  .select("id,full_name,parent_id,note,status")
-  .eq("status","pending")
-  .order("id");
-
- if(error){
-  area.textContent="تعذر تحميل الطلبات: "+error.message;
-  return;
- }
-
- if(!data||data.length===0){
-  area.textContent="لا توجد طلبات معلقة.";
-  return;
- }
-
- area.innerHTML="";
-
- data.forEach(s=>{
-  const parent=members.find(m=>String(m.id)===String(s.parent_id));
-
-  const div=document.createElement("div");
-  div.className="item";
-
-  const name=document.createElement("b");
-  name.textContent=s.full_name;
-
-  const p=document.createElement("p");
-  p.textContent="الأب: "+(parent?parent.full_name:"غير معروف");
-
-  const note=document.createElement("p");
-  note.textContent=s.note||"";
-
-  const yes=document.createElement("button");
-  yes.textContent="موافقة وإضافة";
-  yes.onclick=()=>approve(s.id,yes,no);
-
-  const no=document.createElement("button");
-  no.textContent="رفض";
-  no.className="red";
-  no.onclick=()=>reject(s.id,yes,no);
-
-  div.append(name,p,note,yes,no);
-  area.appendChild(div);
- });
-}
-
-async function approve(id,yes,no){
- const key=String(id);
-
- if(processing.has(key)) return;
- processing.add(key);
-
- yes.disabled=true;
- no.disabled=true;
- yes.textContent="جارٍ التنفيذ...";
-
- try{
-  const client=await getDb();
-
-  const {data:s,error:e}=await client
-   .from("family_suggestions")
-   .select("*")
-   .eq("id",id)
-   .single();
-
-  if(e) throw e;
-
-  if(s.status!=="pending"){
-   alert("تمت معالجة هذا الطلب مسبقاً.");
-   await loadAll();
-   return;
+  if (!email || !password) {
+    msg.textContent = "أدخل البريد الإلكتروني وكلمة المرور.";
+    return;
   }
 
-  const {error:insertError}=await client
-   .from("family_members")
-   .insert({
-    full_name:s.full_name,
-    parent_id:s.parent_id
-   });
+  btn.disabled = true;
+  btn.textContent = "جارٍ التحقق...";
+  msg.textContent = "يتم الاتصال...";
 
-  if(insertError) throw insertError;
+  try {
+    const client = await getDb();
+    const { error } = await client.auth.signInWithPassword({ email, password });
 
-  const {error:updateError}=await client
-   .from("family_suggestions")
-   .update({status:"approved"})
-   .eq("id",id);
+    if (error) {
+      msg.textContent = "خطأ في الدخول: " + error.message;
+      return;
+    }
 
-  if(updateError){
-   alert("أضيف الاسم، لكن تعذر تحديث حالة الطلب: "+updateError.message);
-   await loadAll();
-   return;
+    await start();
+  } catch (error) {
+    msg.textContent = "خطأ في الاتصال: " + error.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "دخول";
   }
+}
+
+async function start() {
+  const client = await getDb();
+  const { data: { user }, error: userError } = await client.auth.getUser();
+
+  if (userError || !user) {
+    document.getElementById("loginMsg").textContent = "يرجى تسجيل الدخول.";
+    return;
+  }
+
+  const { data, error } = await client.rpc("is_family_admin");
+
+  if (error) {
+    document.getElementById("loginMsg").textContent =
+      "خطأ التحقق: " + error.message +
+      " | user_id: " + user.id;
+    return;
+  }
+
+  if (data !== true) {
+    document.getElementById("loginMsg").textContent =
+      "الحساب دخل بنجاح، لكن ليس لديه صلاحية مدير. " +
+      "user_id: " + user.id +
+      " | نتيجة التحقق: " + String(data);
+    return;
+  }
+
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("panel").classList.remove("hidden");
 
   await loadAll();
-  alert("تمت الموافقة وإضافة الاسم بنجاح.");
-
- }catch(error){
-  alert("تعذر تنفيذ الطلب: "+error.message);
-  yes.disabled=false;
-  no.disabled=false;
-  yes.textContent="موافقة وإضافة";
-
- }finally{
-  processing.delete(key);
- }
 }
 
-async function reject(id,yes,no){
- const key=String(id);
-
- if(processing.has(key)) return;
- if(!confirm("هل تريد رفض الطلب؟")) return;
-
- processing.add(key);
- yes.disabled=true;
- no.disabled=true;
- no.textContent="جارٍ التنفيذ...";
-
- try{
-  const client=await getDb();
-
-  const {error}=await client
-   .from("family_suggestions")
-   .update({status:"rejected"})
-   .eq("id",id)
-   .eq("status","pending");
-
-  if(error) throw error;
-
+async function loadAll() {
+  await loadMembers();
   await loadRequests();
-
- }catch(error){
-  alert("تعذر رفض الطلب: "+error.message);
-  yes.disabled=false;
-  no.disabled=false;
-  no.textContent="رفض";
-
- }finally{
-  processing.delete(key);
- }
 }
 
-async function addMember(){
- const name=document.getElementById("newName").value.trim();
- const parent=Number(document.getElementById("newParent").value);
- const msg=document.getElementById("addMsg");
+async function loadMembers() {
+  const client = await getDb();
 
- if(!name||!parent){
-  msg.textContent="اكتب الاسم واختر الأب.";
-  return;
- }
+  const { data, error } = await client
+    .from("family_members")
+    .select("id,full_name,parent_id")
+    .order("full_name");
 
- try{
-  const client=await getDb();
+  if (error) {
+    alert("خطأ تحميل الأسماء: " + error.message);
+    return;
+  }
 
-  const {error}=await client
-   .from("family_members")
-   .insert({full_name:name,parent_id:parent});
+  members = data || [];
 
-  if(error) throw error;
+  const optionsHtml = members
+    .map(m => `<option value="${safe(m.id)}">${safe(m.full_name)}</option>`)
+    .join("");
 
-  document.getElementById("newName").value="";
-  msg.textContent="تمت الإضافة بنجاح.";
+  document.getElementById("newParent").innerHTML =
+    '<option value="">اختر الأب</option>' + optionsHtml;
 
-  await loadMembers();
+  document.getElementById("editPerson").innerHTML =
+    '<option value="">اختر الفرد</option>' + optionsHtml;
 
- }catch(error){
-  msg.textContent="تعذرت الإضافة: "+error.message;
- }
+  document.getElementById("editName").value = "";
 }
 
-async function editMember(){
- const id=Number(document.getElementById("editPerson").value);
- const name=document.getElementById("editName").value.trim();
- const msg=document.getElementById("editMsg");
+async function loadRequests() {
+  const client = await getDb();
+  const area = document.getElementById("requests");
 
- if(!id||!name){
-  msg.textContent="اختر الفرد واكتب الاسم الجديد.";
-  return;
- }
+  area.textContent = "جار التحميل...";
 
- try{
-  const client=await getDb();
+  const { data, error } = await client
+    .from("family_suggestions")
+    .select("id,full_name,parent_id,note,status")
+    .eq("status", "pending")
+    .order("id");
 
-  const {error}=await client
-   .from("family_members")
-   .update({full_name:name})
-   .eq("id",id);
+  if (error) {
+    area.textContent = "تعذر تحميل الطلبات: " + error.message;
+    return;
+  }
 
-  if(error) throw error;
+  if (!data || data.length === 0) {
+    area.textContent = "لا توجد طلبات معلقة.";
+    return;
+  }
 
-  msg.textContent="تم تعديل الاسم بنجاح.";
-  await loadMembers();
+  area.innerHTML = "";
 
- }catch(error){
-  msg.textContent="تعذر تعديل الاسم: "+error.message;
- }
+  data.forEach(s => {
+    const parent = members.find(m => String(m.id) === String(s.parent_id));
+
+    const div = document.createElement("div");
+    div.className = "item";
+
+    const name = document.createElement("b");
+    name.textContent = s.full_name;
+
+    const p = document.createElement("p");
+    p.textContent = "الأب: " + (parent ? parent.full_name : "غير معروف");
+
+    const note = document.createElement("p");
+    note.textContent = s.note || "";
+
+    const yes = document.createElement("button");
+    yes.textContent = "موافقة وإضافة";
+
+    const no = document.createElement("button");
+    no.textContent = "رفض";
+    no.className = "red";
+
+    yes.onclick = () => approve(s.id, yes, no);
+    no.onclick = () => reject(s.id, yes, no);
+
+    div.append(name, p, note, yes, no);
+    area.appendChild(div);
+  });
 }
 
-document.getElementById("editPerson").onchange=function(){
- const m=members.find(x=>String(x.id)===this.value);
- document.getElementById("editName").value=m?m.full_name:"";
+async function approve(id, yes, no) {
+  const key = String(id);
+  if (processing.has(key)) return;
+  processing.add(key);
+
+  const prevYesText = yes.textContent;
+  yes.disabled = true;
+  no.disabled = true;
+  yes.textContent = "جارٍ التنفيذ...";
+
+  try {
+    const client = await getDb();
+
+    const { data: s, error: e } = await client
+      .from("family_suggestions")
+      .select("*")
+      .eq("id", id)
+      .single();
+
+    if (e) throw e;
+
+    if (!s || s.status !== "pending") {
+      alert("تمت معالجة هذا الطلب مسبقاً.");
+      await loadAll();
+      return;
+    }
+
+    const { error: insertError } = await client
+      .from("family_members")
+      .insert({
+        full_name: s.full_name,
+        parent_id: normalizeId(s.parent_id)
+      });
+
+    if (insertError) throw insertError;
+
+    const { error: updateError } = await client
+      .from("family_suggestions")
+      .update({ status: "approved" })
+      .eq("id", id)
+      .eq("status", "pending");
+
+    if (updateError) {
+      alert("أضيف الاسم، لكن تعذر تحديث حالة الطلب: " + updateError.message);
+      await loadAll();
+      return;
+    }
+
+    await loadAll();
+    alert("تمت الموافقة وإضافة الاسم بنجاح.");
+  } catch (error) {
+    alert("تعذر تنفيذ الطلب: " + error.message);
+    yes.disabled = false;
+    no.disabled = false;
+    yes.textContent = prevYesText;
+  } finally {
+    processing.delete(key);
+  }
+}
+
+async function reject(id, yes, no) {
+  const key = String(id);
+  if (processing.has(key)) return;
+  if (!confirm("هل تريد رفض الطلب؟")) return;
+
+  processing.add(key);
+  const prevNoText = no.textContent;
+  yes.disabled = true;
+  no.disabled = true;
+  no.textContent = "جارٍ التنفيذ...";
+
+  try {
+    const client = await getDb();
+
+    const { error } = await client
+      .from("family_suggestions")
+      .update({ status: "rejected" })
+      .eq("id", id)
+      .eq("status", "pending");
+
+    if (error) throw error;
+
+    await loadRequests();
+  } catch (error) {
+    alert("تعذر رفض الطلب: " + error.message);
+    yes.disabled = false;
+    no.disabled = false;
+    no.textContent = prevNoText;
+  } finally {
+    processing.delete(key);
+  }
+}
+
+async function addMember() {
+  const name = document.getElementById("newName").value.trim();
+  const rawParent = document.getElementById("newParent").value;
+  const parent = normalizeId(rawParent);
+  const msg = document.getElementById("addMsg");
+
+  if (!name || !parent) {
+    msg.textContent = "اكتب الاسم واختر الأب.";
+    return;
+  }
+
+  try {
+    const client = await getDb();
+
+    const { error } = await client
+      .from("family_members")
+      .insert({ full_name: name, parent_id: parent });
+
+    if (error) throw error;
+
+    document.getElementById("newName").value = "";
+    msg.textContent = "تمت الإضافة بنجاح.";
+
+    await loadMembers();
+  } catch (error) {
+    msg.textContent = "تعذرت الإضافة: " + error.message;
+  }
+}
+
+async function editMember() {
+  const rawId = document.getElementById("editPerson").value;
+  const id = normalizeId(rawId);
+  const name = document.getElementById("editName").value.trim();
+  const msg = document.getElementById("editMsg");
+
+  if (!id || !name) {
+    msg.textContent = "اختر الفرد واكتب الاسم الجديد.";
+    return;
+  }
+
+  try {
+    const client = await getDb();
+
+    const { error } = await client
+      .from("family_members")
+      .update({ full_name: name })
+      .eq("id", id);
+
+    if (error) throw error;
+
+    msg.textContent = "تم تعديل الاسم بنجاح.";
+    await loadMembers();
+  } catch (error) {
+    msg.textContent = "تعذر تعديل الاسم: " + error.message;
+  }
+}
+
+document.getElementById("editPerson").onchange = function () {
+  const m = members.find(x => String(x.id) === this.value);
+  document.getElementById("editName").value = m ? m.full_name : "";
 };
 
-async function logout(){
- try{
-  const client=await getDb();
-  await client.auth.signOut();
-  location.reload();
- }catch(error){
-  alert("تعذر تسجيل الخروج: "+error.message);
- }
+async function logout() {
+  try {
+    const client = await getDb();
+    await client.auth.signOut();
+    location.reload();
+  } catch (error) {
+    alert("تعذر تسجيل الخروج: " + error.message);
+  }
 }
 
-(async()=>{
- try{
-  const client=await getDb();
-  const {data:{session},error}=await client.auth.getSession();
+(async () => {
+  try {
+    const client = await getDb();
+    const { data: { session }, error } = await client.auth.getSession();
 
-  if(error) throw error;
-  if(session) await start();
-
- }catch(error){
-  document.getElementById("loginMsg").textContent=
-   "تعذر الاتصال: "+error.message;
- }
+    if (error) throw error;
+    if (session) await start();
+  } catch (error) {
+    document.getElementById("loginMsg").textContent =
+      "تعذر الاتصال: " + error.message;
+  }
 })();
 </script>
 
