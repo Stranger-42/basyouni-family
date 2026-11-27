@@ -80,7 +80,10 @@ async function login(){
  btn.disabled=true;
  btn.textContent="جارٍ التحقق...";
  msg.textContent="يتم الاتصال بحساب المدير...";
-
+if (typeof db === "undefined" || !db || !db.auth) {
+ msg.textContent = "فحص الاتصال: db=" + typeof db + " | auth=" + (db ? typeof db.auth : "غير موجود");
+ return;
+}
  try {
   const {error}=await db.auth.signInWithPassword({email,password});
   if(error){
