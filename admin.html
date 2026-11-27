@@ -69,7 +69,7 @@ button{background:#80603d;color:white;border:0;padding:11px 17px;border-radius:7
 <script>
 const URL="https://fxrbuhabmifjetuieqtx.supabase.co";
 const KEY="sb_publishable_Ila9gApHxn5YKSw1Y_W-UA_8T90-mUH";
-const db=window.supabase.createClient(URL,KEY);
+var db=window.supabase.createClient(URL,KEY);
 let members=[];
 async function login(){
  const email=document.getElementById("email").value.trim();
