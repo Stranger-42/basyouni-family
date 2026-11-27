@@ -85,7 +85,7 @@ async function getDb(){
  if(db) return db;
 
  if(!dbPromise){
-  dbPromise=import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm")
+ dbPromise=import("https://esm.sh/@supabase/supabase-js@2?bundle")
    .then(({createClient})=>{
     db=createClient(SUPABASE_URL,SUPABASE_KEY);
     return db;
