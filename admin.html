@@ -4,8 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>إدارة عائلة بسيوني</title>
- <script src="https://unpkg.com/@supabase/supabase-js@2.50.0/dist/umd/supabase.js"></script>
+<title>إدارة عائلة بسيوني</title> 
 <style>
 body{font-family:Tahoma,Arial;background:#f6f1e8;color:#352d25;margin:0}
 header{background:#49392c;color:white;text-align:center;padding:25px}
@@ -69,7 +68,8 @@ button{background:#80603d;color:white;border:0;padding:11px 17px;border-radius:7
 <script>
 const URL="https://fxrbuhabmifjetuieqtx.supabase.co";
 const KEY="sb_publishable_Ila9gApHxn5YKSw1Y_W-UA_8T90-mUH";
-var db=window.supabase.createClient(URL,KEY);
+var db;
+var dbReady = import("https://esm.sh/@supabase/supabase-js@2").then(({createClient}) => db = createClient(URL,KEY));
 let members=[];
 async function login(){
  const email=document.getElementById("email").value.trim();
@@ -80,11 +80,15 @@ async function login(){
  btn.disabled=true;
  btn.textContent="جارٍ التحقق...";
  msg.textContent="يتم الاتصال بحساب المدير...";
-if (typeof db === "undefined" || !db || !db.auth) {
- msg.textContent = "فحص الاتصال: db=" + typeof db + " | auth=" + (db ? typeof db.auth : "غير موجود");
+try {
+ await dbReady;
+
+} catch(e) {
+ msg.textContent = "تعذر تحميل المكتبة: " + e.message;
+ btn.disabled=false;
+ btn.textContent="دخول";
  return;
-}
- try {
+} try {
   const {error}=await db.auth.signInWithPassword({email,password});
   if(error){
    msg.textContent="خطأ في الدخول: "+error.message;
@@ -210,11 +214,16 @@ function safe(s){
 async function logout(){
  await db.auth.signOut();location.reload();
 }
-
 (async()=>{
- const {data:{session}}=await db.auth.getSession();
- if(session)await start();
+ try {
+  await dbReady;
+  const {data:{session}}=await db.auth.getSession();
+  if(session) await start();
+ } catch(e) {
+  document.getElementById("loginMsg").textContent="تعذر تحميل المكتبة: "+e.message;
+ }
 })();
+
 </script>
 </body>
 </html>
