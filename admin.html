@@ -73,12 +73,30 @@ const db=window.supabase.createClient(URL,KEY);
 let members=[];
 
 async function login(){
+ 
+async function login(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
  const msg=document.getElementById("loginMsg");
- const {error}=await db.auth.signInWithPassword({email,password});
- if(error){msg.textContent="تعذر الدخول: "+error.message;return;}
- await start();
+ const btn=document.querySelector("#login button");
+
+ btn.disabled=true;
+ btn.textContent="جارٍ التحقق...";
+ msg.textContent="يتم الاتصال بحساب المدير...";
+
+ try {
+  const {error}=await db.auth.signInWithPassword({email,password});
+  if(error){
+   msg.textContent="خطأ في الدخول: "+error.message;
+   return;
+  }
+  await start();
+ } catch(e) {
+  msg.textContent="خطأ في الاتصال: "+e.message;
+ } finally {
+  btn.disabled=false;
+  btn.textContent="دخول";
+ }
 }
 
 async function start(){
