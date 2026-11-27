@@ -154,12 +154,21 @@ async function start(){
  }
 
  const {data,error}=await client.rpc("is_family_admin");
-
- if(error||data!==true){
+if(error){
   document.getElementById("loginMsg").textContent=
-   "هذا الحساب غير مسجل كمدير للعائلة.";
-  await client.auth.signOut();
+   "خطأ التحقق: "+error.message+
+   " | user_id: "+user.id;
   return;
+}
+
+if(data!==true){
+  document.getElementById("loginMsg").textContent=
+   "الحساب دخل بنجاح، لكن ليس لديه صلاحية مدير. "+
+   "user_id: "+user.id+
+   " | نتيجة التحقق: "+String(data);
+  return;
+}
+ 
  }
 
  document.getElementById("login").classList.add("hidden");
