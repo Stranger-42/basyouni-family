@@ -1,0 +1,279 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عائلة بسيوني - الأردن، العقبة</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f3ec;color:#302a22;font-family:Tahoma,Arial,sans-serif}
+header{text-align:center;padding:35px 15px;background:#42372d;color:white}
+header h1{margin:0 0 10px;font-size:30px}
+header p{margin:0;color:#e6d7c1}
+main{max-width:850px;margin:25px auto;padding:0 15px}
+.panel{background:white;border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 4px 18px #0000000c}
+h2{font-size:20px;margin-top:0;color:#725638}
+input,select,textarea{width:100%;padding:13px;border:1px solid #ddd2c3;border-radius:9px;font-size:16px;margin:8px 0 14px;background:#fff}
+button{border:0;border-radius:9px;padding:12px 18px;background:#8b6a43;color:white;font-size:15px;cursor:pointer;margin:4px}
+button.secondary{background:#eee5d9;color:#493b2c}
+button:disabled{opacity:.5}
+.actions{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
+.person{margin:8px 0;padding-right:13px;border-right:2px solid #c5a77d}
+summary{cursor:pointer;padding:10px;background:#f7f3ec;border-radius:8px;font-weight:bold}
+summary:hover{background:#eee3d3}
+.leaf{padding:11px;background:#faf8f4;border-radius:8px;margin:7px 0;font-weight:bold}
+ul{list-style:none;padding-right:15px;margin:8px 0}
+#message{padding:10px;border-radius:8px;margin:10px 0;display:none}
+.error{background:#ffe9e7;color:#a3261d}
+.success{background:#e7f5e9;color:#216b30}
+.small{font-size:13px;color:#817565}
+.hidden{display:none!important}
+footer{text-align:center;padding:25px;color:#887c6b;font-size:13px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>عائلة بسيوني</h1>
+  <p>الأردن – العقبة</p>
+</header>
+
+<main>
+  <section id="loginPanel" class="panel">
+    <h2 style="text-align:center">مرحباً بكم في شجرة العائلة</h2>
+    <p style="text-align:center;color:#817565">أدخل رمز الدخول لمشاهدة شجرة عائلة بسيوني</p>
+    <form id="loginForm">
+      <input id="password" type="password" placeholder="رمز الدخول" required>
+      <button type="submit" style="width:100%">دخول</button>
+    </form>
+    <div id="loginMessage"></div>
+  </section>
+
+  <section id="familyPanel" class="hidden">
+    <div class="panel">
+      <h2>شجرة العائلة</h2>
+      <input id="search" placeholder="ابحث عن اسم...">
+      <div class="actions">
+        <button class="secondary" id="expandBtn">توسيع الكل</button>
+        <button class="secondary" id="collapseBtn">طي الكل</button>
+        <button class="secondary" id="logoutBtn">تسجيل الخروج</button>
+      </div>
+      <div id="tree">جارٍ تحميل الشجرة...</div>
+    </div>
+
+    <div class="panel">
+      <h2>اقتراح إضافة اسم</h2>
+      <p class="small">اختر الأب واكتب الاسم المقترح. ستصل الإضافة إلى المدير للمراجعة والموافقة.</p>
+      <form id="suggestForm">
+        <label>الاسم المقترح</label>
+        <input id="newName" required placeholder="اكتب الاسم">
+        <label>يكون الابن تحت</label>
+        <select id="parentSelect" required>
+          <option value="">اختر اسم الأب</option>
+        </select>
+        <label>ملاحظة (اختياري)</label>
+        <textarea id="note" rows="2" placeholder="أي توضيح إضافي"></textarea>
+        <button type="submit">إرسال الاقتراح</button>
+      </form>
+      <div id="suggestMessage"></div>
+    </div>
+  </section>
+</main>
+
+<footer>عائلة بسيوني – الأردن، العقبة</footer>
+
+<script>
+const SUPABASE_URL = "https://fxrbuhabmifjetuieqtx.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Ila9gApHxn5YKSw1Y_W-UA_8T90-mUH";
+const VIEWER_EMAIL = "family-viewer@basyouni-family.com";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let members = [];
+
+function message(id, text, type) {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = type;
+  el.style.display = "block";
+}
+
+function showFamily() {
+  document.getElementById("loginPanel").classList.add("hidden");
+  document.getElementById("familyPanel").classList.remove("hidden");
+}
+
+function showLogin() {
+  document.getElementById("familyPanel").classList.add("hidden");
+  document.getElementById("loginPanel").classList.remove("hidden");
+}
+
+async function loadFamily() {
+  const {data, error} = await db
+    .from("family_members")
+    .select("id, full_name, parent_id")
+    .order("id");
+
+  if (error) {
+    document.getElementById("tree").textContent =
+      "تعذر تحميل الشجرة. تحقق من الاتصال أو صلاحيات الدخول.";
+    console.error(error);
+    return;
+  }
+
+  members = data || [];
+  renderTree();
+  fillParents();
+}
+
+function childrenOf(parentId) {
+  return members.filter(m => m.parent_id === parentId);
+}
+
+function renderNode(person, query) {
+  const children = childrenOf(person.id);
+  const childHtml = children
+    .map(child => renderNode(child, query))
+    .filter(Boolean)
+    .join("");
+
+  const matches = person.full_name.includes(query);
+  if (query && !matches && !childHtml) return "";
+
+  const name = escapeHtml(person.full_name);
+
+  if (!children.length) {
+    return `<li class="person"><div class="leaf">${name}</div></li>`;
+  }
+
+  const open = query ? "open" : "";
+  return `<li class="person">
+    <details ${open}>
+      <summary>${name}</summary>
+      <ul>${childHtml}</ul>
+    </details>
+  </li>`;
+}
+
+function renderTree() {
+  const query = document.getElementById("search").value.trim();
+  const roots = members.filter(m => m.parent_id === null);
+  const html = roots.map(root => renderNode(root, query)).filter(Boolean).join("");
+
+  document.getElementById("tree").innerHTML =
+    html ? `<ul>${html}</ul>` : "لا توجد أسماء مطابقة للبحث.";
+}
+
+function fillParents() {
+  const select = document.getElementById("parentSelect");
+  select.innerHTML = '<option value="">اختر اسم الأب</option>';
+
+  const byId = new Map(members.map(m => [m.id, m]));
+
+  function pathOf(person) {
+    let names = [person.full_name];
+    let current = person;
+    while (current.parent_id !== null) {
+      current = byId.get(current.parent_id);
+      if (!current) break;
+      names.unshift(current.full_name);
+    }
+    return names.join(" ← ");
+  }
+
+  members.forEach(person => {
+    const option = document.createElement("option");
+    option.value = person.id;
+    option.textContent = pathOf(person);
+    select.appendChild(option);
+  });
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;",
+    '"':"&quot;", "'":"&#039;"
+  })[char]);
+}
+
+document.getElementById("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const password = document.getElementById("password").value;
+  const button = event.submitter;
+  button.disabled = true;
+
+  const {error} = await db.auth.signInWithPassword({
+    email: VIEWER_EMAIL,
+    password
+  });
+
+  button.disabled = false;
+
+  if (error) {
+    message("loginMessage", "رمز الدخول غير صحيح أو تعذر تسجيل الدخول.", "error");
+    return;
+  }
+
+  document.getElementById("password").value = "";
+  showFamily();
+  await loadFamily();
+});
+
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+  await db.auth.signOut();
+  members = [];
+  showLogin();
+});
+
+document.getElementById("search").addEventListener("input", renderTree);
+
+document.getElementById("expandBtn").addEventListener("click", () => {
+  document.querySelectorAll("#tree details").forEach(el => el.open = true);
+});
+
+document.getElementById("collapseBtn").addEventListener("click", () => {
+  document.querySelectorAll("#tree details").forEach(el => el.open = false);
+});
+
+document.getElementById("suggestForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const full_name = document.getElementById("newName").value.trim();
+  const parent_id = Number(document.getElementById("parentSelect").value);
+  const note = document.getElementById("note").value.trim();
+
+  if (!full_name || !parent_id) {
+    message("suggestMessage", "يرجى إدخال الاسم واختيار الأب.", "error");
+    return;
+  }
+
+  const {error} = await db.from("family_suggestions").insert({
+    full_name,
+    parent_id,
+    note,
+    status: "pending"
+  });
+
+  if (error) {
+    message("suggestMessage", "تعذر إرسال الاقتراح. حاول مرة أخرى.", "error");
+    console.error(error);
+    return;
+  }
+
+  message("suggestMessage", "تم إرسال اقتراحك إلى المدير للمراجعة. شكراً لك.", "success");
+  document.getElementById("suggestForm").reset();
+});
+
+async function start() {
+  const {data} = await db.auth.getSession();
+  if (data.session) {
+    showFamily();
+    await loadFamily();
+  }
+}
+
+start();
+</script>
+</body>
+</html>
