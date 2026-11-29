@@ -1,5 +1,6 @@
 -- Additive, data-preserving migration for family profiles and moderated suggestions.
--- Does not modify family-member names, branch codes, or parent links.
+-- This file is reviewed and committed only; it is NOT executed against Supabase.
+-- It does not update or delete existing names, branch codes, or parent links.
 
 begin;
 
@@ -25,15 +26,20 @@ create unique index if not exists family_member_suggestions_review_id_uidx
 create index if not exists family_member_suggestions_pending_created_idx
   on public.family_member_suggestions(status, created_at desc);
 
--- Keep existing policy set intact, but ensure RLS is enabled. Restrictive policies
--- below bound any pre-existing permissive policies to authenticated family access.
 alter table public.family_members_new enable row level security;
 alter table public.family_member_suggestions enable row level security;
 
+-- Existing policies are retained. Restrictive guards below prevent anonymous access
+-- even where an older permissive policy exists. Admin permissive policies ensure
+-- dashboard access without replacing other project policies.
 drop policy if exists family_profiles_authenticated_read_guard on public.family_members_new;
 create policy family_profiles_authenticated_read_guard
   on public.family_members_new as restrictive for select to authenticated
   using (auth.uid() is not null);
+drop policy if exists family_profiles_admin_update_access on public.family_members_new;
+create policy family_profiles_admin_update_access
+  on public.family_members_new for update to authenticated
+  using (public.is_family_admin()) with check (public.is_family_admin());
 
 drop policy if exists family_suggestions_insert_guard on public.family_member_suggestions;
 create policy family_suggestions_insert_guard
@@ -46,21 +52,45 @@ create policy family_suggestions_admin_read_guard
 drop policy if exists family_suggestions_admin_update_guard on public.family_member_suggestions;
 create policy family_suggestions_admin_update_guard
   on public.family_member_suggestions as restrictive for update to authenticated
-  using (public.is_family_admin())
-  with check (public.is_family_admin());
+  using (public.is_family_admin()) with check (public.is_family_admin());
+drop policy if exists family_suggestions_admin_read_access on public.family_member_suggestions;
+create policy family_suggestions_admin_read_access
+  on public.family_member_suggestions for select to authenticated
+  using (public.is_family_admin());
+drop policy if exists family_suggestions_admin_update_access on public.family_member_suggestions;
+create policy family_suggestions_admin_update_access
+  on public.family_member_suggestions for update to authenticated
+  using (public.is_family_admin()) with check (public.is_family_admin());
 
--- Use the already-existing private buckets. Explicitly keep them private.
+-- Keep both existing buckets private. These exact IDs are the application's buckets.
 update storage.buckets set public = false
 where id in ('family-photos-pending', 'family-photos');
 
--- Restrictive rules prevent a broader legacy permissive rule from making these
--- images public. Existing permissive policies remain in place for compatibility.
+-- Remove only policies introduced by the previous draft of this migration, then
+-- recreate compatible guards. In particular, approved-photo writes must NOT block
+-- a non-admin member from uploading to their own pending folder.
 drop policy if exists family_pending_upload_guard on storage.objects;
-create policy family_pending_upload_guard
-  on storage.objects as restrictive for insert to authenticated
+drop policy if exists family_pending_admin_read_guard on storage.objects;
+drop policy if exists family_photos_authenticated_read_guard on storage.objects;
+drop policy if exists family_photos_admin_write_guard on storage.objects;
+drop policy if exists family_pending_upload_access on storage.objects;
+drop policy if exists family_pending_admin_read_access on storage.objects;
+drop policy if exists family_approved_authenticated_read_access on storage.objects;
+drop policy if exists family_approved_admin_write_access on storage.objects;
+
+-- Restrictive rules limit any legacy permissive policies on these buckets.
+drop policy if exists family_pending_objects_guard on storage.objects;
+create policy family_pending_objects_guard
+  on storage.objects as restrictive for all to authenticated
+  using (
+    bucket_id <> 'family-photos-pending'
+    or public.is_family_admin()
+    or (storage.foldername(name))[1] = auth.uid()::text
+  )
   with check (
-    bucket_id = 'family-photos-pending'
-    and (storage.foldername(name))[1] = auth.uid()::text
+    bucket_id <> 'family-photos-pending'
+    or public.is_family_admin()
+    or (storage.foldername(name))[1] = auth.uid()::text
   );
 drop policy if exists family_pending_admin_read_guard on storage.objects;
 create policy family_pending_admin_read_guard
@@ -73,17 +103,12 @@ create policy family_photos_authenticated_read_guard
 drop policy if exists family_photos_admin_write_guard on storage.objects;
 create policy family_photos_admin_write_guard
   on storage.objects as restrictive for all to authenticated
-  using (
-    bucket_id not in ('family-photos', 'family-photos-pending')
-    or public.is_family_admin()
-  )
-  with check (
-    bucket_id not in ('family-photos', 'family-photos-pending')
-    or public.is_family_admin()
-  );
+  using (bucket_id <> 'family-photos' or public.is_family_admin())
+  with check (bucket_id <> 'family-photos' or public.is_family_admin());
 
--- Permissive policies allow the intended access even if the project has no prior
--- bucket policies; restrictive policies above still constrain all applicable rules.
+-- Permissive policies grant the intended operation. Restrictive guards above remain
+-- conjunctive with every other applicable policy. Pending images are readable only
+-- by admins; approved images are readable only by signed-in family accounts.
 drop policy if exists family_pending_upload_access on storage.objects;
 create policy family_pending_upload_access
   on storage.objects for insert to authenticated
@@ -104,5 +129,67 @@ create policy family_approved_admin_write_access
   on storage.objects for all to authenticated
   using (bucket_id = 'family-photos' and public.is_family_admin())
   with check (bucket_id = 'family-photos' and public.is_family_admin());
+
+-- Apply the member profile and suggestion state transition in one DB transaction.
+-- Image bytes are copied privately by the admin client first; the new path is only
+-- published to family_members_new after this function commits.
+create or replace function public.approve_family_member_suggestion(
+  p_review_id uuid,
+  p_approved_photo_url text default null
+) returns boolean
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  suggestion public.family_member_suggestions%rowtype;
+  updated_count integer;
+begin
+  if not public.is_family_admin() then
+    raise exception 'admin permission required' using errcode = '42501';
+  end if;
+
+  select * into suggestion
+  from public.family_member_suggestions
+  where review_id = p_review_id
+  for update;
+
+  if not found or suggestion.status <> 'pending' then
+    raise exception 'suggestion is missing or already reviewed' using errcode = 'P0002';
+  end if;
+
+  if suggestion.photo_url is not null and p_approved_photo_url is null then
+    raise exception 'approved image path is required for a photo suggestion' using errcode = '22023';
+  end if;
+
+  update public.family_members_new as member
+  set birth_date = coalesce(suggestion.birth_date, member.birth_date),
+      birth_place = coalesce(suggestion.birth_place, member.birth_place),
+      death_date = coalesce(suggestion.death_date, member.death_date),
+      occupation = coalesce(suggestion.occupation, member.occupation),
+      bio = coalesce(suggestion.bio, member.bio),
+      photo_url = case
+        when suggestion.photo_url is not null then p_approved_photo_url
+        else member.photo_url
+      end
+  where member.branch_code = suggestion.branch_code;
+
+  get diagnostics updated_count = row_count;
+  if updated_count <> 1 then
+    raise exception 'target family member not found or branch_code is not unique' using errcode = 'P0002';
+  end if;
+
+  update public.family_member_suggestions
+  set status = 'approved', reviewed_at = now(), reviewed_by = auth.uid()
+  where review_id = p_review_id and status = 'pending';
+
+  if not found then
+    raise exception 'suggestion was concurrently reviewed' using errcode = '40001';
+  end if;
+  return true;
+end;
+$$;
+revoke all on function public.approve_family_member_suggestion(uuid, text) from public, anon;
+grant execute on function public.approve_family_member_suggestion(uuid, text) to authenticated;
 
 commit;
