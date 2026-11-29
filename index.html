@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -7,273 +6,49 @@
 <title>عائلة بسيوني - الأردن، العقبة</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#f7f3ec;color:#302a22;font-family:Tahoma,Arial,sans-serif}
-header{text-align:center;padding:35px 15px;background:#42372d;color:white}
-header h1{margin:0 0 10px;font-size:30px}
-header p{margin:0;color:#e6d7c1}
-main{max-width:850px;margin:25px auto;padding:0 15px}
-.panel{background:white;border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 4px 18px #0000000c}
-h2{font-size:20px;margin-top:0;color:#725638}
-input,select,textarea{width:100%;padding:13px;border:1px solid #ddd2c3;border-radius:9px;font-size:16px;margin:8px 0 14px;background:#fff}
-button{border:0;border-radius:9px;padding:12px 18px;background:#8b6a43;color:white;font-size:15px;cursor:pointer;margin:4px}
-button.secondary{background:#eee5d9;color:#493b2c}
-button:disabled{opacity:.5}
-.actions{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}
-.person{margin:8px 0;padding-right:13px;border-right:2px solid #c5a77d}
-summary{cursor:pointer;padding:10px;background:#f7f3ec;border-radius:8px;font-weight:bold}
-summary:hover{background:#eee3d3}
-.leaf{padding:11px;background:#faf8f4;border-radius:8px;margin:7px 0;font-weight:bold}
-ul{list-style:none;padding-right:15px;margin:8px 0}
-#message{padding:10px;border-radius:8px;margin:10px 0;display:none}
-.error{background:#ffe9e7;color:#a3261d}
-.success{background:#e7f5e9;color:#216b30}
-.small{font-size:13px;color:#817565}
-.hidden{display:none!important}
-footer{text-align:center;padding:25px;color:#887c6b;font-size:13px}
+*{box-sizing:border-box}body{margin:0;background:#f7f3ec;color:#302a22;font-family:Tahoma,Arial,sans-serif}header{text-align:center;padding:28px 15px;background:#42372d;color:white}header h1{margin:0 0 8px}main{max-width:1000px;margin:22px auto;padding:0 14px}.panel{background:#fff;border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 4px 18px #0000000c}h2{font-size:20px;color:#725638;margin-top:0}input,select,textarea{width:100%;padding:12px;border:1px solid #ddd2c3;border-radius:8px;font-size:16px;margin:7px 0 13px;background:#fff}button{border:0;border-radius:8px;padding:11px 16px;background:#8b6a43;color:#fff;font-size:15px;cursor:pointer;margin:4px}button.secondary{background:#eee5d9;color:#493b2c}button:disabled{opacity:.55}.actions{display:flex;flex-wrap:wrap;gap:4px}.person{margin:8px 0;padding-right:13px;border-right:2px solid #c5a77d}summary{cursor:pointer;padding:10px;background:#f7f3ec;border-radius:8px;font-weight:bold}.leaf{padding:10px;background:#faf8f4;border-radius:8px;margin:6px 0}ul{list-style:none;padding-right:15px;margin:8px 0}.hidden{display:none!important}.small{font-size:13px;color:#817565}.message{padding:10px;border-radius:8px;margin:10px 0}.error{background:#ffe9e7;color:#a3261d}.success{background:#e7f5e9;color:#216b30}.profile{display:grid;grid-template-columns:180px 1fr;gap:18px;align-items:start}.profile img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#eee}.profile dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}.profile dl div{background:#faf8f4;padding:10px;border-radius:8px}.profile dt{font-size:13px;color:#817565}.profile dd{margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.bio{white-space:pre-wrap;line-height:1.8}@media(max-width:600px){.profile{grid-template-columns:1fr}.profile img{max-width:190px}.profile dl{grid-template-columns:1fr 1fr}header{padding:22px 10px}}
 </style>
 </head>
 <body>
-
-<header>
-  <h1>عائلة بسيوني</h1>
-  <p>الأردن – العقبة</p>
-</header>
-
+<header><h1>عائلة بسيوني</h1><div>الأردن – العقبة</div></header>
 <main>
-  <section id="loginPanel" class="panel">
-    <h2 style="text-align:center">مرحباً بكم في شجرة العائلة</h2>
-    <p style="text-align:center;color:#817565">أدخل رمز الدخول لمشاهدة شجرة عائلة بسيوني</p>
-    <form id="loginForm">
-      <input id="password" type="password" placeholder="رمز الدخول" required>
-      <button type="submit" style="width:100%">دخول</button>
-    </form>
-    <div id="loginMessage"></div>
-  </section>
-
-  <section id="familyPanel" class="hidden">
-    <div class="panel">
-      <h2>شجرة العائلة</h2>
-      <input id="search" placeholder="ابحث عن اسم...">
-      <div class="actions">
-        <button class="secondary" id="expandBtn">توسيع الكل</button>
-        <button class="secondary" id="collapseBtn">طي الكل</button>
-        <button class="secondary" id="logoutBtn">تسجيل الخروج</button>
-      </div>
-      <div id="tree">جارٍ تحميل الشجرة...</div>
-    </div>
-
-    <div class="panel">
-      <h2>اقتراح إضافة اسم</h2>
-      <p class="small">اختر الأب واكتب الاسم المقترح. ستصل الإضافة إلى المدير للمراجعة والموافقة.</p>
-      <form id="suggestForm">
-        <label>الاسم المقترح</label>
-        <input id="newName" required placeholder="اكتب الاسم">
-        <label>يكون الابن تحت</label>
-        <select id="parentSelect" required>
-          <option value="">اختر اسم الأب</option>
-        </select>
-        <label>ملاحظة (اختياري)</label>
-        <textarea id="note" rows="2" placeholder="أي توضيح إضافي"></textarea>
-        <button type="submit">إرسال الاقتراح</button>
-      </form>
-      <div id="suggestMessage"></div>
-    </div>
-  </section>
-</main>
-
-<footer>عائلة بسيوني – الأردن، العقبة</footer>
-
+<section id="loginPanel" class="panel"><h2>مرحباً بكم في شجرة العائلة</h2><p class="small">سجّل الدخول بحساب العائلة المصرح به.</p><form id="loginForm"><input id="password" type="password" autocomplete="current-password" placeholder="رمز الدخول" required><button type="submit">دخول</button></form><div id="loginMessage" aria-live="polite"></div></section>
+<section id="familyPanel" class="hidden">
+<div class="panel"><h2>شجرة العائلة</h2><input id="search" placeholder="ابحث عن اسم..."><div class="actions"><button class="secondary" id="expandBtn">توسيع الكل</button><button class="secondary" id="collapseBtn">طي الكل</button><button class="secondary" id="logoutBtn">تسجيل الخروج</button></div><div id="tree">جارٍ تحميل الشجرة...</div></div>
+<div class="panel" id="profilePanel"><h2>الملف الشخصي</h2><p>اختر فرداً من الشجرة لعرض معلوماته.</p></div>
+<div class="panel"><h2>اقتراح تعديل معلومات</h2><p class="small">تُراجع الاقتراحات من المدير. لن تظهر المعلومات أو الصور المقترحة للعائلة قبل الموافقة.</p><form id="suggestForm"><label for="personSelect">الفرد</label><select id="personSelect" required><option value="">اختر الفرد</option></select><label for="occupation">المهنة</label><input id="occupation" maxlength="160"><label for="birthDate">تاريخ الميلاد</label><input id="birthDate" type="date"><label for="birthPlace">مكان الميلاد</label><input id="birthPlace" maxlength="200"><label for="deathDate">تاريخ الوفاة (إن وجد)</label><input id="deathDate" type="date"><label for="bio">نبذة تعريفية</label><textarea id="bio" rows="4" maxlength="5000"></textarea><label for="photo">صورة مقترحة</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><p class="small">الصور المقبولة: JPG أو PNG أو WebP، وبحجم أقصى 5 ميغابايت.</p><label for="note">ملاحظة للمدير</label><textarea id="note" rows="2" maxlength="1000"></textarea><button type="submit">إرسال للمراجعة</button></form><div id="suggestMessage" aria-live="polite"></div></div>
+</section>
+</main><footer class="small" style="text-align:center;padding:20px">عائلة بسيوني – الأردن، العقبة</footer>
 <script>
-const SUPABASE_URL = "https://fxrbuhabmifjetuieqtx.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Ila9gApHxn5YKSw1Y_W-UA_8T90-mUH";
-const VIEWER_EMAIL = "family-viewer@basyouni-family.com";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-let members = [];
-
-function message(id, text, type) {
-  const el = document.getElementById(id);
-  el.textContent = text;
-  el.className = type;
-  el.style.display = "block";
-}
-
-function showFamily() {
-  document.getElementById("loginPanel").classList.add("hidden");
-  document.getElementById("familyPanel").classList.remove("hidden");
-}
-
-function showLogin() {
-  document.getElementById("familyPanel").classList.add("hidden");
-  document.getElementById("loginPanel").classList.remove("hidden");
-}
-
-async function loadFamily() {
-  const {data, error} = await db
-    .from("family_members")
-    .select("id, full_name, parent_id")
-    .order("id");
-
-  if (error) {
-    document.getElementById("tree").textContent =
-      "تعذر تحميل الشجرة. تحقق من الاتصال أو صلاحيات الدخول.";
-    console.error(error);
-    return;
-  }
-
-  members = data || [];
-  renderTree();
-  fillParents();
-}
-
-function childrenOf(parentId) {
-  return members.filter(m => m.parent_id === parentId);
-}
-
-function renderNode(person, query) {
-  const children = childrenOf(person.id);
-  const childHtml = children
-    .map(child => renderNode(child, query))
-    .filter(Boolean)
-    .join("");
-
-  const matches = person.full_name.includes(query);
-  if (query && !matches && !childHtml) return "";
-
-  const name = escapeHtml(person.full_name);
-
-  if (!children.length) {
-    return `<li class="person"><div class="leaf">${name}</div></li>`;
-  }
-
-  const open = query ? "open" : "";
-  return `<li class="person">
-    <details ${open}>
-      <summary>${name}</summary>
-      <ul>${childHtml}</ul>
-    </details>
-  </li>`;
-}
-
-function renderTree() {
-  const query = document.getElementById("search").value.trim();
-  const roots = members.filter(m => m.parent_id === null);
-  const html = roots.map(root => renderNode(root, query)).filter(Boolean).join("");
-
-  document.getElementById("tree").innerHTML =
-    html ? `<ul>${html}</ul>` : "لا توجد أسماء مطابقة للبحث.";
-}
-
-function fillParents() {
-  const select = document.getElementById("parentSelect");
-  select.innerHTML = '<option value="">اختر اسم الأب</option>';
-
-  const byId = new Map(members.map(m => [m.id, m]));
-
-  function pathOf(person) {
-    let names = [person.full_name];
-    let current = person;
-    while (current.parent_id !== null) {
-      current = byId.get(current.parent_id);
-      if (!current) break;
-      names.unshift(current.full_name);
-    }
-    return names.join(" ← ");
-  }
-
-  members.forEach(person => {
-    const option = document.createElement("option");
-    option.value = person.id;
-    option.textContent = pathOf(person);
-    select.appendChild(option);
-  });
-}
-
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, char => ({
-    "&":"&amp;", "<":"&lt;", ">":"&gt;",
-    '"':"&quot;", "'":"&#039;"
-  })[char]);
-}
-
-document.getElementById("loginForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  const password = document.getElementById("password").value;
-  const button = event.submitter;
-  button.disabled = true;
-
-  const {error} = await db.auth.signInWithPassword({
-    email: VIEWER_EMAIL,
-    password
-  });
-
-  button.disabled = false;
-
-  if (error) {
-    message("loginMessage", "رمز الدخول غير صحيح أو تعذر تسجيل الدخول.", "error");
-    return;
-  }
-
-  document.getElementById("password").value = "";
-  showFamily();
-  await loadFamily();
-});
-
-document.getElementById("logoutBtn").addEventListener("click", async () => {
-  await db.auth.signOut();
-  members = [];
-  showLogin();
-});
-
-document.getElementById("search").addEventListener("input", renderTree);
-
-document.getElementById("expandBtn").addEventListener("click", () => {
-  document.querySelectorAll("#tree details").forEach(el => el.open = true);
-});
-
-document.getElementById("collapseBtn").addEventListener("click", () => {
-  document.querySelectorAll("#tree details").forEach(el => el.open = false);
-});
-
-document.getElementById("suggestForm").addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const full_name = document.getElementById("newName").value.trim();
-  const parent_id = Number(document.getElementById("parentSelect").value);
-  const note = document.getElementById("note").value.trim();
-
-  if (!full_name || !parent_id) {
-    message("suggestMessage", "يرجى إدخال الاسم واختيار الأب.", "error");
-    return;
-  }
-
-  const {error} = await db.from("family_suggestions").insert({
-    full_name,
-    parent_id,
-    note,
-    status: "pending"
-  });
-
-  if (error) {
-    message("suggestMessage", "تعذر إرسال الاقتراح. حاول مرة أخرى.", "error");
-    console.error(error);
-    return;
-  }
-
-  message("suggestMessage", "تم إرسال اقتراحك إلى المدير للمراجعة. شكراً لك.", "success");
-  document.getElementById("suggestForm").reset();
-});
-
-async function start() {
-  const {data} = await db.auth.getSession();
-  if (data.session) {
-    showFamily();
-    await loadFamily();
-  }
-}
-
-start();
+const SUPABASE_URL="https://fxrbuhabmifjetuieqtx.supabase.co";
+const SUPABASE_KEY="sb_publishable_Ila9gApHxn5YKSw1Y_W-UA_8T90-mUH";
+const VIEWER_EMAIL="family-viewer@basyouni-family.com";
+const PHOTO_BUCKET="family-approved";
+const PENDING_BUCKET="family-pending";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let members=[];let currentUser=null;let profiles={};
+const $=id=>document.getElementById(id);
+function message(id,text,type){const el=$(id);el.textContent=text;el.className='message '+type;}
+function escapeHtml(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));}
+function idOf(m){return String(m.branch_code??m.id??'');}
+function parentOf(m){const v=m.parent_code??m.parent_id;return v===null||v===undefined||v===''?null:String(v);}
+function nameOf(m){return m.full_name??m.name??m.member_name??m.branch_code??'فرد من العائلة';}
+function ageAt(birth,death){if(!birth)return 'غير مسجل';const end=death?new Date(`${death}T00:00:00Z`):new Date();const start=new Date(`${birth}T00:00:00Z`);if(Number.isNaN(start.getTime())||end<start)return 'غير متاح';let years=end.getUTCFullYear()-start.getUTCFullYear();if(end.getUTCMonth()<start.getUTCMonth()||(end.getUTCMonth()===start.getUTCMonth()&&end.getUTCDate()<start.getUTCDate()))years--;return `${years} سنة${death?' (حتى الوفاة)':''}`;}
+async function photoUrl(path){if(!path)return '';if(/^https?:\/\//i.test(path))return path;const {data,error}=await db.storage.from(PHOTO_BUCKET).createSignedUrl(path,300);if(error){console.warn('تعذر إنشاء رابط خاص للصورة',error.message);return '';}return data.signedUrl;}
+async function loadFamily(){const {data,error}=await db.from('family_members_new').select('*');if(error){$('tree').textContent='تعذر تحميل بيانات family_members_new. تحقق من صلاحيات الدخول وإعدادات الجدول.';console.error(error);return;}members=data||[];if(!members.length){$('tree').textContent='لا توجد سجلات متاحة.';return;}renderTree();fillPeople();}
+function renderNode(person,query,seen){const key=idOf(person);if(seen.has(key))return '';seen.add(key);const kids=members.filter(m=>parentOf(m)===key);const childHtml=kids.map(m=>renderNode(m,query,new Set(seen))).filter(Boolean).join('');const name=nameOf(person);if(query&&!name.toLocaleLowerCase('ar').includes(query)&&!childHtml)return '';const label=`<button class="secondary" type="button" data-person="${escapeHtml(key)}">${escapeHtml(name)}</button>`;return `<li class="person">${kids.length?`<details ${query?'open':''}><summary>${escapeHtml(name)}</summary><ul>${childHtml}</ul></details>`:`<div class="leaf">${label}</div>`}${kids.length?`<div class="small"><button class="secondary" type="button" data-person="${escapeHtml(key)}">عرض الملف</button></div>`:''}</li>`;}
+function renderTree(){const q=$('search').value.trim().toLocaleLowerCase('ar');const roots=members.filter(m=>parentOf(m)===null);const html=roots.map(m=>renderNode(m,q,new Set())).filter(Boolean).join('');$('tree').innerHTML=html?`<ul>${html}</ul>`:'لا توجد أسماء مطابقة أو لم تُحمّل جذور الشجرة.';document.querySelectorAll('[data-person]').forEach(b=>b.addEventListener('click',()=>showProfile(b.dataset.person)));}
+function fillPeople(){const s=$('personSelect');s.innerHTML='<option value="">اختر الفرد</option>';const byId=new Map(members.map(m=>[idOf(m),m]));members.slice().sort((a,b)=>nameOf(a).localeCompare(nameOf(b),'ar')).forEach(m=>{const o=document.createElement('option');o.value=idOf(m);o.textContent=nameOf(m);s.appendChild(o);});}
+async function showProfile(code){const p=members.find(m=>idOf(m)===String(code));if(!p)return;const profile=profiles[String(code)]||p;const imgPath=profile.photo_path??profile.profile_photo??profile.photo_url??null;const src=await photoUrl(imgPath);const image=src?`<img src="${escapeHtml(src)}" alt="صورة ${escapeHtml(nameOf(p))}">`:'<div class="small" role="img" aria-label="لا توجد صورة معتمدة">لا توجد صورة معتمدة</div>';const fields=[['المهنة',profile.occupation],['تاريخ الميلاد',profile.birth_date],['مكان الميلاد',profile.birth_place],['العمر',ageAt(profile.birth_date,profile.death_date)],['تاريخ الوفاة',profile.death_date]];$('profilePanel').innerHTML=`<h2>${escapeHtml(nameOf(p))}</h2><div class="profile">${image}<div><dl>${fields.map(([l,v])=>`<div><dt>${l}</dt><dd>${escapeHtml(v||'غير مسجل')}</dd></div>`).join('')}</dl><h3>نبذة تعريفية</h3><div class="bio">${escapeHtml(profile.bio||'لا توجد نبذة مسجلة.')}</div></div></div>`;$('personSelect').value=String(code);$('profilePanel').scrollIntoView({behavior:'smooth',block:'start'});}
+async function loadProfiles(){const codes=members.map(idOf);if(!codes.length)return;const {data,error}=await db.from('family_members_new').select('branch_code,occupation,birth_date,birth_place,death_date,bio,photo_path').in('branch_code',codes);if(error){console.warn('تعذر تحميل الحقول الشخصية؛ هل طُبّق ملف SQL؟',error.message);return;}profiles=Object.fromEntries((data||[]).map(p=>[String(p.branch_code),p]));}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const button=e.submitter;button.disabled=true;const {error}=await db.auth.signInWithPassword({email:VIEWER_EMAIL,password:$('password').value});button.disabled=false;if(error){message('loginMessage','تعذر تسجيل الدخول بالحساب المصرح به.','error');return;} $('password').value='';await start();});
+$('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();members=[];profiles={};$('familyPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');});
+$('search').addEventListener('input',renderTree);$('expandBtn').addEventListener('click',()=>document.querySelectorAll('#tree details').forEach(x=>x.open=true));$('collapseBtn').addEventListener('click',()=>document.querySelectorAll('#tree details').forEach(x=>x.open=false));
+$('personSelect').addEventListener('change',()=>{const p=members.find(m=>idOf(m)===$('personSelect').value);if(p){const x=profiles[idOf(p)]||p;$('occupation').value=x.occupation||'';$('birthDate').value=x.birth_date||'';$('birthPlace').value=x.birth_place||'';$('deathDate').value=x.death_date||'';$('bio').value=x.bio||'';}});
+$('suggestForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentUser){message('suggestMessage','انتهت الجلسة؛ سجّل الدخول مجدداً.','error');return;}const code=$('personSelect').value;if(!code){message('suggestMessage','اختر الفرد أولاً.','error');return;}const file=$('photo').files[0];if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)){message('suggestMessage','نوع الصورة أو حجمها غير مقبول.','error');return;}let photo_path=null;if(file){photo_path=`${currentUser.id}/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g,'_')}`;const {error}=await db.storage.from(PENDING_BUCKET).upload(photo_path,file,{contentType:file.type,upsert:false});if(error){message('suggestMessage','تعذر رفع الصورة إلى المساحة الخاصة للمراجعة. تحقق من سياسات التخزين.', 'error');console.error(error);return;}}
+const proposed_data={occupation:$('occupation').value.trim()||null,birth_date:$('birthDate').value||null,birth_place:$('birthPlace').value.trim()||null,death_date:$('deathDate').value||null,bio:$('bio').value.trim()||null};const {error}=await db.from('family_member_suggestions').insert({member_code:code,proposed_data,note:$('note').value.trim()||null,photo_path,status:'pending',created_by:currentUser.id});if(error){message('suggestMessage','تعذر إرسال الاقتراح. لم تُنشر أي معلومات للعائلة.', 'error');console.error(error);return;}message('suggestMessage','تم إرسال الاقتراح للمراجعة. لن يظهر قبل موافقة المدير.','success');$('photo').value='';$('note').value='';});
+async function start(){const {data:{user},error}=await db.auth.getUser();if(error||!user)return;currentUser=user;$('loginPanel').classList.add('hidden');$('familyPanel').classList.remove('hidden');await loadFamily();await loadProfiles();renderTree();}
+(async()=>{const {data,error}=await db.auth.getSession();if(!error&&data.session)await start();})();
 </script>
 </body>
 </html>
