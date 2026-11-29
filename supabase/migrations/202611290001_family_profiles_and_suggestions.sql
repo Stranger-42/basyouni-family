@@ -29,17 +29,29 @@ create index if not exists family_member_suggestions_pending_created_idx
 alter table public.family_members_new enable row level security;
 alter table public.family_member_suggestions enable row level security;
 
--- Existing policies are retained. Restrictive guards below prevent anonymous access
--- even where an older permissive policy exists. Admin permissive policies ensure
--- dashboard access without replacing other project policies.
+-- Preserve existing SELECT policy behavior; this migration adds no SELECT grants
+-- and does not replace existing family SELECT policies.
 drop policy if exists family_profiles_authenticated_read_guard on public.family_members_new;
 create policy family_profiles_authenticated_read_guard
   on public.family_members_new as restrictive for select to authenticated
   using (auth.uid() is not null);
+
+-- Grant only profile-column updates. RLS's restrictive guard and permissive policy
+-- below make those updates available to admins only; lineage columns remain outside
+-- the grant, so branch_code, full_name, parent_code, and created_at cannot be changed
+-- by this profile workflow.
+grant update (birth_date, birth_place, death_date, occupation, bio, photo_url)
+  on table public.family_members_new to authenticated;
+drop policy if exists family_profiles_admin_update_guard on public.family_members_new;
+create policy family_profiles_admin_update_guard
+  on public.family_members_new as restrictive for update to authenticated
+  using (public.is_family_admin())
+  with check (public.is_family_admin());
 drop policy if exists family_profiles_admin_update_access on public.family_members_new;
 create policy family_profiles_admin_update_access
   on public.family_members_new for update to authenticated
-  using (public.is_family_admin()) with check (public.is_family_admin());
+  using (public.is_family_admin())
+  with check (public.is_family_admin());
 
 drop policy if exists family_suggestions_insert_guard on public.family_member_suggestions;
 create policy family_suggestions_insert_guard
@@ -66,9 +78,10 @@ create policy family_suggestions_admin_update_access
 update storage.buckets set public = false
 where id in ('family-photos-pending', 'family-photos');
 
--- Remove only policies introduced by the previous draft of this migration, then
--- recreate compatible guards. In particular, approved-photo writes must NOT block
--- a non-admin member from uploading to their own pending folder.
+-- Recreate only policies introduced by this migration. Pending-folder ownership
+-- permits upload to the submitter's own folder; a separate SELECT guard ensures
+-- pending photos can only be read by admins. Approved photos are family-readable,
+-- while approved-bucket writes/deletes are admin-only.
 drop policy if exists family_pending_upload_guard on storage.objects;
 drop policy if exists family_pending_admin_read_guard on storage.objects;
 drop policy if exists family_photos_authenticated_read_guard on storage.objects;
@@ -78,7 +91,6 @@ drop policy if exists family_pending_admin_read_access on storage.objects;
 drop policy if exists family_approved_authenticated_read_access on storage.objects;
 drop policy if exists family_approved_admin_write_access on storage.objects;
 
--- Restrictive rules limit any legacy permissive policies on these buckets.
 drop policy if exists family_pending_objects_guard on storage.objects;
 create policy family_pending_objects_guard
   on storage.objects as restrictive for all to authenticated
@@ -106,9 +118,6 @@ create policy family_photos_admin_write_guard
   using (bucket_id <> 'family-photos' or public.is_family_admin())
   with check (bucket_id <> 'family-photos' or public.is_family_admin());
 
--- Permissive policies grant the intended operation. Restrictive guards above remain
--- conjunctive with every other applicable policy. Pending images are readable only
--- by admins; approved images are readable only by signed-in family accounts.
 drop policy if exists family_pending_upload_access on storage.objects;
 create policy family_pending_upload_access
   on storage.objects for insert to authenticated
@@ -130,9 +139,8 @@ create policy family_approved_admin_write_access
   using (bucket_id = 'family-photos' and public.is_family_admin())
   with check (bucket_id = 'family-photos' and public.is_family_admin());
 
--- Apply the member profile and suggestion state transition in one DB transaction.
--- Image bytes are copied privately by the admin client first; the new path is only
--- published to family_members_new after this function commits.
+-- Keep member-profile update + suggestion state transition atomic. The caller must
+-- upload and verify any photo in the private approved bucket before invoking this.
 create or replace function public.approve_family_member_suggestion(
   p_review_id uuid,
   p_approved_photo_url text default null
