@@ -36,10 +36,13 @@ create policy family_profiles_authenticated_read_guard
   on public.family_members_new as restrictive for select to authenticated
   using (auth.uid() is not null);
 
--- Grant only profile-column updates. RLS's restrictive guard and permissive policy
--- below make those updates available to admins only; lineage columns remain outside
--- the grant, so branch_code, full_name, parent_code, and created_at cannot be changed
--- by this profile workflow.
+-- Remove legacy table-level UPDATE grants that could bypass the intended
+-- column-scoped profile editor. Explicitly revoke column grants on every known
+-- lineage and profile column before granting profile-only updates back to admins.
+revoke update on table public.family_members_new from public, anon, authenticated;
+revoke update (branch_code, full_name, parent_code, created_at,
+               birth_date, birth_place, death_date, occupation, bio, photo_url)
+  on table public.family_members_new from public, anon, authenticated;
 grant update (birth_date, birth_place, death_date, occupation, bio, photo_url)
   on table public.family_members_new to authenticated;
 drop policy if exists family_profiles_admin_update_guard on public.family_members_new;
@@ -78,69 +81,86 @@ create policy family_suggestions_admin_update_access
 update storage.buckets set public = false
 where id in ('family-photos-pending', 'family-photos');
 
--- Recreate only policies introduced by this migration. Pending-folder ownership
--- permits upload only for authorized family members to their own folder; admins can
--- review pending images. Approved photos are family-readable and admin writable.
+-- Pending images: authorized family members may only INSERT into their own UID
+-- folder. SELECT, UPDATE, and DELETE are administrator-only, including when older
+-- permissive storage policies remain installed.
 drop policy if exists family_pending_upload_guard on storage.objects;
 drop policy if exists family_pending_admin_read_guard on storage.objects;
-drop policy if exists family_photos_authenticated_read_guard on storage.objects;
-drop policy if exists family_photos_admin_write_guard on storage.objects;
+drop policy if exists family_pending_objects_guard on storage.objects;
+drop policy if exists family_pending_insert_guard on storage.objects;
+drop policy if exists family_pending_select_guard on storage.objects;
+drop policy if exists family_pending_update_guard on storage.objects;
+drop policy if exists family_pending_delete_guard on storage.objects;
 drop policy if exists family_pending_upload_access on storage.objects;
 drop policy if exists family_pending_admin_read_access on storage.objects;
-drop policy if exists family_approved_authenticated_read_access on storage.objects;
-drop policy if exists family_approved_admin_write_access on storage.objects;
+drop policy if exists family_pending_admin_update_access on storage.objects;
+drop policy if exists family_pending_admin_delete_access on storage.objects;
 
-drop policy if exists family_pending_objects_guard on storage.objects;
-create policy family_pending_objects_guard
-  on storage.objects as restrictive for all to authenticated
-  using (
-    bucket_id <> 'family-photos-pending'
-    or public.is_family_admin()
-    or (public.is_family_authorized() and (storage.foldername(name))[1] = auth.uid()::text)
-  )
+create policy family_pending_insert_guard
+  on storage.objects as restrictive for insert to authenticated
   with check (
     bucket_id <> 'family-photos-pending'
     or public.is_family_admin()
-    or (public.is_family_authorized() and (storage.foldername(name))[1] = auth.uid()::text)
+    or (public.is_family_authorized()
+        and (storage.foldername(name))[1] = auth.uid()::text)
   );
-drop policy if exists family_pending_admin_read_guard on storage.objects;
-create policy family_pending_admin_read_guard
+create policy family_pending_select_guard
   on storage.objects as restrictive for select to authenticated
   using (bucket_id <> 'family-photos-pending' or public.is_family_admin());
-drop policy if exists family_photos_authenticated_read_guard on storage.objects;
-create policy family_photos_authenticated_read_guard
-  on storage.objects as restrictive for select to authenticated
-  using (bucket_id <> 'family-photos' or (auth.uid() is not null and public.is_family_authorized()));
-drop policy if exists family_photos_admin_write_guard on storage.objects;
-create policy family_photos_admin_write_guard
-  on storage.objects as restrictive for all to authenticated
-  using (bucket_id <> 'family-photos' or public.is_family_admin())
-  with check (bucket_id <> 'family-photos' or public.is_family_admin());
+create policy family_pending_update_guard
+  on storage.objects as restrictive for update to authenticated
+  using (bucket_id <> 'family-photos-pending' or public.is_family_admin())
+  with check (bucket_id <> 'family-photos-pending' or public.is_family_admin());
+create policy family_pending_delete_guard
+  on storage.objects as restrictive for delete to authenticated
+  using (bucket_id <> 'family-photos-pending' or public.is_family_admin());
 
-drop policy if exists family_pending_upload_access on storage.objects;
 create policy family_pending_upload_access
   on storage.objects for insert to authenticated
   with check (
     bucket_id = 'family-photos-pending'
-    and public.is_family_authorized()
-    and (storage.foldername(name))[1] = auth.uid()::text
+    and (
+      public.is_family_admin()
+      or (public.is_family_authorized()
+          and (storage.foldername(name))[1] = auth.uid()::text)
+    )
   );
-drop policy if exists family_pending_admin_read_access on storage.objects;
 create policy family_pending_admin_read_access
   on storage.objects for select to authenticated
   using (bucket_id = 'family-photos-pending' and public.is_family_admin());
+create policy family_pending_admin_update_access
+  on storage.objects for update to authenticated
+  using (bucket_id = 'family-photos-pending' and public.is_family_admin())
+  with check (bucket_id = 'family-photos-pending' and public.is_family_admin());
+create policy family_pending_admin_delete_access
+  on storage.objects for delete to authenticated
+  using (bucket_id = 'family-photos-pending' and public.is_family_admin());
+
+-- Approved images remain private; authorized family members can read, admins alone
+-- can insert, update, or delete them.
+drop policy if exists family_photos_authenticated_read_guard on storage.objects;
+drop policy if exists family_photos_admin_write_guard on storage.objects;
 drop policy if exists family_approved_authenticated_read_access on storage.objects;
+drop policy if exists family_approved_admin_write_access on storage.objects;
+create policy family_photos_authenticated_read_guard
+  on storage.objects as restrictive for select to authenticated
+  using (bucket_id <> 'family-photos' or public.is_family_authorized());
+create policy family_photos_admin_write_guard
+  on storage.objects as restrictive for all to authenticated
+  using (bucket_id <> 'family-photos' or public.is_family_admin())
+  with check (bucket_id <> 'family-photos' or public.is_family_admin());
 create policy family_approved_authenticated_read_access
   on storage.objects for select to authenticated
-  using (bucket_id = 'family-photos' and auth.uid() is not null and public.is_family_authorized());
-drop policy if exists family_approved_admin_write_access on storage.objects;
+  using (bucket_id = 'family-photos' and public.is_family_authorized());
 create policy family_approved_admin_write_access
   on storage.objects for all to authenticated
   using (bucket_id = 'family-photos' and public.is_family_admin())
   with check (bucket_id = 'family-photos' and public.is_family_admin());
 
--- Keep member-profile update + suggestion state transition atomic. The caller must
--- upload and verify any photo in the private approved bucket before invoking this.
+-- Keep member-profile update + suggestion state transition atomic. NULL values in a
+-- submitted suggestion are intentional clears, not omissions. Existing profile
+-- fields are therefore replaced directly; photo_url remains unchanged when no new
+-- photo was submitted.
 create or replace function public.approve_family_member_suggestion(
   p_review_id uuid,
   p_approved_photo_url text default null
@@ -171,11 +191,11 @@ begin
   end if;
 
   update public.family_members_new as member
-  set birth_date = coalesce(suggestion.birth_date, member.birth_date),
-      birth_place = coalesce(suggestion.birth_place, member.birth_place),
-      death_date = coalesce(suggestion.death_date, member.death_date),
-      occupation = coalesce(suggestion.occupation, member.occupation),
-      bio = coalesce(suggestion.bio, member.bio),
+  set birth_date = suggestion.birth_date,
+      birth_place = suggestion.birth_place,
+      death_date = suggestion.death_date,
+      occupation = suggestion.occupation,
+      bio = suggestion.bio,
       photo_url = case
         when suggestion.photo_url is not null then p_approved_photo_url
         else member.photo_url
