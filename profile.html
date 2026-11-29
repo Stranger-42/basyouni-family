@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ملف فرد عائلي - عائلة بسيوني</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :*:root {--brown:#42372d;--gold:#8b6a43;--cream:#f7f3ec}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:#302a22;font-family:Tahoma,Arial,sans-serif}header{background:var(--brown);color:white;text-align:center;padding:24px 15px}header h1{margin:0 0 6px}main{max-width:900px;margin:24px auto;padding:0 15px}.panel{background:white;border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 4px 18px #0000000c}.hidden{display:none!important}.profile-grid{display:grid;grid-template-columns:220px 1fr;gap:22px}.photos{display:grid;gap:10px}.photos img{width:100%;max-height:260px;object-fit:cover;border-radius:12px;border:1px solid #e5dccd}.name{font-size:28px;margin:0 0 10px}.meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.meta div{background:#faf8f4;border-radius:9px;padding:11px}.bio{white-space:pre-wrap;line-height:1.9}.sources{padding-right:20px}input,textarea,select{width:100%;padding:12px;border:1px solid #ddd2c3;border-radius:9px;font-size:16px;margin:7px 0 13px}button{border:0;border-radius:9px;padding:12px 18px;background:var(--gold);color:white;font-size:15px;cursor:pointer;margin:4px}.secondary{background:#eee5d9;color:#493b2c}.error{background:#ffe9e7;color:#a3261d;padding:10px;border-radius:8px}.success{background:#e7f5e9;color:#216b30;padding:10px;border-radius:8px}.small{color:#817565;font-size:13px}.age{font-size:18px;color:#725638;font-weight:bold}@media(max-width:650px){.profile-grid,.meta{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<header><h1>الملف الشخصي للعائلة</h1><a href="./" style="color:white">العودة إلى الشجرة</a></header>
+<main>
+  <section id="authBox" class="panel"><h2>الدخول المطلوب</h2><p>يجب تسجيل الدخول باسم حساب عائلة مصرح له.</p></section>
+  <section id="profilePanel" class="panel hidden">
+    <div class="profile-grid">
+      <div class="photos" id="photos"></div>
+      <div>
+        <h2 class="name" id="personName"></h2>
+        <div class="age" id="personAge"></div>
+        <div class="meta">
+          <div><b>المهنة:</b> <span id="occupation"></span></div>
+          <div><b>تاريخ الميلاد:</b> <span id="birthDate"></span></div>
+          <div><b>مكان الميلاد:</b> <span id="birthPlace"></span></div>
+          <div><b>تاريخ الوفاة:</b> <span id="deathDate"></span></div>
+        </div>
+      </div>
+    </div>
+    <h3>نبذة تعريفية</h3><div class="bio" id="bio"></div>
+    <h3>المصادر والملاحظات</h3><ul class="sources" id="sources"></ul>
+  </section>
+  <section id="suggestPanel" class="panel hidden">
+    <h2>اقتراح تعديل المعلومات</h2>
+    <p class="small">لن تظهر أي معلومات معدلة حتى يوافق المدير عليها.</p>
+    <form id="suggestForm">
+      <label>المهنة</label><input id="occupationInput">
+      <label>تاريخ الميلاد</label><input id="birthDateInput" type="date">
+      <label>مكان الميلاد</label><input id="birthPlaceInput">
+      <label>تاريخ الوفاة</label><input id="deathDateInput" type="date">
+      <label>نبذة تعريفية</label><textarea id="bioInput" rows="5"></textarea>
+      <label>روابط الصور، مفصولة بسطر جديد</label><textarea id="photosInput" rows="3"></textarea>
+      <label>المصادر والملاحظات التوثيقية</label><textarea id="sourcesInput" rows="4"></textarea>
+      <button type="submit">إرسال للاعتماد</button>
+    </form><div id="suggestMessage"></div>
+  </section>
+</main>
+<script>
+const SUPABASE_URL="https://fxrbuhabmifjetuieqtx.supabase.co";
+const SUPABASE_KEY="sb_publishable_Ila9gApHxn5YKSw1Y_W-UA_8T90-mUH";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const id=new URLSearchParams(location.search).get("id");
+let member=null;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[c]));
+function parseJsonArray(value){if(Array.isArray(value))return value;if(typeof value!=="string"||!value.trim())return[];try{const parsed=JSON.parse(value);return Array.isArray(parsed)?parsed:[value]}catch{return value.split(/\n|,/).map(x=>x.trim()).filter(Boolean)}}
+function calculateAge(birth,death){if(!birth)return null;const b=new Date(birth+"T00:00:00");const end=death?new Date(death+"T00:00:00"):new Date();if(isNaN(b)||isNaN(end)||end<b)return null;let age=end.getFullYear()-b.getFullYear();const m=end.getMonth()-b.getMonth();if(m<0||(m===0&&end.getDate()<b.getDate()))age--;return age}
+function fmtDate(v){if(!v)return "غير مسجل";const d=new Date(v+"T00:00:00");return isNaN(d)?v:d.toLocaleDateString("ar-JO")}
+async function verifyAccess(){const {data:{session}}=await db.auth.getSession();if(!session||!id){document.getElementById("authBox").innerHTML="<h2>تعذر عرض الملف</h2><p>يرجى العودة للشجرة وتسجيل الدخول، وتأكد من وجود معرف صحيح.</p>";return false}const {data,isError}=await db.rpc("is_family_viewer");if(isError||data!==true){document.getElementById("authBox").innerHTML="<h2>غير مصرح</h2><p>لا يملك حسابك صلاحية عرض ملفات العائلة.</p>";return false}return true}
+async function loadProfile(){if(!await verifyAccess())return;const {data,error}=await db.from("family_members").select("id,full_name,parent_id").eq("id",id).maybeSingle();if(error||!data){document.getElementById("authBox").innerHTML="<h2>تعذر تحميل الفرد</h2><p>لم يتم العثور على السجل أو لا تتوفر صلاحية القراءة.</p>";return}member=data;let profile=null;const profileResult=await db.from("family_members_new").select("*").eq("branch_code",String(id)).maybeSingle();if(!profileResult.error)profile=profileResult.data;document.getElementById("authBox").classList.add("hidden");document.getElementById("profilePanel").classList.remove("hidden");document.getElementById("suggestPanel").classList.remove("hidden");const name=esc(member.full_name||"");document.getElementById("personName").textContent=name;const birth=profile?.birth_date||"";const death=profile?.death_date||"";const age=calculateAge(birth,death);document.getElementById("personAge").textContent=age===null?"العمر غير متاح":(death?"عمر الوفاة: "+age+" سنة":"العمر الحالي: "+age+" سنة");document.getElementById("occupation").textContent=profile?.occupation||"غير مسجل";document.getElementById("birthDate").textContent=fmtDate(birth);document.getElementById("birthPlace").textContent=profile?.birth_place||"غير مسجل";document.getElementById("deathDate").textContent=fmtDate(death);document.getElementById("bio").textContent=profile?.bio||"لا توجد نبذة توثيقية بعد.";const photos=parseJsonArray(profile?.photo_url);const photoContainer=document.getElementById("photos");photoContainer.innerHTML=photos.length?photos.map(src=>`<img src="${esc(src)}" alt="${name}" loading="lazy">`).join(""):"<div class=\"small\">لا توجد صور منشورة.</div>";const sources=parseJsonArray(profile?.bio_source);const sourceContainer=document.getElementById("sources");sourceContainer.innerHTML=sources.length?sources.map(x=>`<li>${esc(x)}</li>`).join(""):"<li>لا توجد مصادر مسجلة بعد.</li>";document.getElementById("occupationInput").value=profile?.occupation||"";document.getElementById("birthDateInput").value=birth;document.getElementById("birthPlaceInput").value=profile?.birth_place||"";document.getElementById("deathDateInput").value=death;document.getElementById("bioInput").value=profile?.bio||"";document.getElementById("photosInput").value=photos.join("\n");document.getElementById("sourcesInput").value=sources.join("\n")}
+function message(text,type){const el=document.getElementById("suggestMessage");el.textContent=text;el.className=type}
+document.getElementById("suggestForm").addEventListener("submit",async event=>{event.preventDefault();if(!member)return;const {data:{user}}=await db.auth.getUser();if(!user)return message("يجب تسجيل الدخول لإرسال اقتراح.","error");const photoUrls=document.getElementById("photosInput").value.split(/\n|,/).map(x=>x.trim()).filter(Boolean);const sources=document.getElementById("sourcesInput").value.split(/\n|,/).map(x=>x.trim()).filter(Boolean);const payload={branch_code:String(member.id),suggested_by:user.id,birth_date:document.getElementById("birthDateInput").value||null,birth_place:document.getElementById("birthPlaceInput").value.trim()||null,death_date:document.getElementById("deathDateInput").value||null,occupation:document.getElementById("occupationInput").value.trim()||null,bio:document.getElementById("bioInput").value.trim()||null,photo_url:photoUrls.join("\n")||null,status:"pending",sources:sources.join("\n")||null};const {error}=await db.from("family_member_suggestions").insert(payload);if(error){console.error(error);return message("تعذر إرسال الاقتراح: "+error.message,"error")}message("تم إرسال الاقتراح للمراجعة ولن يظهر قبل موافقة المدير.","success")});
+loadProfile();
+</script>
+</body>
+</html>
