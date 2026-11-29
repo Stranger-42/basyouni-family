@@ -79,9 +79,8 @@ update storage.buckets set public = false
 where id in ('family-photos-pending', 'family-photos');
 
 -- Recreate only policies introduced by this migration. Pending-folder ownership
--- permits upload to the submitter's own folder; a separate SELECT guard ensures
--- pending photos can only be read by admins. Approved photos are family-readable,
--- while approved-bucket writes/deletes are admin-only.
+-- permits upload only for authorized family members to their own folder; admins can
+-- review pending images. Approved photos are family-readable and admin writable.
 drop policy if exists family_pending_upload_guard on storage.objects;
 drop policy if exists family_pending_admin_read_guard on storage.objects;
 drop policy if exists family_photos_authenticated_read_guard on storage.objects;
@@ -97,12 +96,12 @@ create policy family_pending_objects_guard
   using (
     bucket_id <> 'family-photos-pending'
     or public.is_family_admin()
-    or (storage.foldername(name))[1] = auth.uid()::text
+    or (public.is_family_authorized() and (storage.foldername(name))[1] = auth.uid()::text)
   )
   with check (
     bucket_id <> 'family-photos-pending'
     or public.is_family_admin()
-    or (storage.foldername(name))[1] = auth.uid()::text
+    or (public.is_family_authorized() and (storage.foldername(name))[1] = auth.uid()::text)
   );
 drop policy if exists family_pending_admin_read_guard on storage.objects;
 create policy family_pending_admin_read_guard
@@ -111,7 +110,7 @@ create policy family_pending_admin_read_guard
 drop policy if exists family_photos_authenticated_read_guard on storage.objects;
 create policy family_photos_authenticated_read_guard
   on storage.objects as restrictive for select to authenticated
-  using (bucket_id <> 'family-photos' or auth.uid() is not null);
+  using (bucket_id <> 'family-photos' or (auth.uid() is not null and public.is_family_authorized()));
 drop policy if exists family_photos_admin_write_guard on storage.objects;
 create policy family_photos_admin_write_guard
   on storage.objects as restrictive for all to authenticated
@@ -123,6 +122,7 @@ create policy family_pending_upload_access
   on storage.objects for insert to authenticated
   with check (
     bucket_id = 'family-photos-pending'
+    and public.is_family_authorized()
     and (storage.foldername(name))[1] = auth.uid()::text
   );
 drop policy if exists family_pending_admin_read_access on storage.objects;
@@ -132,7 +132,7 @@ create policy family_pending_admin_read_access
 drop policy if exists family_approved_authenticated_read_access on storage.objects;
 create policy family_approved_authenticated_read_access
   on storage.objects for select to authenticated
-  using (bucket_id = 'family-photos' and auth.uid() is not null);
+  using (bucket_id = 'family-photos' and auth.uid() is not null and public.is_family_authorized());
 drop policy if exists family_approved_admin_write_access on storage.objects;
 create policy family_approved_admin_write_access
   on storage.objects for all to authenticated
