@@ -36,9 +36,8 @@ create policy family_profiles_authenticated_read_guard
   on public.family_members_new as restrictive for select to authenticated
   using (auth.uid() is not null);
 
--- Remove legacy table-level UPDATE grants that could bypass the intended
--- column-scoped profile editor. Explicitly revoke column grants on every known
--- lineage and profile column before granting profile-only updates back to admins.
+-- Profile writes are column-limited and administrator-only. Lineage fields are
+-- explicitly excluded from authenticated UPDATE privileges.
 revoke update on table public.family_members_new from public, anon, authenticated;
 revoke update (branch_code, full_name, parent_code, created_at,
                birth_date, birth_place, death_date, occupation, bio, photo_url)
@@ -56,10 +55,29 @@ create policy family_profiles_admin_update_access
   using (public.is_family_admin())
   with check (public.is_family_admin());
 
+-- Suggestions are insertable only by the submitting authenticated account and
+-- only in pending state. Restrictive guard keeps this true even if older permissive
+-- INSERT policies are still installed.
 drop policy if exists family_suggestions_insert_guard on public.family_member_suggestions;
 create policy family_suggestions_insert_guard
   on public.family_member_suggestions as restrictive for insert to authenticated
-  with check (auth.uid() is not null and suggested_by = auth.uid());
+  with check (
+    auth.uid() is not null
+    and suggested_by = auth.uid()
+    and status = 'pending'
+  );
+drop policy if exists family_suggestions_member_insert_access on public.family_member_suggestions;
+create policy family_suggestions_member_insert_access
+  on public.family_member_suggestions for insert to authenticated
+  with check (
+    auth.uid() is not null
+    and suggested_by = auth.uid()
+    and status = 'pending'
+  );
+
+-- Only admins can read or update suggestions. The restrictive UPDATE guard
+-- intersects with all permissive policies, so legacy broad UPDATE policies cannot
+-- let a non-admin change status. Approval RPC below separately checks admin status.
 drop policy if exists family_suggestions_admin_read_guard on public.family_member_suggestions;
 create policy family_suggestions_admin_read_guard
   on public.family_member_suggestions as restrictive for select to authenticated
@@ -67,7 +85,8 @@ create policy family_suggestions_admin_read_guard
 drop policy if exists family_suggestions_admin_update_guard on public.family_member_suggestions;
 create policy family_suggestions_admin_update_guard
   on public.family_member_suggestions as restrictive for update to authenticated
-  using (public.is_family_admin()) with check (public.is_family_admin());
+  using (public.is_family_admin())
+  with check (public.is_family_admin());
 drop policy if exists family_suggestions_admin_read_access on public.family_member_suggestions;
 create policy family_suggestions_admin_read_access
   on public.family_member_suggestions for select to authenticated
@@ -75,7 +94,8 @@ create policy family_suggestions_admin_read_access
 drop policy if exists family_suggestions_admin_update_access on public.family_member_suggestions;
 create policy family_suggestions_admin_update_access
   on public.family_member_suggestions for update to authenticated
-  using (public.is_family_admin()) with check (public.is_family_admin());
+  using (public.is_family_admin())
+  with check (public.is_family_admin());
 
 -- Keep both existing buckets private. These exact IDs are the application's buckets.
 update storage.buckets set public = false
