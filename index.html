@@ -12,7 +12,7 @@
 <body>
 <header><h1>عائلة بسيوني</h1><div>الأردن – العقبة</div></header>
 <main>
-<section id="loginPanel" class="panel"><h2>مرحباً بكم في شجرة العائلة</h2><p class="small">سجّل الدخول بحساب العائلة المصرح به.</p><form id="loginForm"><label for="loginMethod">طريقة الدخول</label><select id="loginMethod"><option value="email">البريد الإلكتروني</option><option value="phone">رقم الهاتف</option></select><label id="loginIdentifierLabel" for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="البريد الإلكتروني" required><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" placeholder="كلمة المرور" required><button id="loginBtn" type="submit">دخول</button></form><div class="actions"><button class="secondary" type="button" id="showSignupBtn">إنشاء حساب جديد</button></div><section id="signupPanel" class="hidden"><h2>تسجيل فرد جديد</h2><form id="signupForm"><label for="signupName">الاسم الكامل</label><input id="signupName" maxlength="160" required placeholder="الاسم كما يُعرف في العائلة"><label for="signupMethod">طريقة التسجيل</label><select id="signupMethod"><option value="phone">رقم الهاتف</option><option value="email">البريد الإلكتروني</option></select><label id="signupIdentifierLabel" for="signupIdentifier">رقم الهاتف مع مفتاح الدولة</label><input id="signupIdentifier" type="tel" autocomplete="tel" required placeholder="+9627XXXXXXXX"><label for="signupPassword">كلمة المرور</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required><button id="signupBtn" type="submit">إرسال طلب التسجيل</button><button class="secondary" type="button" id="cancelSignupBtn">إلغاء</button></form><div id="signupMessage" aria-live="polite"></div></section><div id="loginMessage" aria-live="polite"></div></section>
+<section id="loginPanel" class="panel"><h2>مرحباً بكم في شجرة العائلة</h2><p class="small">سجّل الدخول بحساب العائلة المصرح به.</p><form id="loginForm"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="البريد الإلكتروني" required><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" placeholder="كلمة المرور" required><button id="loginBtn" type="submit">دخول</button></form><div class="actions"><button class="secondary" type="button" id="showSignupBtn">إنشاء حساب جديد</button></div><section id="signupPanel" class="hidden"><h2>تسجيل فرد جديد</h2><form id="signupForm"><label for="signupName">الاسم الكامل</label><input id="signupName" maxlength="160" required placeholder="الاسم كما يُعرف في العائلة"><label for="signupEmail">البريد الإلكتروني</label><input id="signupEmail" type="email" autocomplete="email" required placeholder="name@example.com"><label for="signupPhone">رقم الهاتف مع مفتاح الدولة</label><input id="signupPhone" type="tel" autocomplete="tel" required placeholder="+9627XXXXXXXX"><label for="signupPassword">كلمة المرور</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required><button id="signupBtn" type="submit">إرسال طلب التسجيل</button><button class="secondary" type="button" id="cancelSignupBtn">إلغاء</button></form><div id="signupMessage" aria-live="polite"></div></section><div id="loginMessage" aria-live="polite"></div></section>
 <section id="familyPanel" class="hidden">
 <div class="panel"><h2>شجرة العائلة</h2><input id="search" placeholder="ابحث عن اسم..."><div class="actions"><button class="secondary" id="expandBtn">توسيع الكل</button><button class="secondary" id="collapseBtn">طي الكل</button><button class="secondary" id="logoutBtn">تسجيل الخروج</button></div><div id="tree">جارٍ تحميل الشجرة...</div></div>
 <div class="panel" id="profilePanel"><h2>الملف الشخصي</h2><p>اختر فرداً من الشجرة لعرض معلوماته.</p></div>
@@ -42,24 +42,17 @@ function fillProposalFields(p){$('occupation').value=p.occupation||'';$('birthDa
 
 $('showSignupBtn').addEventListener('click',()=>{$('signupPanel').classList.remove('hidden');$('signupMessage').textContent='';});
 $('cancelSignupBtn').addEventListener('click',()=>{$('signupPanel').classList.add('hidden');});
-$('signupMethod').addEventListener('change',()=>{const phone=$('signupMethod').value==='phone';$('signupIdentifierLabel').textContent=phone?'رقم الهاتف مع مفتاح الدولة':'البريد الإلكتروني';$('signupIdentifier').type=phone?'tel':'email';$('signupIdentifier').placeholder=phone?'+9627XXXXXXXX':'name@example.com';});
-$('loginMethod').addEventListener('change',()=>{const phone=$('loginMethod').value==='phone';$('loginIdentifierLabel').textContent=phone?'رقم الهاتف مع مفتاح الدولة':'البريد الإلكتروني';$('email').type=phone?'tel':'email';$('email').placeholder=phone?'+9627XXXXXXXX':'البريد الإلكتروني';});
+
 $('signupForm').addEventListener('submit',async e=>{
  e.preventDefault();const btn=$('signupBtn');if(btn.disabled)return;btn.disabled=true;
- const full_name=$('signupName').value.trim(),method=$('signupMethod').value,identifier=$('signupIdentifier').value.trim(),password=$('signupPassword').value;
+ const full_name=$('signupName').value.trim(),email=$('signupEmail').value.trim(),phone=$('signupPhone').value.trim(),password=$('signupPassword').value;
  try{
-  if(method==='phone'&&!/^\+[1-9]\d{7,14}$/.test(identifier)){message('signupMessage','اكتب رقم الهاتف بالصيغة الدولية، مثال: +9627XXXXXXXX.','error');return;}
-  if(method==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)){message('signupMessage','أدخل بريداً إلكترونياً صحيحاً.','error');return;}
-  const credentials=method==='phone'?{phone:identifier,password}:{email:identifier,password};
-  const {data,error}=await db.auth.signUp({...credentials,options:{data:{full_name}}});
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){message('signupMessage','أدخل بريداً إلكترونياً صحيحاً.','error');return;}
+  if(!/^\+[1-9]\d{7,14}$/.test(phone)){message('signupMessage','اكتب رقم الهاتف بالصيغة الدولية، مثال: +9627XXXXXXXX.','error');return;}
+  const {data,error}=await db.auth.signUp({email,password,options:{data:{full_name,phone}}});
   if(error)throw error;
-  if(method==='phone'){
-   if(data.session)await db.auth.signOut();
-   message('signupMessage','تم إنشاء طلب الحساب باستخدام رقم الهاتف دون إرسال رسالة تحقق. الحساب بانتظار موافقة الإدارة، ولن تظهر الشجرة قبل الموافقة.','success');
-  }else{
-   message('signupMessage',data.session?'تم إنشاء الحساب. الحساب الآن بانتظار موافقة الإدارة، ولن تظهر الشجرة قبل الموافقة.':'تم إنشاء طلب التسجيل. افتح رسالة البريد لتأكيد عنوانك، ثم انتظر موافقة الإدارة قبل الدخول.','success');
-   if(data.session)await db.auth.signOut();
-  }
+  if(data.session)await db.auth.signOut();
+  message('signupMessage','تم إرسال طلب التسجيل إلى بريدك الإلكتروني. افتح رسالة التأكيد، ثم انتظر موافقة الإدارة قبل الدخول. رقم هاتفك محفوظ ضمن طلب التسجيل.','success');
  }catch(err){console.error('Signup failed',err);message('signupMessage','تعذر إنشاء الحساب: '+err.message,'error');}
  finally{btn.disabled=false;}
 });
