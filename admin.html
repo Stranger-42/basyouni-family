@@ -15,7 +15,7 @@
 <section class="box" id="login"><h2>دخول المدير</h2><form id="loginForm"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required><button id="loginBtn" type="submit">دخول</button></form><div id="loginMsg" class="msg" aria-live="polite"></div></section>
 <section id="panel" class="hidden">
 <div class="box topline"><div><h2 style="margin-bottom:4px">إدارة الملفات الشخصية</h2><span class="small">تُحدّث الحقول الشخصية في family_members_new فقط. بيانات النسب وأكواد الفروع للقراءة فقط.</span></div><div><button id="refreshBtn">تحديث البيانات</button><button class="red" id="logoutBtn">تسجيل الخروج</button></div></div>
-<div class="box"><h2>تعديل معلومات فرد مباشرة</h2><label for="memberSelect">الفرد (حسب رمز الفرع)</label><select id="memberSelect"><option value="">اختر الفرد</option></select><div id="memberCodeHint" class="hint"></div><div class="grid"><div><label for="editOccupation">المهنة</label><input id="editOccupation" maxlength="160"></div><div><label for="editBirthDate">تاريخ الميلاد</label><input id="editBirthDate" type="date"></div><div><label for="editBirthPlace">مكان الميلاد</label><input id="editBirthPlace" maxlength="200"></div><div><label for="editDeathDate">تاريخ الوفاة</label><input id="editDeathDate" type="date"></div></div><label for="editBio">نبذة</label><textarea id="editBio" rows="4" maxlength="5000"></textarea><label for="editPhoto">استبدال الصورة المعتمدة (اختياري)</label><input id="editPhoto" type="file" accept="image/jpeg,image/png,image/webp"><button id="saveProfileBtn">حفظ الملف</button><div id="profileMsg" class="msg" aria-live="polite"></div></div>
+<div class="box"><h2>تعديل معلومات فرد مباشرة</h2><label for="memberSearch">بحث سريع عن الفرد</label><input id="memberSearch" type="search" placeholder="ابحث بالاسم أو رمز الفرع..." autocomplete="off"><label for="memberSelect">الفرد (حسب رمز الفرع)</label><select id="memberSelect"><option value="">اختر الفرد</option></select><div id="memberCodeHint" class="hint"></div><div class="grid"><div><label for="editOccupation">المهنة</label><input id="editOccupation" maxlength="160"></div><div><label for="editBirthDate">تاريخ الميلاد</label><input id="editBirthDate" type="date"></div><div><label for="editBirthPlace">مكان الميلاد</label><input id="editBirthPlace" maxlength="200"></div><div><label for="editDeathDate">تاريخ الوفاة</label><input id="editDeathDate" type="date"></div></div><label for="editBio">نبذة</label><textarea id="editBio" rows="4" maxlength="5000"></textarea><label for="editPhoto">استبدال الصورة المعتمدة (اختياري)</label><input id="editPhoto" type="file" accept="image/jpeg,image/png,image/webp"><button id="saveProfileBtn">حفظ الملف</button><div id="profileMsg" class="msg" aria-live="polite"></div></div>
 <div class="box"><div class="topline"><h2>اقتراحات أفراد العائلة</h2><button id="refreshSuggestionsBtn">تحديث الاقتراحات</button></div><p class="hint">لا تُنشر التعديلات أو الصور المقترحة قبل موافقة المدير.</p><div id="requests">جارٍ تحميل الطلبات...</div></div>
 <div class="box"><a href="./">العودة إلى الشجرة</a></div>
 </section>
@@ -30,8 +30,23 @@ let members=[];let currentAdmin=null;const busy=new Set();const $=id=>document.g
 function showMsg(id,text){$(id).textContent=text;}
 function memberCode(m){return String(m.branch_code??'');}
 function memberName(m){return String(m.full_name??m.branch_code??'فرد');}
+function renderMemberOptions(){
+  const select=$('memberSelect'),prev=select.value;
+  const q=($('memberSearch')?.value||'').trim().toLowerCase();
+  const filtered=q?members.filter(m=>memberName(m).toLowerCase().includes(q)||memberCode(m).toLowerCase().includes(q)):members;
+  select.innerHTML=`<option value="">${q?`اختر الفرد (${filtered.length} نتيجة)`:'اختر الفرد'}</option>`;
+  filtered.forEach(m=>{
+    const option=document.createElement('option');
+    option.value=memberCode(m);
+    option.textContent=`${memberName(m)} — ${memberCode(m)}`;
+    select.appendChild(option);
+  });
+  if(filtered.some(m=>memberCode(m)===prev)){select.value=prev;}
+  else if(q&&filtered.length===1){select.value=memberCode(filtered[0]);}
+  loadSelectedProfile();
+}
 async function start(){const {data:{user},error:userError}=await db.auth.getUser();if(userError||!user){showMsg('loginMsg','يرجى تسجيل الدخول.');return;}const {data,error}=await db.rpc('is_family_admin');if(error){showMsg('loginMsg','تعذر التحقق من صلاحية المدير: '+error.message);return;}if(data!==true){showMsg('loginMsg','تم تسجيل الدخول، لكن الحساب لا يملك صلاحية المدير.');await db.auth.signOut();return;}currentAdmin=user;$('login').classList.add('hidden');$('panel').classList.remove('hidden');await refreshAll();}
-async function loadMembers(){const {data,error}=await db.from('family_members_new').select('branch_code,full_name,parent_code,created_at,birth_date,birth_place,death_date,occupation,bio,photo_url').order('branch_code',{ascending:true});if(error)throw error;members=data||[];const select=$('memberSelect'),prev=select.value;select.innerHTML='<option value="">اختر الفرد</option>';members.forEach(m=>{const option=document.createElement('option');option.value=memberCode(m);option.textContent=`${memberName(m)} — ${memberCode(m)}`;select.appendChild(option);});if(members.some(m=>memberCode(m)===prev))select.value=prev;loadSelectedProfile();}
+async function loadMembers(){const {data,error}=await db.from('family_members_new').select('branch_code,full_name,parent_code,created_at,birth_date,birth_place,death_date,occupation,bio,photo_url').order('branch_code',{ascending:true});if(error)throw error;members=data||[];renderMemberOptions();}
 function loadSelectedProfile(){const m=members.find(x=>memberCode(x)===$('memberSelect').value);$('memberCodeHint').textContent=m?`رمز الفرع: ${memberCode(m)} | رمز الأب: ${m.parent_code??'جذر'} — بيانات النسب للقراءة فقط.`:'';for(const [id,key] of [['editOccupation','occupation'],['editBirthDate','birth_date'],['editBirthPlace','birth_place'],['editDeathDate','death_date'],['editBio','bio']])$(id).value=m?.[key]??'';$('editPhoto').value='';}
 async function refreshAll(){showMsg('requests','جارٍ تحميل الاقتراحات...');try{await loadMembers();await loadRequests();}catch(e){showMsg('requests','تعذر تحميل بيانات الإدارة. تحقق من migration والصلاحيات: '+e.message);}}
 async function signedImage(bucket,path){if(!path)return null;const {data,error}=await db.storage.from(bucket).createSignedUrl(path,300);if(error){console.warn('signed url error',error);return null;}return data.signedUrl;}
@@ -40,11 +55,66 @@ async function loadRequests(){const area=$('requests');area.textContent='جار�
 async function uploadApprovedPhoto(sourcePath){if(!sourcePath||sourcePath.startsWith('/')||sourcePath.split('/').length<2)throw new Error('مسار الصورة المعلقة غير صالح.');const {data:source,error:downloadError}=await db.storage.from(PENDING_BUCKET).download(sourcePath);if(downloadError||!source)throw downloadError||new Error('تعذر قراءة الصورة المعلقة.');const name=sourcePath.split('/').pop()||crypto.randomUUID();const approvedPath=`approved/${crypto.randomUUID()}-${name}`;const {error:uploadError}=await db.storage.from(APPROVED_BUCKET).upload(approvedPath,source,{upsert:false,contentType:source.type||'application/octet-stream'});if(uploadError)throw uploadError;const {data:verification,error:verifyError}=await db.storage.from(APPROVED_BUCKET).download(approvedPath);if(verifyError||!verification){await db.storage.from(APPROVED_BUCKET).remove([approvedPath]);throw verifyError||new Error('تعذر التحقق من الصورة المعتمدة بعد رفعها.');}return approvedPath;}
 async function reviewSuggestion(s,card,status){const key=String(s.review_id);if(busy.has(key))return;if(!key||key==='undefined'){alert('يتطلب هذا السجل review_id. تحقق من تطبيق migration.');return;}if(status==='rejected'&&!confirm('رفض الاقتراح؟ لن تتغير بيانات الفرد.'))return;busy.add(key);const buttons=card.querySelectorAll('button');buttons.forEach(b=>b.disabled=true);let approvedPath=null;let dbApprovalConfirmed=false;try{const {data:latest,error:readError}=await db.from('family_member_suggestions').select('review_id,branch_code,suggested_by,birth_date,birth_place,death_date,occupation,bio,photo_url,status').eq('review_id',s.review_id).single();if(readError)throw readError;if(latest.status!=='pending')throw new Error('تمت معالجة الاقتراح مسبقاً.');if(status==='rejected'){const {error:updateError}=await db.from('family_member_suggestions').update({status:'rejected',reviewed_at:new Date().toISOString(),reviewed_by:currentAdmin.id}).eq('review_id',s.review_id).eq('status','pending');if(updateError)throw updateError;const {data:confirmed,error:confirmError}=await db.from('family_member_suggestions').select('status').eq('review_id',s.review_id).single();if(confirmError||confirmed?.status!=='rejected')throw new Error('تم إرسال الرفض لكن تعذّر تأكيد حالته؛ أعد التحقق قبل أي إجراء.');if(latest.photo_url){const {error:removeError}=await db.storage.from(PENDING_BUCKET).remove([latest.photo_url]);if(removeError)alert('تم رفض الاقتراح، لكن تعذر حذف الصورة المعلقة: '+removeError.message);}await refreshAll();return;}
 if(latest.photo_url)approvedPath=await uploadApprovedPhoto(latest.photo_url);const {error:approvalError}=await db.rpc('approve_family_member_suggestion',{p_review_id:s.review_id,p_approved_photo_url:approvedPath});if(approvalError){let stateResult;try{stateResult=await db.from('family_member_suggestions').select('status').eq('review_id',s.review_id).maybeSingle();}catch(_){stateResult={data:null,error:new Error('تعذر التحقق من حالة الاعتماد')};}if(stateResult.error||!stateResult.data){alert('نتيجة الاعتماد غير مؤكدة بسبب خطأ اتصال أو تعذر قراءة الحالة. لم تُحذف الصورة المعتمدة؛ أعد التحقق من الاقتراح وملف الفرد قبل إعادة المحاولة.');return;}if(stateResult.data.status==='approved'){dbApprovalConfirmed=true;}else if(stateResult.data.status==='pending'||stateResult.data.status==='rejected'){if(approvedPath){const {error:cleanupError}=await db.storage.from(APPROVED_BUCKET).remove([approvedPath]);if(cleanupError)console.error('تعذر تنظيف صورة ثبت أن الاقتراح لم يعتمد',cleanupError);}approvedPath=null;throw approvalError;}else{alert('حالة الاقتراح غير متوقعة، ولم تُحذف الصورة المعتمدة. تحقق يدويًا قبل المتابعة.');return;}}else{dbApprovalConfirmed=true;}
-if(!dbApprovalConfirmed){alert('لم يتم تأكيد الاعتماد؛ تُركت الصورة المعتمدة دون حذف. أعد التحقق قبل المتابعة.');return;}if(latest.photo_url){const {error:removeError}=await db.storage.from(PENDING_BUCKET).remove([latest.photo_url]);if(removeError)alert('تم اعتماد الاقتراح، لكن بقيت نسخة معلقة خاصة بالمدير؛ تعذر حذفها: '+removeError.message);}approvedPath=null;await refreshAll();}catch(e){alert(`تعذرت معالجة الطلب: ${e.message}`);buttons.forEach(b=>b.disabled=false);}finally{busy.delete(key);}}
-async function saveProfile(){const branch_code=$('memberSelect').value;if(!branch_code){showMsg('profileMsg','اختر فرداً أولاً.');return;}const birth_date=$('editBirthDate').value||null,death_date=$('editDeathDate').value||null;if(death_date&&(!birth_date||death_date<birth_date)){showMsg('profileMsg','تحقق من تاريخ الميلاد والوفاة.');return;}const selected=members.find(m=>memberCode(m)===branch_code);let photo_url=selected?.photo_url??null;let uploadedPath=null;const file=$('editPhoto').files[0];if(file){if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){showMsg('profileMsg','الصورة يجب أن تكون JPG أو PNG أو WebP وبحد أقصى 5MB.');return;}uploadedPath=`approved/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g,'_')}`;const {error:uploadError}=await db.storage.from(APPROVED_BUCKET).upload(uploadedPath,file,{contentType:file.type,upsert:false});if(uploadError){showMsg('profileMsg','تعذر رفع الصورة المعتمدة: '+uploadError.message);return;}photo_url=uploadedPath;}const patch={birth_date,birth_place:$('editBirthPlace').value.trim()||null,death_date,occupation:$('editOccupation').value.trim()||null,bio:$('editBio').value.trim()||null,photo_url};let updateResult;try{updateResult=await db.from('family_members_new').update(patch).eq('branch_code',branch_code).select('branch_code,photo_url').maybeSingle();}catch(error){updateResult={data:null,error};}if(updateResult.error){if(uploadedPath){let verify;try{verify=await db.from('family_members_new').select('branch_code,photo_url').eq('branch_code',branch_code).maybeSingle();}catch(error){verify={data:null,error};}if(verify.error||!verify.data){showMsg('profileMsg','نتيجة تحديث الملف غير مؤكدة. لم تُحذف الصورة الجديدة؛ أعد التحقق من الملف الشخصي قبل إعادة المحاولة.');return;}if(verify.data.photo_url===uploadedPath){showMsg('profileMsg','تم حفظ الصورة والملف رغم انقطاع/خطأ الاستجابة. تحقق من بقية الحقول قبل إعادة المحاولة.');await loadMembers();return;}const {error:cleanupError}=await db.storage.from(APPROVED_BUCKET).remove([uploadedPath]);if(cleanupError)console.error('تعذر حذف الصورة بعد التحقق من عدم ربطها بالسجل',cleanupError);}showMsg('profileMsg','تعذر حفظ الملف الشخصي: '+updateResult.error.message);return;}if(!updateResult.data){showMsg('profileMsg','لم يتم العثور على سجل مؤكد للتحديث؛ لم تُحذف الصورة الجديدة. تحقق من اتصال قاعدة البيانات وصلاحياتها.');return;}showMsg('profileMsg','تم حفظ الملف الشخصي دون تعديل بيانات النسب.');await loadMembers();}
+if(!dbApprovalConfirmed){alert('لم يتم تأكيد الاعتماد؛ تُركت الصورة المعتمدة دون حذف. أعد التحقق قبل المتابعة.');return;}if(latest.photo_url){const {error:removeError}=await db.storage.from(PENDING_BUCKET).remove([latest.photo_url]);if(removeError)alert('تم اعتماد الاقتراح، لكن بقيت نسخة معلقة خاصة بالمدير؛ تعذر حذفها: '+removeError.message);}approvedPath=null;await refreshAll();}catch(e){alert(`تعذرت معالجة الطلب: ${e.message}`);buttons.forEach(b=>b.disabled=false);}finally{busy.delete(key);buttons.forEach(b=>b.disabled=false);}}
+async function saveProfile(){
+const button=$('saveProfileBtn');if(button.disabled)return;button.disabled=true;
+let uploadedPath=null;let keepUploadedPath=false;
+try{
+const branch_code=$('memberSelect').value;
+if(!branch_code){showMsg('profileMsg','اختر فرداً أولاً.');return;}
+const birth_date=$('editBirthDate').value||null,death_date=$('editDeathDate').value||null;
+if(death_date&&(!birth_date||death_date<birth_date)){showMsg('profileMsg','تحقق من تاريخ الميلاد والوفاة.');return;}
+const selected=members.find(m=>memberCode(m)===branch_code);
+let photo_url=selected?.photo_url??null;
+const file=$('editPhoto').files[0];
+if(file){
+if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){showMsg('profileMsg','الصورة يجب أن تكون JPG أو PNG أو WebP وبحد أقصى 5MB.');return;}
+uploadedPath=`approved/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g,'_')}`;
+const {error:uploadError}=await db.storage.from(APPROVED_BUCKET).upload(uploadedPath,file,{contentType:file.type,upsert:false});
+if(uploadError)throw uploadError;
+photo_url=uploadedPath;
+}
+const patch={birth_date,birth_place:$('editBirthPlace').value.trim()||null,death_date,occupation:$('editOccupation').value.trim()||null,bio:$('editBio').value.trim()||null,photo_url};
+let updateResult;
+try{updateResult=await db.from('family_members_new').update(patch).eq('branch_code',branch_code).select('branch_code,photo_url').maybeSingle();}
+catch(error){updateResult={data:null,error};}
+if(updateResult.error||!updateResult.data){
+if(uploadedPath){
+let verify;
+try{verify=await db.from('family_members_new').select('branch_code,photo_url').eq('branch_code',branch_code).maybeSingle();}
+catch(error){verify={data:null,error};}
+if(verify.error||!verify.data){
+keepUploadedPath=true;
+showMsg('profileMsg','نتيجة تحديث الملف غير مؤكدة. لم تُحذف الصورة الجديدة؛ أعد التحقق من الملف الشخصي قبل إعادة المحاولة.');
+return;
+}
+if(verify.data.photo_url===uploadedPath){
+keepUploadedPath=true;
+showMsg('profileMsg','تم حفظ الصورة والملف رغم انقطاع/خطأ الاستجابة. تحقق من بقية الحقول قبل إعادة المحاولة.');
+try{await loadMembers();}catch(error){showMsg('profileMsg','تم الحفظ، لكن تعذر تحديث قائمة الأفراد: '+error.message);}
+return;
+}
+}
+showMsg('profileMsg',updateResult.error?'تعذر حفظ الملف الشخصي: '+updateResult.error.message:'لم يتم العثور على سجل مؤكد للتحديث. تحقق من اتصال قاعدة البيانات وصلاحياتها.');
+return;
+}
+keepUploadedPath=true;
+showMsg('profileMsg','تم حفظ الملف الشخصي دون تعديل بيانات النسب.');
+try{await loadMembers();}catch(error){showMsg('profileMsg','تم الحفظ، لكن تعذر تحديث قائمة الأفراد: '+error.message);}
+}catch(error){
+showMsg('profileMsg','تعذر حفظ الملف الشخصي: '+(error?.message||String(error)));
+}finally{
+if(uploadedPath&&!keepUploadedPath){
+try{const {error}=await db.storage.from(APPROVED_BUCKET).remove([uploadedPath]);if(error)console.warn('تعذر تنظيف الصورة غير المرتبطة بملف شخصي',error);}
+catch(error){console.warn('تعذر تنظيف الصورة غير المرتبطة بملف شخصي',error);}
+}
+button.disabled=false;
+}
+}
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('loginBtn');b.disabled=true;showMsg('loginMsg','جارٍ التحقق...');try{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;$('password').value='';await start();}catch(err){showMsg('loginMsg','تعذر تسجيل الدخول: '+err.message);}finally{b.disabled=false;}});
-$('memberSelect').addEventListener('change',loadSelectedProfile);$('saveProfileBtn').addEventListener('click',saveProfile);$('refreshBtn').addEventListener('click',refreshAll);$('refreshSuggestionsBtn').addEventListener('click',loadRequests);$('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();location.reload();});
-(async()=>{const {data,error}=await db.auth.getSession();if(!error&&data.session){try{await start();}catch(e){showMsg('loginMsg','تعذر بدء لوحة الإدارة: '+e.message);}}})();
+$('memberSearch').addEventListener('input',renderMemberOptions);$('memberSelect').addEventListener('change',loadSelectedProfile);$('saveProfileBtn').addEventListener('click',saveProfile);$('refreshBtn').addEventListener('click',refreshAll);$('refreshSuggestionsBtn').addEventListener('click',()=>loadRequests().catch(error=>showMsg('requests','تعذر تحديث الاقتراحات: '+error.message)));
+$('logoutBtn').addEventListener('click',async()=>{const button=$('logoutBtn');button.disabled=true;try{const {error}=await db.auth.signOut();if(error)throw error;location.reload();}catch(error){showMsg('requests','تعذر تسجيل الخروج: '+error.message);button.disabled=false;}});
+(async()=>{try{const {data,error}=await db.auth.getSession();if(error)throw error;if(data.session)await start();}catch(e){showMsg('loginMsg','تعذر بدء لوحة الإدارة: '+e.message);}})();
 </script>
 </body>
 </html>
