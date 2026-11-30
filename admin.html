@@ -3,636 +3,118 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>إدارة عائلة بسيوني</title>
+<title>إدارة شجرة عائلة بسيوني</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{font-family:Tahoma,Arial;background:#f6f1e8;color:#352d25;margin:0}
-header{background:#49392c;color:white;text-align:center;padding:25px}
-main{max-width:850px;margin:20px auto;padding:12px}
-.box{background:white;padding:18px;border-radius:12px;margin-bottom:15px}
-h2{color:#795b3c}
-label{display:block;font-weight:bold;margin-top:6px;color:#49392c}
-input,select{width:100%;padding:12px;margin:6px 0 14px;box-sizing:border-box;border:1px solid #ccc;border-radius:7px;font-size:16px}
-.search-box{margin-bottom:6px;background:#faf7f2;border-color:#d8cbb8}
-button{background:#80603d;color:white;border:0;padding:11px 17px;border-radius:7px;cursor:pointer;margin:4px}
-button:disabled{opacity:.5;cursor:not-allowed}
-.red{background:#a43e35}
-.item{border:1px solid #ddd;padding:13px;border-radius:9px;margin:10px 0}
-.msg{padding:10px;background:#eee;border-radius:7px;margin:10px 0;min-height:20px}
-.hint{font-size:13px;color:#6e6257;margin:-8px 0 12px}
-.hidden{display:none}
-a{color:#795b3c}
+*{box-sizing:border-box}body{margin:0;background:#f6f1e8;color:#352d25;font-family:Tahoma,Arial,sans-serif}header{background:#49392c;color:#fff;text-align:center;padding:22px}main{max-width:1000px;margin:20px auto;padding:0 12px}.box{background:#fff;padding:18px;border-radius:12px;margin-bottom:15px;box-shadow:0 4px 18px #0000000c}h1,h2{color:#795b3c}header h1{color:#fff;margin:0 0 8px}label{display:block;font-weight:bold;margin-top:8px;color:#49392c}input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ccc;border-radius:7px;font-size:16px;background:white}button{background:#80603d;color:white;border:0;padding:11px 16px;border-radius:7px;cursor:pointer;margin:4px}button:disabled{opacity:.5;cursor:not-allowed}.red{background:#a43e35}.hidden{display:none!important}.msg{padding:10px;background:#eee;border-radius:7px;margin:10px 0;min-height:20px;white-space:pre-wrap}.item{border:1px solid #ddd;padding:14px;border-radius:9px;margin:10px 0}.item img{max-width:180px;max-height:180px;object-fit:cover;border-radius:8px;display:block;margin:10px 0}.hint,.small{font-size:13px;color:#6e6257}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.actions{display:flex;flex-wrap:wrap;gap:4px}.proposal{background:#faf8f4;border-radius:7px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere}.topline{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}a{color:#795b3c}@media(max-width:600px){.grid{grid-template-columns:1fr}main{padding:0 9px}.box{padding:14px}}
 </style>
 </head>
 <body>
-
-<header>
-<h2 style="color:white">لوحة إدارة شجرة عائلة بسيوني</h2>
-الأردن - العقبة
-</header>
-
+<header><h1>لوحة إدارة شجرة عائلة بسيوني</h1><div>الأردن – العقبة</div></header>
 <main>
-<div class="box" id="login">
-<h2>دخول المدير</h2>
-<input id="email" type="email" placeholder="البريد الإلكتروني">
-<input id="password" type="password" placeholder="كلمة المرور">
-<button id="loginBtn" onclick="login()">دخول</button>
-<div id="loginMsg" class="msg"></div>
-</div>
-
-<div id="panel" class="hidden">
-
-<div class="box">
-<h2>طلبات إضافة الأسماء</h2>
-<button onclick="loadAll()">تحديث الطلبات</button>
-<div id="requests">جار التحميل...</div>
-</div>
-
-<div class="box">
-<h2>إضافة فرد جديد</h2>
-<label for="newName">اسم الفرد</label>
-<input id="newName" placeholder="اكتب اسم الفرد الجديد">
-
-<label for="newParent">الأب (بحث أو اختيار من القائمة)</label>
-<input id="newParentSearch" class="search-box" type="text" placeholder="ابحث باسم الأب..." oninput="filterSelect('newParentSearch','newParent','اختر الأب')">
-<select id="newParent" onchange="syncGrandfatherFromParent()">
-<option value="">اختر الأب</option>
-</select>
-
-<label for="newGrandfather">الجد (بحث أو اختيار من القائمة)</label>
-<input id="newGrandfatherSearch" class="search-box" type="text" placeholder="ابحث باسم الجد..." oninput="filterSelect('newGrandfatherSearch','newGrandfather','اختر الجد')">
-<select id="newGrandfather">
-<option value="">اختر الجد</option>
-</select>
-<div class="hint">يتم التحقق من وجود الأب والجد في الشجرة، وتطابق الجد مع والد الأب المختار.</div>
-
-<button onclick="addMember()">إضافة الفرد</button>
-<div id="addMsg" class="msg"></div>
-</div>
-
-<div class="box">
-<h2>تعديل فرد واسم الجد</h2>
-<label for="editPerson">اختر الفرد (بحث أو اختيار من القائمة)</label>
-<input id="editPersonSearch" class="search-box" type="text" placeholder="ابحث باسم الفرد..." oninput="filterSelect('editPersonSearch','editPerson','اختر الفرد')">
-<select id="editPerson" onchange="onSelectEditPerson()">
-<option value="">اختر الفرد</option>
-</select>
-
-<label for="editName">الاسم الجديد للفرد</label>
-<input id="editName" placeholder="الاسم الجديد">
-
-<label for="editGrandfather">الجد (بحث أو اختيار من القائمة)</label>
-<input id="editGrandfatherSearch" class="search-box" type="text" placeholder="ابحث باسم الجد..." oninput="filterSelect('editGrandfatherSearch','editGrandfather','اختر الجد')">
-<select id="editGrandfather">
-<option value="">اختر الجد</option>
-</select>
-<div class="hint">تعديل الجد يحدّث ارتباط الأب بالجد المختار بعد التحقق من وجوده ومنع الحلقات المغلقة.</div>
-
-<button onclick="editMember()">حفظ التعديل</button>
-<div id="editMsg" class="msg"></div>
-</div>
-
-<div class="box">
-<button class="red" onclick="logout()">تسجيل الخروج</button>
-<a href="./">العودة إلى الشجرة</a>
-</div>
-
-</div>
+<section class="box" id="login"><h2>دخول المدير</h2><form id="loginForm"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required><button id="loginBtn" type="submit">دخول</button></form><div id="loginMsg" class="msg" aria-live="polite"></div></section>
+<section id="panel" class="hidden">
+<div class="box topline"><div><h2 style="margin-bottom:4px">إدارة الملفات الشخصية</h2><span class="small">تُحدّث الحقول الشخصية في family_members_new فقط. بيانات النسب وأكواد الفروع للقراءة فقط.</span></div><div><button id="refreshBtn">تحديث البيانات</button><button class="red" id="logoutBtn">تسجيل الخروج</button></div></div>
+<div class="box"><h2>تعديل معلومات فرد مباشرة</h2><label for="memberSearch">بحث سريع عن الفرد</label><input id="memberSearch" type="search" placeholder="ابحث بالاسم أو رمز الفرع..." autocomplete="off"><label for="memberSelect">الفرد (حسب رمز الفرع)</label><select id="memberSelect"><option value="">اختر الفرد</option></select><div id="memberCodeHint" class="hint"></div><div class="grid"><div><label for="editOccupation">المهنة</label><input id="editOccupation" maxlength="160"></div><div><label for="editBirthDate">تاريخ الميلاد</label><input id="editBirthDate" type="date"></div><div><label for="editBirthPlace">مكان الميلاد</label><input id="editBirthPlace" maxlength="200"></div><div><label for="editDeathDate">تاريخ الوفاة</label><input id="editDeathDate" type="date"></div></div><label for="editBio">نبذة</label><textarea id="editBio" rows="4" maxlength="5000"></textarea><label for="editPhoto">استبدال الصورة المعتمدة (اختياري)</label><input id="editPhoto" type="file" accept="image/jpeg,image/png,image/webp"><button id="saveProfileBtn">حفظ الملف</button><div id="profileMsg" class="msg" aria-live="polite"></div></div>
+<div class="box"><div class="topline"><h2>اقتراحات أفراد العائلة</h2><button id="refreshSuggestionsBtn">تحديث الاقتراحات</button></div><p class="hint">لا تُنشر التعديلات أو الصور المقترحة قبل موافقة المدير.</p><div id="requests">جارٍ تحميل الطلبات...</div></div>
+<div class="box"><a href="./">العودة إلى الشجرة</a></div>
+</section>
 </main>
-
 <script>
-const SUPABASE_URL = "https://fxrbuhabmifjetuieqtx.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Ila9gApHxn5YKSw1Y_W-UA_8T90-mUH";
-
-let db = null;
-let dbPromise = null;
-let members = [];
-const processing = new Set();
-
-function normalizeId(val) {
-  if (val === null || val === undefined || val === "") return null;
-  const str = String(val).trim();
-  if (/^\d+$/.test(str)) {
-    const num = Number(str);
-    return Number.isSafeInteger(num) ? num : str;
-  }
-  return str;
-}
-
-function findMemberById(id) {
-  if (id === null || id === undefined || id === "") return null;
-  return members.find(m => String(m.id) === String(id)) || null;
-}
-
-function getGrandfatherMember(person) {
-  if (!person || !person.parent_id) return null;
-  const parent = findMemberById(person.parent_id);
-  if (!parent || !parent.parent_id) return null;
-  return findMemberById(parent.parent_id);
-}
-
-function wouldCreateCycle(nodeId, newParentId) {
-  if (!nodeId || !newParentId) return false;
-  if (String(nodeId) === String(newParentId)) return true;
-
-  let current = findMemberById(newParentId);
-  const visited = new Set([String(nodeId)]);
-
-  while (current && current.parent_id) {
-    const pid = String(current.parent_id);
-    if (visited.has(pid)) return true;
-    visited.add(pid);
-    current = findMemberById(pid);
-  }
-  return false;
-}
-
-function populateSelect(selectId, placeholder, list, selectedValue = "") {
-  const select = document.getElementById(selectId);
-  const currentVal = selectedValue !== "" ? String(selectedValue) : String(select.value || "");
-  const options = [`<option value="">${safe(placeholder)}</option>`];
-
-  list.forEach(m => {
-    const selected = String(m.id) === currentVal ? " selected" : "";
-    options.push(`<option value="${safe(m.id)}"${selected}>${safe(m.full_name)}</option>`);
+const SUPABASE_URL="https://fxrbuhabmifjetuieqtx.supabase.co";
+const SUPABASE_KEY="sb_publishable_Ila9gApHxn5YKSw1Y_W-UA_8T90-mUH";
+const APPROVED_BUCKET='family-photos';
+const PENDING_BUCKET='family-photos-pending';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let members=[];let currentAdmin=null;const busy=new Set();const $=id=>document.getElementById(id);
+function showMsg(id,text){$(id).textContent=text;}
+function memberCode(m){return String(m.branch_code??'');}
+function memberName(m){return String(m.full_name??m.branch_code??'فرد');}
+function renderMemberOptions(){
+  const select=$('memberSelect'),prev=select.value;
+  const q=($('memberSearch')?.value||'').trim().toLowerCase();
+  const filtered=q?members.filter(m=>memberName(m).toLowerCase().includes(q)||memberCode(m).toLowerCase().includes(q)):members;
+  select.innerHTML=`<option value="">${q?`اختر الفرد (${filtered.length} نتيجة)`:'اختر الفرد'}</option>`;
+  filtered.forEach(m=>{
+    const option=document.createElement('option');
+    option.value=memberCode(m);
+    option.textContent=`${memberName(m)} — ${memberCode(m)}`;
+    select.appendChild(option);
   });
-
-  select.innerHTML = options.join("");
+  if(filtered.some(m=>memberCode(m)===prev)){select.value=prev;}
+  else if(q&&filtered.length===1){select.value=memberCode(filtered[0]);}
+  loadSelectedProfile();
 }
-
-function filterSelect(searchInputId, selectId, placeholder) {
-  const query = document.getElementById(searchInputId).value.trim().toLowerCase();
-  const select = document.getElementById(selectId);
-  const previousValue = select.value;
-
-  const filtered = !query
-    ? members
-    : members.filter(m => String(m.full_name || "").toLowerCase().includes(query));
-
-  populateSelect(selectId, placeholder, filtered, previousValue);
+async function start(){const {data:{user},error:userError}=await db.auth.getUser();if(userError||!user){showMsg('loginMsg','يرجى تسجيل الدخول.');return;}const {data,error}=await db.rpc('is_family_admin');if(error){showMsg('loginMsg','تعذر التحقق من صلاحية المدير: '+error.message);return;}if(data!==true){showMsg('loginMsg','تم تسجيل الدخول، لكن الحساب لا يملك صلاحية المدير.');await db.auth.signOut();return;}currentAdmin=user;$('login').classList.add('hidden');$('panel').classList.remove('hidden');await refreshAll();}
+async function loadMembers(){const {data,error}=await db.from('family_members_new').select('branch_code,full_name,parent_code,created_at,birth_date,birth_place,death_date,occupation,bio,photo_url').order('branch_code',{ascending:true});if(error)throw error;members=data||[];renderMemberOptions();}
+function loadSelectedProfile(){const m=members.find(x=>memberCode(x)===$('memberSelect').value);$('memberCodeHint').textContent=m?`رمز الفرع: ${memberCode(m)} | رمز الأب: ${m.parent_code??'جذر'} — بيانات النسب للقراءة فقط.`:'';for(const [id,key] of [['editOccupation','occupation'],['editBirthDate','birth_date'],['editBirthPlace','birth_place'],['editDeathDate','death_date'],['editBio','bio']])$(id).value=m?.[key]??'';$('editPhoto').value='';}
+async function refreshAll(){showMsg('requests','جارٍ تحميل الاقتراحات...');try{await loadMembers();await loadRequests();}catch(e){showMsg('requests','تعذر تحميل بيانات الإدارة. تحقق من migration والصلاحيات: '+e.message);}}
+async function signedImage(bucket,path){if(!path)return null;const {data,error}=await db.storage.from(bucket).createSignedUrl(path,300);if(error){console.warn('signed url error',error);return null;}return data.signedUrl;}
+function renderSuggestion(s,member,preview){const card=document.createElement('article');card.className='item';const title=document.createElement('h3');title.textContent=`${member?.full_name??'فرد غير معروف'} — رمز الفرع ${s.branch_code}`;card.appendChild(title);for(const [label,value] of [['المقترح بواسطة',s.suggested_by],['تاريخ التقديم',s.created_at?new Date(s.created_at).toLocaleString('ar-JO'):null],['المهنة',s.occupation],['تاريخ الميلاد',s.birth_date],['مكان الميلاد',s.birth_place],['تاريخ الوفاة',s.death_date],['النبذة',s.bio],['ملاحظة',s.note],['حالة الطلب',s.status]]){const p=document.createElement('p');p.className='proposal';p.textContent=`${label}: ${value||'—'}`;card.appendChild(p);}if(s.photo_url){const path=document.createElement('p');path.className='small';path.textContent='مسار الصورة المعلقة: '+s.photo_url;card.appendChild(path);if(preview){const img=document.createElement('img');img.src=preview;img.alt='الصورة المقترحة';img.referrerPolicy='no-referrer';card.appendChild(img);}else{const unavailable=document.createElement('p');unavailable.textContent='تعذر إنشاء رابط خاص لمعاينة الصورة. تحقق من سياسة قراءة الصور المعلقة.';card.appendChild(unavailable);}}const actions=document.createElement('div');actions.className='actions';const approve=document.createElement('button');approve.textContent='موافقة واعتماد';const reject=document.createElement('button');reject.textContent='رفض';reject.className='red';approve.onclick=()=>reviewSuggestion(s,card,'approved');reject.onclick=()=>reviewSuggestion(s,card,'rejected');actions.append(approve,reject);card.appendChild(actions);return card;}
+async function loadRequests(){const area=$('requests');area.textContent='جارٍ التحميل...';const {data,error}=await db.from('family_member_suggestions').select('review_id,branch_code,suggested_by,birth_date,birth_place,death_date,occupation,bio,photo_url,status,created_at,reviewed_at,note').eq('status','pending').order('created_at',{ascending:true});if(error){area.textContent='تعذر تحميل الاقتراحات: '+error.message;return;}if(!data?.length){area.textContent='لا توجد اقتراحات معلقة.';return;}area.replaceChildren();for(const s of data){const member=members.find(m=>memberCode(m)===String(s.branch_code));const preview=s.photo_url?await signedImage(PENDING_BUCKET,s.photo_url):null;area.appendChild(renderSuggestion(s,member,preview));}}
+async function uploadApprovedPhoto(sourcePath){if(!sourcePath||sourcePath.startsWith('/')||sourcePath.split('/').length<2)throw new Error('مسار الصورة المعلقة غير صالح.');const {data:source,error:downloadError}=await db.storage.from(PENDING_BUCKET).download(sourcePath);if(downloadError||!source)throw downloadError||new Error('تعذر قراءة الصورة المعلقة.');const name=sourcePath.split('/').pop()||crypto.randomUUID();const approvedPath=`approved/${crypto.randomUUID()}-${name}`;const {error:uploadError}=await db.storage.from(APPROVED_BUCKET).upload(approvedPath,source,{upsert:false,contentType:source.type||'application/octet-stream'});if(uploadError)throw uploadError;const {data:verification,error:verifyError}=await db.storage.from(APPROVED_BUCKET).download(approvedPath);if(verifyError||!verification){await db.storage.from(APPROVED_BUCKET).remove([approvedPath]);throw verifyError||new Error('تعذر التحقق من الصورة المعتمدة بعد رفعها.');}return approvedPath;}
+async function reviewSuggestion(s,card,status){const key=String(s.review_id);if(busy.has(key))return;if(!key||key==='undefined'){alert('يتطلب هذا السجل review_id. تحقق من تطبيق migration.');return;}if(status==='rejected'&&!confirm('رفض الاقتراح؟ لن تتغير بيانات الفرد.'))return;busy.add(key);const buttons=card.querySelectorAll('button');buttons.forEach(b=>b.disabled=true);let approvedPath=null;let dbApprovalConfirmed=false;try{const {data:latest,error:readError}=await db.from('family_member_suggestions').select('review_id,branch_code,suggested_by,birth_date,birth_place,death_date,occupation,bio,photo_url,status').eq('review_id',s.review_id).single();if(readError)throw readError;if(latest.status!=='pending')throw new Error('تمت معالجة الاقتراح مسبقاً.');if(status==='rejected'){const {error:updateError}=await db.from('family_member_suggestions').update({status:'rejected',reviewed_at:new Date().toISOString(),reviewed_by:currentAdmin.id}).eq('review_id',s.review_id).eq('status','pending');if(updateError)throw updateError;const {data:confirmed,error:confirmError}=await db.from('family_member_suggestions').select('status').eq('review_id',s.review_id).single();if(confirmError||confirmed?.status!=='rejected')throw new Error('تم إرسال الرفض لكن تعذّر تأكيد حالته؛ أعد التحقق قبل أي إجراء.');if(latest.photo_url){const {error:removeError}=await db.storage.from(PENDING_BUCKET).remove([latest.photo_url]);if(removeError)alert('تم رفض الاقتراح، لكن تعذر حذف الصورة المعلقة: '+removeError.message);}await refreshAll();return;}
+if(latest.photo_url)approvedPath=await uploadApprovedPhoto(latest.photo_url);const {error:approvalError}=await db.rpc('approve_family_member_suggestion',{p_review_id:s.review_id,p_approved_photo_url:approvedPath});if(approvalError){let stateResult;try{stateResult=await db.from('family_member_suggestions').select('status').eq('review_id',s.review_id).maybeSingle();}catch(_){stateResult={data:null,error:new Error('تعذر التحقق من حالة الاعتماد')};}if(stateResult.error||!stateResult.data){alert('نتيجة الاعتماد غير مؤكدة بسبب خطأ اتصال أو تعذر قراءة الحالة. لم تُحذف الصورة المعتمدة؛ أعد التحقق من الاقتراح وملف الفرد قبل إعادة المحاولة.');return;}if(stateResult.data.status==='approved'){dbApprovalConfirmed=true;}else if(stateResult.data.status==='pending'||stateResult.data.status==='rejected'){if(approvedPath){const {error:cleanupError}=await db.storage.from(APPROVED_BUCKET).remove([approvedPath]);if(cleanupError)console.error('تعذر تنظيف صورة ثبت أن الاقتراح لم يعتمد',cleanupError);}approvedPath=null;throw approvalError;}else{alert('حالة الاقتراح غير متوقعة، ولم تُحذف الصورة المعتمدة. تحقق يدويًا قبل المتابعة.');return;}}else{dbApprovalConfirmed=true;}
+if(!dbApprovalConfirmed){alert('لم يتم تأكيد الاعتماد؛ تُركت الصورة المعتمدة دون حذف. أعد التحقق قبل المتابعة.');return;}if(latest.photo_url){const {error:removeError}=await db.storage.from(PENDING_BUCKET).remove([latest.photo_url]);if(removeError)alert('تم اعتماد الاقتراح، لكن بقيت نسخة معلقة خاصة بالمدير؛ تعذر حذفها: '+removeError.message);}approvedPath=null;await refreshAll();}catch(e){alert(`تعذرت معالجة الطلب: ${e.message}`);buttons.forEach(b=>b.disabled=false);}finally{busy.delete(key);buttons.forEach(b=>b.disabled=false);}}
+async function saveProfile(){
+const button=$('saveProfileBtn');if(button.disabled)return;button.disabled=true;
+let uploadedPath=null;let keepUploadedPath=false;
+try{
+const branch_code=$('memberSelect').value;
+if(!branch_code){showMsg('profileMsg','اختر فرداً أولاً.');return;}
+const birth_date=$('editBirthDate').value||null,death_date=$('editDeathDate').value||null;
+if(death_date&&(!birth_date||death_date<birth_date)){showMsg('profileMsg','تحقق من تاريخ الميلاد والوفاة.');return;}
+const selected=members.find(m=>memberCode(m)===branch_code);
+let photo_url=selected?.photo_url??null;
+const file=$('editPhoto').files[0];
+if(file){
+if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024){showMsg('profileMsg','الصورة يجب أن تكون JPG أو PNG أو WebP وبحد أقصى 5MB.');return;}
+uploadedPath=`approved/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g,'_')}`;
+const {error:uploadError}=await db.storage.from(APPROVED_BUCKET).upload(uploadedPath,file,{contentType:file.type,upsert:false});
+if(uploadError)throw uploadError;
+photo_url=uploadedPath;
 }
-
-function syncGrandfatherFromParent() {
-  const parentId = document.getElementById("newParent").value;
-  const gfSelect = document.getElementById("newGrandfather");
-  const gfSearch = document.getElementById("newGrandfatherSearch");
-
-  if (!parentId) {
-    gfSelect.value = "";
-    return;
-  }
-
-  const parent = findMemberById(parentId);
-  if (parent && parent.parent_id) {
-    const gf = findMemberById(parent.parent_id);
-    if (gf) {
-      gfSearch.value = "";
-      populateSelect("newGrandfather", "اختر الجد", members, gf.id);
-    }
-  }
+const patch={birth_date,birth_place:$('editBirthPlace').value.trim()||null,death_date,occupation:$('editOccupation').value.trim()||null,bio:$('editBio').value.trim()||null,photo_url};
+let updateResult;
+try{updateResult=await db.from('family_members_new').update(patch).eq('branch_code',branch_code).select('branch_code,photo_url').maybeSingle();}
+catch(error){updateResult={data:null,error};}
+if(updateResult.error||!updateResult.data){
+if(uploadedPath){
+let verify;
+try{verify=await db.from('family_members_new').select('branch_code,photo_url').eq('branch_code',branch_code).maybeSingle();}
+catch(error){verify={data:null,error};}
+if(verify.error||!verify.data){
+keepUploadedPath=true;
+showMsg('profileMsg','نتيجة تحديث الملف غير مؤكدة. لم تُحذف الصورة الجديدة؛ أعد التحقق من الملف الشخصي قبل إعادة المحاولة.');
+return;
 }
-
-function onSelectEditPerson() {
-  const personId = document.getElementById("editPerson").value;
-  const person = findMemberById(personId);
-  const nameInput = document.getElementById("editName");
-  const gfSearch = document.getElementById("editGrandfatherSearch");
-
-  if (!person) {
-    nameInput.value = "";
-    populateSelect("editGrandfather", "اختر الجد", members, "");
-    return;
-  }
-
-  nameInput.value = person.full_name || "";
-  const gf = getGrandfatherMember(person);
-  gfSearch.value = "";
-  populateSelect("editGrandfather", "اختر الجد", members, gf ? gf.id : "");
+if(verify.data.photo_url===uploadedPath){
+keepUploadedPath=true;
+showMsg('profileMsg','تم حفظ الصورة والملف رغم انقطاع/خطأ الاستجابة. تحقق من بقية الحقول قبل إعادة المحاولة.');
+try{await loadMembers();}catch(error){showMsg('profileMsg','تم الحفظ، لكن تعذر تحديث قائمة الأفراد: '+error.message);}
+return;
 }
-
-async function getDb() {
-  if (db) return db;
-
-  if (!dbPromise) {
-    dbPromise = import("https://esm.sh/@supabase/supabase-js@2?bundle")
-      .then(({ createClient }) => {
-        db = createClient(SUPABASE_URL, SUPABASE_KEY);
-        return db;
-      })
-      .catch(error => {
-        dbPromise = null;
-        throw error;
-      });
-  }
-
-  return await dbPromise;
 }
-
-function safe(value) {
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[c]));
+showMsg('profileMsg',updateResult.error?'تعذر حفظ الملف الشخصي: '+updateResult.error.message:'لم يتم العثور على سجل مؤكد للتحديث. تحقق من اتصال قاعدة البيانات وصلاحياتها.');
+return;
 }
-
-async function login() {
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const msg = document.getElementById("loginMsg");
-  const btn = document.getElementById("loginBtn");
-
-  if (!email || !password) {
-    msg.textContent = "أدخل البريد الإلكتروني وكلمة المرور.";
-    return;
-  }
-
-  btn.disabled = true;
-  btn.textContent = "جارٍ التحقق...";
-  msg.textContent = "يتم الاتصال...";
-
-  try {
-    const client = await getDb();
-    const { error } = await client.auth.signInWithPassword({ email, password });
-
-    if (error) {
-      msg.textContent = "خطأ في الدخول: " + error.message;
-      return;
-    }
-
-    await start();
-  } catch (error) {
-    msg.textContent = "خطأ في الاتصال: " + error.message;
-  } finally {
-    btn.disabled = false;
-    btn.textContent = "دخول";
-  }
+keepUploadedPath=true;
+showMsg('profileMsg','تم حفظ الملف الشخصي دون تعديل بيانات النسب.');
+try{await loadMembers();}catch(error){showMsg('profileMsg','تم الحفظ، لكن تعذر تحديث قائمة الأفراد: '+error.message);}
+}catch(error){
+showMsg('profileMsg','تعذر حفظ الملف الشخصي: '+(error?.message||String(error)));
+}finally{
+if(uploadedPath&&!keepUploadedPath){
+try{const {error}=await db.storage.from(APPROVED_BUCKET).remove([uploadedPath]);if(error)console.warn('تعذر تنظيف الصورة غير المرتبطة بملف شخصي',error);}
+catch(error){console.warn('تعذر تنظيف الصورة غير المرتبطة بملف شخصي',error);}
 }
-
-async function start() {
-  const client = await getDb();
-  const { data: { user }, error: userError } = await client.auth.getUser();
-
-  if (userError || !user) {
-    document.getElementById("loginMsg").textContent = "يرجى تسجيل الدخول.";
-    return;
-  }
-
-  const { data, error } = await client.rpc("is_family_admin");
-
-  if (error) {
-    document.getElementById("loginMsg").textContent =
-      "خطأ التحقق: " + error.message +
-      " | user_id: " + user.id;
-    return;
-  }
-
-  if (data !== true) {
-    document.getElementById("loginMsg").textContent =
-      "الحساب دخل بنجاح، لكن ليس لديه صلاحية مدير. " +
-      "user_id: " + user.id +
-      " | نتيجة التحقق: " + String(data);
-    return;
-  }
-
-  document.getElementById("login").classList.add("hidden");
-  document.getElementById("panel").classList.remove("hidden");
-
-  await loadAll();
+button.disabled=false;
 }
-
-async function loadAll() {
-  await loadMembers();
-  await loadRequests();
 }
-
-async function loadMembers() {
-  const client = await getDb();
-
-  const { data, error } = await client
-    .from("family_members")
-    .select("id,full_name,parent_id")
-    .order("full_name");
-
-  if (error) {
-    alert("خطأ تحميل الأسماء: " + error.message);
-    return;
-  }
-
-  members = data || [];
-
-  const prevEditPerson = document.getElementById("editPerson").value;
-  populateSelect("newParent", "اختر الأب", members);
-  populateSelect("newGrandfather", "اختر الجد", members);
-  populateSelect("editPerson", "اختر الفرد", members, prevEditPerson);
-
-  const selectedPerson = findMemberById(prevEditPerson);
-  const gf = selectedPerson ? getGrandfatherMember(selectedPerson) : null;
-  populateSelect("editGrandfather", "اختر الجد", members, gf ? gf.id : "");
-}
-
-async function loadRequests() {
-  const client = await getDb();
-  const area = document.getElementById("requests");
-
-  area.textContent = "جار التحميل...";
-
-  const { data, error } = await client
-    .from("family_suggestions")
-    .select("id,full_name,parent_id,note,status")
-    .eq("status", "pending")
-    .order("id");
-
-  if (error) {
-    area.textContent = "تعذر تحميل الطلبات: " + error.message;
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    area.textContent = "لا توجد طلبات معلقة.";
-    return;
-  }
-
-  area.innerHTML = "";
-
-  data.forEach(s => {
-    const parent = findMemberById(s.parent_id);
-    const gf = parent ? findMemberById(parent.parent_id) : null;
-
-    const div = document.createElement("div");
-    div.className = "item";
-
-    const name = document.createElement("b");
-    name.textContent = s.full_name;
-
-    const p = document.createElement("p");
-    p.textContent = "الأب: " + (parent ? parent.full_name : "غير معروف");
-
-    const g = document.createElement("p");
-    g.textContent = "الجد: " + (gf ? gf.full_name : "غير معروف");
-
-    const note = document.createElement("p");
-    note.textContent = s.note || "";
-
-    const yes = document.createElement("button");
-    yes.textContent = "موافقة وإضافة";
-
-    const no = document.createElement("button");
-    no.textContent = "رفض";
-    no.className = "red";
-
-    yes.onclick = () => approve(s.id, yes, no);
-    no.onclick = () => reject(s.id, yes, no);
-
-    div.append(name, p, g, note, yes, no);
-    area.appendChild(div);
-  });
-}
-
-async function approve(id, yes, no) {
-  const key = String(id);
-  if (processing.has(key)) return;
-  processing.add(key);
-
-  const prevYesText = yes.textContent;
-  yes.disabled = true;
-  no.disabled = true;
-  yes.textContent = "جارٍ التنفيذ...";
-
-  try {
-    const client = await getDb();
-
-    const { data: s, error: e } = await client
-      .from("family_suggestions")
-      .select("*")
-      .eq("id", id)
-      .single();
-
-    if (e) throw e;
-
-    if (!s || s.status !== "pending") {
-      alert("تمت معالجة هذا الطلب مسبقاً.");
-      await loadAll();
-      return;
-    }
-
-    const parent = findMemberById(s.parent_id);
-    if (!parent) {
-      alert("تعذرت الموافقة: الأب المقترح غير موجود في الشجرة.");
-      yes.disabled = false;
-      no.disabled = false;
-      yes.textContent = prevYesText;
-      return;
-    }
-
-    const { error: insertError } = await client
-      .from("family_members")
-      .insert({
-        full_name: s.full_name,
-        parent_id: normalizeId(parent.id)
-      });
-
-    if (insertError) throw insertError;
-
-    const { error: updateError } = await client
-      .from("family_suggestions")
-      .update({ status: "approved" })
-      .eq("id", id)
-      .eq("status", "pending");
-
-    if (updateError) {
-      alert("أضيف الاسم، لكن تعذر تحديث حالة الطلب: " + updateError.message);
-      await loadAll();
-      return;
-    }
-
-    await loadAll();
-    alert("تمت الموافقة وإضافة الاسم بنجاح.");
-  } catch (error) {
-    alert("تعذر تنفيذ الطلب: " + error.message);
-    yes.disabled = false;
-    no.disabled = false;
-    yes.textContent = prevYesText;
-  } finally {
-    processing.delete(key);
-  }
-}
-
-async function reject(id, yes, no) {
-  const key = String(id);
-  if (processing.has(key)) return;
-  if (!confirm("هل تريد رفض الطلب؟")) return;
-
-  processing.add(key);
-  const prevNoText = no.textContent;
-  yes.disabled = true;
-  no.disabled = true;
-  no.textContent = "جارٍ التنفيذ...";
-
-  try {
-    const client = await getDb();
-
-    const { error } = await client
-      .from("family_suggestions")
-      .update({ status: "rejected" })
-      .eq("id", id)
-      .eq("status", "pending");
-
-    if (error) throw error;
-
-    await loadRequests();
-  } catch (error) {
-    alert("تعذر رفض الطلب: " + error.message);
-    yes.disabled = false;
-    no.disabled = false;
-    no.textContent = prevNoText;
-  } finally {
-    processing.delete(key);
-  }
-}
-
-async function addMember() {
-  const name = document.getElementById("newName").value.trim();
-  const parentVal = document.getElementById("newParent").value;
-  const gfVal = document.getElementById("newGrandfather").value;
-  const msg = document.getElementById("addMsg");
-
-  if (!name || !parentVal || !gfVal) {
-    msg.textContent = "اكتب اسم الفرد واختر الأب والجد.";
-    return;
-  }
-
-  const parent = findMemberById(parentVal);
-  const grandfather = findMemberById(gfVal);
-
-  if (!parent) {
-    msg.textContent = "الأب المختار غير موجود في الشجرة.";
-    return;
-  }
-
-  if (!grandfather) {
-    msg.textContent = "الجد المختار غير موجود في الشجرة.";
-    return;
-  }
-
-  if (String(parent.id) === String(grandfather.id)) {
-    msg.textContent = "لا يمكن أن يكون الأب والجد نفس الشخص.";
-    return;
-  }
-
-  if (parent.parent_id && String(parent.parent_id) !== String(grandfather.id)) {
-    const actualGf = findMemberById(parent.parent_id);
-    msg.textContent =
-      "الجد المختار لا يطابق والد الأب (" +
-      (actualGf ? actualGf.full_name : "غير معروف") +
-      "). اختر الجد الصحيح أو حدّث ربط الأب أولاً.";
-    return;
-  }
-
-  try {
-    const client = await getDb();
-
-    const { error } = await client
-      .from("family_members")
-      .insert({
-        full_name: name,
-        parent_id: normalizeId(parent.id)
-      });
-
-    if (error) throw error;
-
-    document.getElementById("newName").value = "";
-    msg.textContent = "تمت الإضافة بنجاح (الأب: " + parent.full_name + " | الجد: " + grandfather.full_name + ").";
-
-    await loadMembers();
-  } catch (error) {
-    msg.textContent = "تعذرت الإضافة: " + error.message;
-  }
-}
-
-async function editMember() {
-  const personVal = document.getElementById("editPerson").value;
-  const name = document.getElementById("editName").value.trim();
-  const gfVal = document.getElementById("editGrandfather").value;
-  const msg = document.getElementById("editMsg");
-
-  if (!personVal || !name || !gfVal) {
-    msg.textContent = "اختر الفرد واكتب الاسم الجديد واختر الجد.";
-    return;
-  }
-
-  const person = findMemberById(personVal);
-  const grandfather = findMemberById(gfVal);
-
-  if (!person) {
-    msg.textContent = "الفرد المختار غير موجود في الشجرة.";
-    return;
-  }
-
-  if (!grandfather) {
-    msg.textContent = "الجد المختار غير موجود في الشجرة.";
-    return;
-  }
-
-  const parent = person.parent_id ? findMemberById(person.parent_id) : null;
-  if (!parent) {
-    msg.textContent = "هذا الفرد ليس له أب مسجل لتحديث ارتباط جده.";
-    return;
-  }
-
-  if (wouldCreateCycle(parent.id, grandfather.id)) {
-    msg.textContent = "لا يمكن ربط الأب بهذا الجد لأنه يسبب حلقة شجرية غير صحيحة.";
-    return;
-  }
-
-  try {
-    const client = await getDb();
-
-    const { error: nameError } = await client
-      .from("family_members")
-      .update({ full_name: name })
-      .eq("id", normalizeId(person.id));
-
-    if (nameError) throw nameError;
-
-    const { error: gfError } = await client
-      .from("family_members")
-      .update({ parent_id: normalizeId(grandfather.id) })
-      .eq("id", normalizeId(parent.id));
-
-    if (gfError) throw gfError;
-
-    msg.textContent = "تم حفظ التعديل وتحديث الجد بنجاح.";
-    await loadMembers();
-  } catch (error) {
-    msg.textContent = "تعذر تعديل الاسم: " + error.message;
-  }
-}
-
-async function logout() {
-  try {
-    const client = await getDb();
-    await client.auth.signOut();
-    location.reload();
-  } catch (error) {
-    alert("تعذر تسجيل الخروج: " + error.message);
-  }
-}
-
-(async () => {
-  try {
-    const client = await getDb();
-    const { data: { session }, error } = await client.auth.getSession();
-
-    if (error) throw error;
-    if (session) await start();
-  } catch (error) {
-    document.getElementById("loginMsg").textContent =
-      "تعذر الاتصال: " + error.message;
-  }
-})();
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('loginBtn');b.disabled=true;showMsg('loginMsg','جارٍ التحقق...');try{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;$('password').value='';await start();}catch(err){showMsg('loginMsg','تعذر تسجيل الدخول: '+err.message);}finally{b.disabled=false;}});
+$('memberSearch').addEventListener('input',renderMemberOptions);$('memberSelect').addEventListener('change',loadSelectedProfile);$('saveProfileBtn').addEventListener('click',saveProfile);$('refreshBtn').addEventListener('click',refreshAll);$('refreshSuggestionsBtn').addEventListener('click',()=>loadRequests().catch(error=>showMsg('requests','تعذر تحديث الاقتراحات: '+error.message)));
+$('logoutBtn').addEventListener('click',async()=>{const button=$('logoutBtn');button.disabled=true;try{const {error}=await db.auth.signOut();if(error)throw error;location.reload();}catch(error){showMsg('requests','تعذر تسجيل الخروج: '+error.message);button.disabled=false;}});
+(async()=>{try{const {data,error}=await db.auth.getSession();if(error)throw error;if(data.session)await start();}catch(e){showMsg('loginMsg','تعذر بدء لوحة الإدارة: '+e.message);}})();
 </script>
-
 </body>
 </html>
