@@ -47,6 +47,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .tree-children>.tree-node{padding-top:22px}
 .tree-node>details[open]>.tree-children{display:flex}
 .tree-node.match>details>summary,.tree-node.match>.tree-leaf{outline:2px solid #bd965d;outline-offset:2px}
+/* Highlight family members whose profile has at least one saved detail */
+.tree-name.has-info{color:#8a5425;text-decoration:underline;text-decoration-color:#b8874b;text-decoration-thickness:2px;text-underline-offset:5px}
+.tree-node.has-info>details>summary{border-color:#c9a16e}
+
 .search-results{display:flex;gap:7px;flex-wrap:wrap;margin:4px 0 12px}
 .search-results button{background:#f0e5d4;color:#493b2c;border:1px solid #ddc8a8}
 .profile{display:grid;grid-template-columns:180px 1fr;gap:18px;align-items:start}
@@ -98,9 +102,12 @@ function renderNode(person,query,seen){
  const kids=members.filter(m=>parentOf(m)===key);const childHtml=kids.map(m=>renderNode(m,query,new Set(seen))).filter(Boolean).join('');
  const name=nameOf(person);const matches=!query||name.toLocaleLowerCase('ar').includes(query);
  if(query&&!matches&&!childHtml)return '';
+ const hasInfo=['occupation','birth_date','birth_place','death_date','bio','photo_url'].some(k=>person[k]!==null&&person[k]!==undefined&&String(person[k]).trim()!=='');
+ const infoClass=hasInfo?'has-info':'';
+ const nameMarkup=`<span class="tree-name ${infoClass}">${escapeHtml(name)}</span>`;
  const nodeId='member-'+key.replace(/[^a-zA-Z0-9_-]/g,'_');
- const content=kids.length?`<details ${query?'open':''}><summary>${escapeHtml(name)}</summary><ul class="tree-children">${childHtml}</ul></details>`:`<div class="tree-leaf" role="button" tabindex="0" data-person="${escapeHtml(key)}">${escapeHtml(name)}</div>`;
- return `<li class="tree-node ${matches&&query?'match':''}" id="${escapeHtml(nodeId)}">${content}<button class="secondary" type="button" data-person="${escapeHtml(key)}">عرض الملف</button></li>`;
+ const content=kids.length?`<details ${query?'open':''}><summary>${nameMarkup}</summary><ul class="tree-children">${childHtml}</ul></details>`:`<div class="tree-leaf" role="button" tabindex="0" data-person="${escapeHtml(key)}">${nameMarkup}</div>`;
+ return `<li class="tree-node ${infoClass} ${matches&&query?'match':''}" id="${escapeHtml(nodeId)}">${content}<button class="secondary" type="button" data-person="${escapeHtml(key)}">عرض الملف</button></li>`;
 }
 function renderTree(){
  const q=$('search').value.trim().toLocaleLowerCase('ar');const roots=members.filter(m=>parentOf(m)===null);
