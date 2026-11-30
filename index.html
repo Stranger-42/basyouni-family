@@ -48,8 +48,8 @@ $('signupForm').addEventListener('submit',async e=>{
  e.preventDefault();const btn=$('signupBtn');if(btn.disabled)return;btn.disabled=true;
  const full_name=$('signupName').value.trim(),method=$('signupMethod').value,identifier=$('signupIdentifier').value.trim(),password=$('signupPassword').value;
  try{
-  if(method==='phone'&&!/^\\+[1-9]\\d{7,14}$/.test(identifier)){message('signupMessage','اكتب رقم الهاتف بالصيغة الدولية، مثال: +9627XXXXXXXX.','error');return;}
-  if(method==='email'&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(identifier)){message('signupMessage','أدخل بريداً إلكترونياً صحيحاً.','error');return;}
+  if(method==='phone'&&!/^\+[1-9]\d{7,14}$/.test(identifier)){message('signupMessage','اكتب رقم الهاتف بالصيغة الدولية، مثال: +9627XXXXXXXX.','error');return;}
+  if(method==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)){message('signupMessage','أدخل بريداً إلكترونياً صحيحاً.','error');return;}
   const credentials=method==='phone'?{phone:identifier,password}:{email:identifier,password};
   const {data,error}=await db.auth.signUp({...credentials,options:{data:{full_name}}});
   if(error)throw error;
