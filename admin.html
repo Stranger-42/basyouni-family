@@ -61,7 +61,7 @@ function matchesMemberSearch(m,query){
     return name===token||name.startsWith(token);
   });
 }
-function renderMemberOptions(){
+function renderMemberOptions(preserveSelection=true){
   const select=$('memberSelect'),prev=select.value;
   const q=($('memberSearch')?.value||'').trim();
   const filtered=q?members.filter(m=>matchesMemberSearch(m,q)):members;
@@ -72,7 +72,7 @@ function renderMemberOptions(){
     option.textContent=`${memberName(m)} — ${memberPathLabel(m)} — رمز: ${memberCode(m)}`;
     select.appendChild(option);
   });
-  if(filtered.some(m=>memberCode(m)===prev)){select.value=prev;}
+  if(preserveSelection&&filtered.some(m=>memberCode(m)===prev)){select.value=prev;}
   else if(q&&filtered.length===1){select.value=memberCode(filtered[0]);}
   loadSelectedProfile();
 }
@@ -215,7 +215,7 @@ button.disabled=false;
 }
 }
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('loginBtn');b.disabled=true;showMsg('loginMsg','جارٍ التحقق...');try{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;$('password').value='';await start();}catch(err){showMsg('loginMsg','تعذر تسجيل الدخول: '+err.message);}finally{b.disabled=false;}});
-$('memberSearch').addEventListener('input',()=>{renderMemberOptions();});$('memberSelect').addEventListener('change',()=>{loadSelectedProfile();drawMemberHierarchy(hierarchyPathFor($('memberSelect').value));});$('saveProfileBtn').addEventListener('click',saveProfile);$('insertAncestorBtn').addEventListener('click',insertAncestor);$('refreshBtn').addEventListener('click',refreshAll);$('refreshSuggestionsBtn').addEventListener('click',()=>loadRequests().catch(error=>showMsg('requests','تعذر تحديث الاقتراحات: '+error.message)));
+$('memberSearch').addEventListener('input',()=>{renderMemberOptions(false);drawMemberHierarchy([]);});$('memberSelect').addEventListener('change',()=>{loadSelectedProfile();drawMemberHierarchy(hierarchyPathFor($('memberSelect').value));});$('saveProfileBtn').addEventListener('click',saveProfile);$('insertAncestorBtn').addEventListener('click',insertAncestor);$('refreshBtn').addEventListener('click',refreshAll);$('refreshSuggestionsBtn').addEventListener('click',()=>loadRequests().catch(error=>showMsg('requests','تعذر تحديث الاقتراحات: '+error.message)));
 $('logoutBtn').addEventListener('click',async()=>{const button=$('logoutBtn');button.disabled=true;try{const {error}=await db.auth.signOut();if(error)throw error;location.reload();}catch(error){showMsg('requests','تعذر تسجيل الخروج: '+error.message);button.disabled=false;}});
 (async()=>{try{const {data,error}=await db.auth.getSession();if(error)throw error;if(data.session)await start();}catch(e){showMsg('loginMsg','تعذر بدء لوحة الإدارة: '+e.message);}})();
 </script>
