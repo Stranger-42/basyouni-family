@@ -30,15 +30,45 @@ let members=[];let currentAdmin=null;const busy=new Set();const $=id=>document.g
 function showMsg(id,text){$(id).textContent=text;}
 function memberCode(m){return String(m.branch_code??'');}
 function memberName(m){return String(m.full_name??m.branch_code??'فرد');}
+function normalizeSearchText(value){
+  return String(value??'').toLowerCase().normalize('NFKD').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').trim();
+}
+function memberLineage(m){
+  const chain=[];let current=m,guard=0;
+  while(current&&guard++<=members.length){
+    chain.push(current);
+    const parent=String(current.parent_code??'');
+    if(!parent)break;
+    current=members.find(x=>memberCode(x)===parent);
+  }
+  return chain;
+}
+function memberPathLabel(m){
+  return memberLineage(m).map(x=>memberName(x)).join(' ← ');
+}
+function matchesMemberSearch(m,query){
+  const normalized=normalizeSearchText(query);
+  if(!normalized)return true;
+  const tokens=normalized.split(/\s+/).filter(Boolean);
+  if(tokens.length===1){
+    return normalizeSearchText(memberName(m)).includes(tokens[0])||memberCode(m).toLowerCase().includes(tokens[0]);
+  }
+  const chain=memberLineage(m);
+  if(tokens.length>chain.length)return false;
+  return tokens.every((token,index)=>{
+    const name=normalizeSearchText(memberName(chain[index]));
+    return name===token||name.startsWith(token);
+  });
+}
 function renderMemberOptions(){
   const select=$('memberSelect'),prev=select.value;
-  const q=($('memberSearch')?.value||'').trim().toLowerCase();
-  const filtered=q?members.filter(m=>memberName(m).toLowerCase().includes(q)||memberCode(m).toLowerCase().includes(q)):members;
+  const q=($('memberSearch')?.value||'').trim();
+  const filtered=q?members.filter(m=>matchesMemberSearch(m,q)):members;
   select.innerHTML=`<option value="">${q?`اختر الفرد (${filtered.length} نتيجة)`:'اختر الفرد'}</option>`;
   filtered.forEach(m=>{
     const option=document.createElement('option');
     option.value=memberCode(m);
-    option.textContent=`${memberName(m)} — ${memberCode(m)}`;
+    option.textContent=`${memberName(m)} — ${memberPathLabel(m)} — رمز: ${memberCode(m)}`;
     select.appendChild(option);
   });
   if(filtered.some(m=>memberCode(m)===prev)){select.value=prev;}
