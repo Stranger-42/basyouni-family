@@ -15,7 +15,7 @@
 <section class="box" id="login"><h2>دخول المدير</h2><form id="loginForm"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required><button id="loginBtn" type="submit">دخول</button></form><div id="loginMsg" class="msg" aria-live="polite"></div></section>
 <section id="panel" class="hidden">
 <div class="box topline"><div><h2 style="margin-bottom:4px">إدارة الملفات الشخصية</h2><span class="small">تُحدّث الحقول الشخصية في family_members_new فقط. بيانات النسب وأكواد الفروع للقراءة فقط.</span></div><div><button id="refreshBtn">تحديث البيانات</button><span id="refreshStatus" class="small" role="status" aria-live="polite"></span><button class="red" id="logoutBtn">تسجيل الخروج</button></div></div>
-<div class="box"><h2>تعديل معلومات فرد مباشرة</h2><label for="memberSearch">بحث سريع عن الفرد</label><input id="memberSearch" type="search" placeholder="ابحث بالاسم أو رمز الفرع..." autocomplete="off"><label for="memberSelect">الفرد (حسب رمز الفرع)</label><select id="memberSelect"><option value="">اختر الفرد</option></select><div id="memberCodeHint" class="hint"></div><div class="grid"><div><label for="editOccupation">المهنة</label><input id="editOccupation" maxlength="160"></div><div><label for="editBirthDate">تاريخ الميلاد</label><input id="editBirthDate" type="date"></div><div><label for="editBirthPlace">مكان الميلاد</label><input id="editBirthPlace" maxlength="200"></div><div><label for="editDeathDate">تاريخ الوفاة</label><input id="editDeathDate" type="date"></div></div><label for="editBio">نبذة</label><textarea id="editBio" rows="4" maxlength="5000"></textarea><label for="editPhoto">استبدال الصورة المعتمدة (اختياري)</label><input id="editPhoto" type="file" accept="image/jpeg,image/png,image/webp"><button id="saveProfileBtn">حفظ الملف</button><div id="profileMsg" class="msg" aria-live="polite"></div></div>
+<div class="box"><h2>تعديل معلومات فرد مباشرة</h2><label for="memberSearch">بحث سريع عن الفرد</label><input id="memberSearch" type="search" placeholder="ابحث بالاسم أو رمز الفرع..." autocomplete="off"><div id="memberHierarchy" aria-live="polite"></div><p class="hint">يمكنك اختيار الأصل ثم النزول إلى الأبناء جيلاً بعد جيل. اختيار أي اسم يعرض ملفه، وتبقى بيانات النسب دون تغيير.</p><label for="memberSelect">الفرد (حسب رمز الفرع)</label><select id="memberSelect"><option value="">اختر الفرد</option></select><div id="memberCodeHint" class="hint"></div><div class="grid"><div><label for="editOccupation">المهنة</label><input id="editOccupation" maxlength="160"></div><div><label for="editBirthDate">تاريخ الميلاد</label><input id="editBirthDate" type="date"></div><div><label for="editBirthPlace">مكان الميلاد</label><input id="editBirthPlace" maxlength="200"></div><div><label for="editDeathDate">تاريخ الوفاة</label><input id="editDeathDate" type="date"></div></div><label for="editBio">نبذة</label><textarea id="editBio" rows="4" maxlength="5000"></textarea><label for="editPhoto">استبدال الصورة المعتمدة (اختياري)</label><input id="editPhoto" type="file" accept="image/jpeg,image/png,image/webp"><button id="saveProfileBtn">حفظ الملف</button><div id="profileMsg" class="msg" aria-live="polite"></div></div>
 <div class="box"><div class="topline"><h2>اقتراحات أفراد العائلة</h2><button id="refreshSuggestionsBtn">تحديث الاقتراحات</button></div><p class="hint">لا تُنشر التعديلات أو الصور المقترحة قبل موافقة المدير.</p><div id="requests">جارٍ تحميل الطلبات...</div></div>
 <div class="box"><a href="./">العودة إلى الشجرة</a></div>
 </section>
@@ -45,8 +45,41 @@ function renderMemberOptions(){
   else if(q&&filtered.length===1){select.value=memberCode(filtered[0]);}
   loadSelectedProfile();
 }
+function hierarchyChildren(parentCode){return members.filter(m=>String(m.parent_code??'')===String(parentCode??''));}
+function drawMemberHierarchy(path=[]){
+  const area=$('memberHierarchy');area.replaceChildren();
+  const roots=hierarchyChildren('');
+  let options=roots, parentCode='';
+  for(let level=0;level<=path.length;level++){
+    if(!options.length)break;
+    const label=document.createElement('label');
+    label.textContent=level===0?'الفرع الرئيسي / الأصل':level===1?'اختر الابن':'اختر الفرد من الجيل التالي';
+    const select=document.createElement('select');
+    select.appendChild(new Option(level===0?'اختر الفرع الرئيسي':'اختر من أبناء '+(members.find(m=>memberCode(m)===parentCode)?.full_name||'الفرد'), ''));
+    for(const m of options){select.appendChild(new Option(memberName(m)+' — '+memberCode(m),memberCode(m)));}
+    const selected=path[level]||'';
+    if(selected&&options.some(m=>memberCode(m)===selected))select.value=selected;
+    select.addEventListener('change',()=>{
+      const nextPath=path.slice(0,level);
+      if(select.value)nextPath[level]=select.value;
+      const chosen=members.find(m=>memberCode(m)===select.value);
+      $('memberSelect').value=chosen?memberCode(chosen):'';
+      loadSelectedProfile();
+      drawMemberHierarchy(nextPath);
+    });
+    area.append(label,select);
+    if(!selected||!options.some(m=>memberCode(m)===selected))break;
+    parentCode=selected;
+    options=hierarchyChildren(parentCode);
+  }
+}
+function hierarchyPathFor(code){
+  const path=[];let current=members.find(m=>memberCode(m)===code);let guard=0;
+  while(current&&guard++<=members.length){path.unshift(memberCode(current));const p=String(current.parent_code??'');if(!p)break;current=members.find(m=>memberCode(m)===p);}
+  return path;
+}
 async function start(){const {data:{user},error:userError}=await db.auth.getUser();if(userError||!user){showMsg('loginMsg','يرجى تسجيل الدخول.');return;}const {data,error}=await db.rpc('is_family_admin');if(error){showMsg('loginMsg','تعذر التحقق من صلاحية المدير: '+error.message);return;}if(data!==true){showMsg('loginMsg','تم تسجيل الدخول، لكن الحساب لا يملك صلاحية المدير.');await db.auth.signOut();return;}currentAdmin=user;$('login').classList.add('hidden');$('panel').classList.remove('hidden');await refreshAll();}
-async function loadMembers(){const {data,error}=await db.from('family_members_new').select('branch_code,full_name,parent_code,created_at,birth_date,birth_place,death_date,occupation,bio,photo_url').order('branch_code',{ascending:true});if(error)throw error;members=data||[];renderMemberOptions();}
+async function loadMembers(){const {data,error}=await db.from('family_members_new').select('branch_code,full_name,parent_code,created_at,birth_date,death_date,occupation,bio,photo_url').order('branch_code',{ascending:true});if(error)throw error;const selected=$('memberSelect').value;members=data||[];renderMemberOptions();drawMemberHierarchy(selected?hierarchyPathFor(selected):[]);}
 function loadSelectedProfile(){const m=members.find(x=>memberCode(x)===$('memberSelect').value);$('memberCodeHint').textContent=m?`رمز الفرع: ${memberCode(m)} | رمز الأب: ${m.parent_code??'جذر'} — بيانات النسب للقراءة فقط.`:'';for(const [id,key] of [['editOccupation','occupation'],['editBirthDate','birth_date'],['editBirthPlace','birth_place'],['editDeathDate','death_date'],['editBio','bio']])$(id).value=m?.[key]??'';$('editPhoto').value='';}
 async function refreshAll(){const button=$('refreshBtn');if(button.disabled)return;button.disabled=true;$('refreshStatus').textContent='جارٍ تحديث البيانات...';showMsg('requests','جارٍ تحميل الاقتراحات...');try{await loadMembers();await loadRequests();$('refreshStatus').textContent='تم تحديث البيانات بنجاح.';}catch(e){$('refreshStatus').textContent='فشل التحديث: '+e.message;showMsg('requests','تعذر تحميل بيانات الإدارة. تحقق من migration والصلاحيات: '+e.message);}finally{button.disabled=false;}}
 async function signedImage(bucket,path){if(!path)return null;const {data,error}=await db.storage.from(bucket).createSignedUrl(path,300);if(error){console.warn('signed url error',error);return null;}return data.signedUrl;}
@@ -112,7 +145,7 @@ button.disabled=false;
 }
 }
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('loginBtn');b.disabled=true;showMsg('loginMsg','جارٍ التحقق...');try{const {error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)throw error;$('password').value='';await start();}catch(err){showMsg('loginMsg','تعذر تسجيل الدخول: '+err.message);}finally{b.disabled=false;}});
-$('memberSearch').addEventListener('input',renderMemberOptions);$('memberSelect').addEventListener('change',loadSelectedProfile);$('saveProfileBtn').addEventListener('click',saveProfile);$('refreshBtn').addEventListener('click',refreshAll);$('refreshSuggestionsBtn').addEventListener('click',()=>loadRequests().catch(error=>showMsg('requests','تعذر تحديث الاقتراحات: '+error.message)));
+$('memberSearch').addEventListener('input',()=>{renderMemberOptions();});$('memberSelect').addEventListener('change',()=>{loadSelectedProfile();drawMemberHierarchy(hierarchyPathFor($('memberSelect').value));});$('saveProfileBtn').addEventListener('click',saveProfile);$('refreshBtn').addEventListener('click',refreshAll);$('refreshSuggestionsBtn').addEventListener('click',()=>loadRequests().catch(error=>showMsg('requests','تعذر تحديث الاقتراحات: '+error.message)));
 $('logoutBtn').addEventListener('click',async()=>{const button=$('logoutBtn');button.disabled=true;try{const {error}=await db.auth.signOut();if(error)throw error;location.reload();}catch(error){showMsg('requests','تعذر تسجيل الخروج: '+error.message);button.disabled=false;}});
 (async()=>{try{const {data,error}=await db.auth.getSession();if(error)throw error;if(data.session)await start();}catch(e){showMsg('loginMsg','تعذر بدء لوحة الإدارة: '+e.message);}})();
 </script>
