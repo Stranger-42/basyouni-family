@@ -99,7 +99,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <div id="searchResults" class="search-results" aria-live="polite"></div>
 <div class="bottom-actions"><button type="button" id="editPanelBtn" disabled>اقتراح تعديل المعلومات</button><button class="secondary" id="logoutBtn">تسجيل الخروج</button></div>
 </div></div>
-<div class="panel" id="profilePanel"><h2>الملف الشخصي</h2><p>اختر فرداً من الشجرة لعرض معلوماته.</p></div>
+<div class="panel hidden" id="profilePanel"><h2>الملف الشخصي</h2><p>اختر فرداً من الشجرة لعرض معلوماته.</p></div>
 <div class="panel hidden" id="suggestPanel"><h2>اقتراح تعديل معلومات</h2><p class="small">تُراجع الاقتراحات من المدير ولن تظهر المعلومات أو الصور المقترحة قبل الموافقة.</p><form id="suggestForm"><label for="personName">اسم الفرد</label><input id="personName" class="name-field" readonly placeholder="اختر فرداً من الشجرة أو القائمة"><label for="personSelect">اختيار الفرد</label><select id="personSelect" required><option value="">اختر الفرد</option></select><label for="occupation">المهنة</label><input id="occupation" maxlength="160"><label for="birthDate">تاريخ الميلاد</label><input id="birthDate" type="date"><label for="birthPlace">مكان الميلاد</label><input id="birthPlace" maxlength="200"><label for="deathDate">تاريخ الوفاة (إن وجد)</label><input id="deathDate" type="date"><label for="bio">نبذة تعريفية</label><textarea id="bio" rows="4" maxlength="5000"></textarea><label for="photo">صورة مقترحة</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><p class="small">JPG أو PNG أو WebP، بحد أقصى 5 ميغابايت.</p><label for="note">ملاحظة للمدير</label><textarea id="note" rows="2" maxlength="1000"></textarea><button type="submit">إرسال للمراجعة</button></form><div id="suggestMessage" aria-live="polite"></div></div>
 </section>
 </main><footer class="small" style="text-align:center;padding:20px">عائلة بسيوني – الأردن، العقبة</footer>
@@ -129,7 +129,7 @@ function renderNode(person,query,seen){
  const infoClass=hasInfo?'has-info':'';
  const nameMarkup=`<span class="tree-name ${infoClass}">${escapeHtml(name)}</span>`;
  const nodeId='member-'+key.replace(/[^a-zA-Z0-9_-]/g,'_');
- const content=kids.length?`<details ${query?'open':''}><summary data-select-person="${escapeHtml(key)}">${nameMarkup}</summary><ul class="tree-children">${childHtml}</ul></details>`:`<div class="tree-leaf" role="button" tabindex="0" data-person="${escapeHtml(key)}">${nameMarkup}</div>`;
+ const content=kids.length?`<details ${query||parentOf(person)===null?'open':''}><summary data-select-person="${escapeHtml(key)}">${nameMarkup}</summary><ul class="tree-children">${childHtml}</ul></details>`:`<div class="tree-leaf" role="button" tabindex="0" data-person="${escapeHtml(key)}">${nameMarkup}</div>`;
  return `<li class="tree-node ${infoClass} ${matches&&query?'match':''}" id="${escapeHtml(nodeId)}">${content}</li>`;
 }
 function renderTree(){
