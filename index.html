@@ -77,6 +77,15 @@ button:disabled{opacity:.55;cursor:not-allowed}
  header{padding:23px 12px}.tagline{font-size:13px}
  #tree{max-height:calc(100dvh - 220px);min-height:180px}.tree-root{justify-content:center;min-width:max-content}.tree-toolbar h2{margin-bottom:0}.tree-top-actions{grid-template-columns:1fr 1fr 1fr;gap:4px}.tree-top-actions button{padding:10px 5px;font-size:13px}.bottom-controls{position:relative;margin-top:16px;padding:10px}.search-row{flex-direction:row}.search-row button{width:auto;min-height:44px}.bottom-actions{justify-content:space-between;gap:8px}.text-action{padding:8px 10px!important;font-size:14px}.zoom-controls{margin-top:2px}.search-results{display:grid;grid-template-columns:1fr;gap:6px}.search-results button{text-align:right;min-height:42px;margin:0}.tree-node>details>summary:before{content:none!important}.tree-node>details>summary,.tree-leaf{max-width:min(70vw,190px);overflow-wrap:anywhere}
  .tree-node>details>summary,.tree-leaf{min-width:112px;max-width:155px;padding:10px;font-size:14px}
+ /* عرض الشجرة على الهاتف كشبكة عمودية متجاوبة حتى لا تتجاوز عرض الشاشة */
+ #tree{width:100%;max-width:100%;overflow-x:hidden;overflow-y:auto;min-width:0}
+ .tree-root{display:block;width:100%;min-width:0}
+ .tree-node{width:100%;min-width:0;text-align:right;padding:8px 0 0}
+ .tree-children{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;justify-content:stretch;width:100%;min-width:0;padding:8px 8px 0 0;margin-right:7px;border-right:1px solid var(--line)}
+ .tree-children:before,.tree-children>.tree-node:before{display:none}
+ .tree-children>.tree-node{padding:0;min-width:0}
+ .tree-node>details>summary,.tree-leaf{display:flex;width:100%;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal;padding:9px 6px;font-size:13px;line-height:1.45}
+
  .tree-children>.tree-node{padding-left:6px;padding-right:6px}
  .profile{grid-template-columns:1fr}.profile img{max-width:160px}
  .profile dl{grid-template-columns:1fr 1fr}
