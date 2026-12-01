@@ -18,7 +18,8 @@
 <div class="box"><h2>تعديل معلومات فرد مباشرة</h2><label for="memberSearch">بحث سريع عن الفرد</label><input id="memberSearch" type="search" placeholder="ابحث بالاسم أو رمز الفرع..." autocomplete="off"><div id="memberHierarchy" aria-live="polite"></div><p class="hint">يمكنك اختيار الأصل ثم النزول إلى الأبناء جيلاً بعد جيل. اختيار أي اسم يعرض ملفه، وتبقى بيانات النسب دون تغيير.</p><label for="memberSelect">الفرد (حسب رمز الفرع)</label><select id="memberSelect"><option value="">اختر الفرد</option></select><div id="memberCodeHint" class="hint"></div><div class="grid"><div><label for="editOccupation">المهنة</label><input id="editOccupation" maxlength="160"></div><div><label for="editBirthDate">تاريخ الميلاد</label><input id="editBirthDate" type="date"></div><div><label for="editBirthPlace">مكان الميلاد</label><input id="editBirthPlace" maxlength="200"></div><div><label for="editDeathDate">تاريخ الوفاة</label><input id="editDeathDate" type="date"></div></div><label for="editBio">نبذة</label><textarea id="editBio" rows="4" maxlength="5000"></textarea><label for="editPhoto">استبدال الصورة المعتمدة (اختياري)</label><input id="editPhoto" type="file" accept="image/jpeg,image/png,image/webp"><button id="saveProfileBtn">حفظ الملف</button><div id="profileMsg" class="msg" aria-live="polite"></div></div>
 <div class="box"><h2>إدخال أب جديد بين شخص وأبيه</h2><p class="hint">اختر الشخص أولاً من البحث أو قوائم النسب أعلاه، ثم اكتب اسم أبيه الجديد. سيُضاف الأب بين الشخص وأبيه الحالي، وتُحدّث أكواد الشخص وجميع أبنائه وأحفاده تلقائياً، مع الحفاظ على بياناتهم وصورهم.</p><label for="newAncestorName">اسم الأب الجديد</label><input id="newAncestorName" maxlength="160" placeholder="اكتب اسم الأب الجديد"><button id="insertAncestorBtn">إضافة الأب وإعادة ترتيب تسلسل النسب</button><div id="ancestorMsg" class="msg" aria-live="polite"></div></div>
 <div class="box"><div class="topline"><h2>اقتراحات أفراد العائلة</h2><button id="refreshSuggestionsBtn">تحديث الاقتراحات</button></div><p class="hint">لا تُنشر التعديلات أو الصور المقترحة قبل موافقة المدير.</p><div id="requests">جارٍ تحميل الطلبات...</div></div>
-<div class="box"><div class="topline"><h2>طلبات إنشاء الحسابات</h2><button id="refreshAccountsBtn">تحديث الطلبات</button></div><p class="hint">الحساب الجديد لا يستطيع رؤية الشجرة حتى توافق عليه هنا. الموافقة تمنحه صلاحية مشاهدة الشجرة فقط.</p><div id="accountRequests">جارٍ تحميل طلبات التسجيل...</div></div>
+<div class="box"><div class="topline"><h2>طلبات إنشاء الحسابات</h2><button id="refreshAccountsBtn">تحديث الطلبات</button></div><p class="hint">اختر صلاحية كل عضو قبل الموافقة. المشاهدة فقط لا تسمح بإرسال اقتراحات، والمساهمة تسمح بالاقتراحات التي تراجعها أنت.</p><div id="accountRequests">جارٍ تحميل طلبات التسجيل...</div></div>
+<div class="box"><div class="topline"><h2>إدارة الأعضاء المعتمدين</h2><button id="refreshMembersBtn">تحديث الأعضاء</button></div><p class="hint">يمكنك تغيير صلاحية العضو أو إلغاء وصوله. لا تمنح هذه الصفحة صلاحية المدير لأي عضو.</p><div id="approvedMembers">جارٍ تحميل الأعضاء...</div></div>
 <div class="box"><a href="./">العودة إلى الشجرة</a></div>
 </section>
 </main>
@@ -134,23 +135,56 @@ async function loadAccountRequests(){
   for(const [label,value] of [['البريد الإلكتروني',req.email],['رقم الهاتف',req.phone],['تاريخ الطلب',req.created_at?new Date(req.created_at).toLocaleString('ar-JO'):null]]){
    const p=document.createElement('p');p.className='proposal';p.textContent=label+': '+(value||'—');card.appendChild(p);
   }
+  const roleLabel=document.createElement('label');roleLabel.textContent='الصلاحية عند الموافقة';
+  const role=document.createElement('select');role.innerHTML='<option value="viewer">مشاهدة فقط</option><option value="contributor">مشاهدة وإرسال اقتراحات</option>';
   const actions=document.createElement('div');actions.className='actions';
-  const approve=document.createElement('button');approve.textContent='موافقة ومنح مشاهدة الشجرة';
+  const approve=document.createElement('button');approve.textContent='موافقة بالصلاحية المحددة';
   const reject=document.createElement('button');reject.textContent='رفض';reject.className='red';
-  approve.onclick=()=>reviewAccountRequest(req.user_id,'approved',card);
-  reject.onclick=()=>reviewAccountRequest(req.user_id,'rejected',card);
-  actions.append(approve,reject);card.appendChild(actions);area.appendChild(card);
+  approve.onclick=()=>reviewAccountRequest(req.user_id,'approved',role.value,card);
+  reject.onclick=()=>reviewAccountRequest(req.user_id,'rejected','viewer',card);
+  actions.append(approve,reject);card.append(roleLabel,role,actions);area.appendChild(card);
  });
 }
-async function reviewAccountRequest(userId,decision,card){
- if(!confirm(decision==='approved'?'الموافقة على الحساب ومنحه صلاحية مشاهدة شجرة العائلة؟':'رفض طلب إنشاء الحساب؟'))return;
+async function reviewAccountRequest(userId,decision,role,card){
+ const prompt=decision==='approved'?(role==='contributor'?'الموافقة ومنح العضو صلاحية المشاهدة وإرسال الاقتراحات؟':'الموافقة ومنح العضو صلاحية المشاهدة فقط؟'):'رفض طلب إنشاء الحساب؟';
+ if(!confirm(prompt))return;
  const buttons=card.querySelectorAll('button');buttons.forEach(b=>b.disabled=true);
- const {data,error}=await db.rpc('review_family_account_request',{p_user_id:userId,p_decision:decision});
+ const {data,error}=await db.rpc('review_family_account_request',{p_user_id:userId,p_decision:decision,p_role:role});
  if(error){alert('تعذرت معالجة الطلب: '+error.message);buttons.forEach(b=>b.disabled=false);return;}
  if(data!==true){alert('لم يعد الطلب معلقاً أو سبق التعامل معه.');}
- await loadAccountRequests();
+ await loadAccountRequests();await loadApprovedMembers();
+}
+async function loadApprovedMembers(){
+ const area=$('approvedMembers');area.textContent='جارٍ تحميل الأعضاء...';
+ const [{data:membersData,error:membersError},{data:profiles,error:profilesError}]=await Promise.all([
+  db.from('family_viewers').select('user_id,role,created_at').order('created_at',{ascending:true}),
+  db.from('family_account_requests').select('user_id,full_name,email,phone,status')
+ ]);
+ if(membersError){area.textContent='تعذر تحميل الأعضاء: '+membersError.message;return;}
+ if(profilesError){area.textContent='تعذر تحميل بيانات الأعضاء: '+profilesError.message;return;}
+ if(!membersData?.length){area.textContent='لا يوجد أعضاء معتمدون حالياً.';return;}
+ area.replaceChildren();
+ membersData.forEach(member=>{
+  const profile=(profiles||[]).find(x=>x.user_id===member.user_id)||{};
+  const card=document.createElement('article');card.className='item';
+  const title=document.createElement('h3');title.textContent=profile.full_name||'عضو معتمد';card.appendChild(title);
+  for(const [label,value] of [['البريد الإلكتروني',profile.email],['رقم الهاتف',profile.phone],['تاريخ الموافقة',member.created_at?new Date(member.created_at).toLocaleString('ar-JO'):null]]){
+   const p=document.createElement('p');p.className='proposal';p.textContent=label+': '+(value||'—');card.appendChild(p);
+  }
+  const label=document.createElement('label');label.textContent='الصلاحية الحالية';
+  const select=document.createElement('select');
+  select.innerHTML='<option value="viewer">مشاهدة فقط</option><option value="contributor">مشاهدة وإرسال اقتراحات</option>';
+  select.value=member.role;
+  const actions=document.createElement('div');actions.className='actions';
+  const save=document.createElement('button');save.textContent='حفظ الصلاحية';
+  save.onclick=async()=>{save.disabled=true;const {data,error}=await db.rpc('set_family_viewer_role',{p_user_id:member.user_id,p_role:select.value});if(error){alert('تعذر تغيير الصلاحية: '+error.message);save.disabled=false;return;}if(data!==true)alert('لم يتم العثور على العضو.');await loadApprovedMembers();};
+  const revoke=document.createElement('button');revoke.textContent='إلغاء الوصول';revoke.className='red';
+  revoke.onclick=async()=>{if(!confirm('إلغاء وصول هذا العضو إلى الشجرة؟ يمكن إعادة الموافقة عليه لاحقاً.'))return;revoke.disabled=true;const {data,error}=await db.rpc('revoke_family_viewer',{p_user_id:member.user_id});if(error){alert('تعذر إلغاء الوصول: '+error.message);revoke.disabled=false;return;}if(data!==true)alert('لم يتم العثور على العضو.');await loadApprovedMembers();};
+  actions.append(save,revoke);card.append(label,select,actions);area.appendChild(card);
+ });
 }
 $('refreshAccountsBtn').addEventListener('click',loadAccountRequests);
+$('refreshMembersBtn').addEventListener('click',loadApprovedMembers);
 
 function countSelectedSubtree(branchCode){
   const seen=new Set([branchCode]);let frontier=[branchCode];
