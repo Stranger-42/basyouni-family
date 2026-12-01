@@ -38,10 +38,10 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .tree-node.selected>details>summary,.tree-node.selected>.tree-leaf{outline:3px solid #9c7447;outline-offset:3px;background:#ead5b4;box-shadow:0 5px 18px #8b6a4340}
 .tree-node.has-info>details>summary,.tree-node.has-info>.tree-leaf{border-color:#c9a16e}
 .tree-node.has-info .tree-name:after{content:" •";color:#b27a37;font-size:18px}
-#tree{width:100%;max-width:100%;box-sizing:border-box;height:clamp(340px,68dvh,760px);min-height:320px;max-height:76dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;padding:14px 10px 18px;direction:rtl;contain:inline-size;scrollbar-gutter:stable}#tree .tree-root{zoom:var(--tree-zoom,.8);transform-origin:top center}
+#tree{width:100%;max-width:100%;box-sizing:border-box;height:auto;min-height:220px;max-height:76dvh;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;padding:14px 10px 18px;direction:rtl;contain:inline-size;scrollbar-gutter:stable}#tree .tree-root{zoom:var(--tree-zoom,.8);transform-origin:top center}
 .tree-root,.tree-children{list-style:none;margin:0;padding:0}
 .tree-root{display:flex;justify-content:center;min-width:max-content}
-.tree-node{position:relative;text-align:center;padding:16px 7px 0}
+.tree-node{position:relative;text-align:center;padding:20px 11px 0}
 .tree-node:only-child{padding-top:0}
 .tree-node>details>summary,.tree-leaf{display:inline-flex;align-items:center;justify-content:center;min-width:116px;max-width:190px;min-height:54px;padding:11px 14px;border:1px solid #cbb18b;border-radius:13px;background:linear-gradient(180deg,#fff,#f8f2e8);color:#3f3022;font-size:15px;font-weight:700;box-shadow:0 4px 13px #38281712;cursor:pointer;line-height:1.6;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}
 .tree-node>details>summary{list-style:none}
@@ -49,13 +49,13 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .tree-node>details>summary:before{content:"＋";font-size:12px;margin-left:8px;color:#9b7749}
 .tree-node>details[open]>summary:before{content:"−"}
 .tree-node>details[open]>summary,.tree-leaf{border-color:#b99768;background:#f4ead9;box-shadow:0 4px 14px #8b6a4318}
-.tree-children{display:flex;justify-content:center;position:relative;padding-top:16px}
+.tree-children{display:flex;justify-content:center;position:relative;padding-top:20px}
 .tree-children:before{content:"";position:absolute;top:0;right:50%;height:22px;border-right:1px solid var(--line)}
 .tree-children>.tree-node:before{content:"";position:absolute;top:0;right:0;left:0;border-top:1px solid var(--line)}
 .tree-children>.tree-node:first-child:before{right:50%}
 .tree-children>.tree-node:last-child:before{left:50%}
 .tree-children>.tree-node:only-child:before{display:none}
-.tree-children>.tree-node{padding-top:16px}
+.tree-children>.tree-node{padding-top:20px}
 .tree-node>details[open]>.tree-children{display:flex}
 .tree-node.match>details>summary,.tree-node.match>.tree-leaf{outline:2px solid #bd965d;outline-offset:2px}
 /* Highlight family members whose profile has at least one saved detail */
@@ -78,21 +78,21 @@ button:disabled{opacity:.55;cursor:not-allowed}
  #familyPanel:fullscreen,#familyPanel.is-fullscreen-fallback{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;margin:0;padding:0;background:#f7f3ec;z-index:11000;overflow:hidden}
  #familyPanel:fullscreen>.panel,#familyPanel.is-fullscreen-fallback>.panel{width:100%;height:100%;height:100dvh;min-height:0;margin:0;padding:8px 6px calc(68px + env(safe-area-inset-bottom,0px));border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column}
   #familyPanel:fullscreen .tree-toolbar,#familyPanel:fullscreen #profilePanel,#familyPanel:fullscreen #suggestPanel,#familyPanel.is-fullscreen-fallback .tree-toolbar,#familyPanel.is-fullscreen-fallback #profilePanel,#familyPanel.is-fullscreen-fallback #suggestPanel{display:none!important}
-  #familyPanel:fullscreen .bottom-controls,#familyPanel.is-fullscreen-fallback .bottom-controls{display:flex!important;flex:0 0 auto;position:relative;margin:0;padding:8px 4px 12px;gap:8px;background:#f7f3ec;z-index:11001}
+  #familyPanel:fullscreen .bottom-controls,#familyPanel.is-fullscreen-fallback .bottom-controls{display:flex!important;flex:0 0 auto;position:relative;margin:0;padding:3px 4px 5px;gap:4px;background:transparent;border:0;box-shadow:none;z-index:11001}
   #familyPanel:fullscreen .bottom-actions,#familyPanel.is-fullscreen-fallback .bottom-actions{display:flex;align-items:center;justify-content:center;gap:12px;width:100%}
-  #familyPanel:fullscreen .zoom-controls,#familyPanel:fullscreen #searchToggleBtn,#familyPanel.is-fullscreen-fallback .zoom-controls,#familyPanel.is-fullscreen-fallback #searchToggleBtn{display:none!important}
+  #familyPanel:fullscreen .zoom-controls,#familyPanel:fullscreen #searchToggleBtn,#familyPanel.is-fullscreen-fallback .zoom-controls,#familyPanel.is-fullscreen-fallback #searchToggleBtn,#familyPanel:fullscreen #searchResults,#familyPanel.is-fullscreen-fallback #searchResults,#familyPanel:fullscreen #searchPanel,#familyPanel.is-fullscreen-fallback #searchPanel{display:none!important}
   #familyPanel:fullscreen #editPanelBtn,#familyPanel:fullscreen #logoutBtn,#familyPanel.is-fullscreen-fallback #editPanelBtn,#familyPanel.is-fullscreen-fallback #logoutBtn{display:inline-flex!important;min-height:42px;padding:9px 18px;border-radius:10px}
- #familyPanel:fullscreen #tree,#familyPanel.is-fullscreen-fallback #tree{width:100%;max-width:100%;height:auto;min-height:0;max-height:none;flex:1 1 auto;padding:12px 8px 14px;overscroll-behavior:contain;scroll-behavior:smooth}
+ #familyPanel:fullscreen #tree,#familyPanel.is-fullscreen-fallback #tree{width:100%;max-width:100%;height:auto;min-height:200px;max-height:calc(100dvh - 118px);flex:0 1 auto;align-self:stretch;padding:10px 8px 12px;overscroll-behavior:contain;scroll-behavior:smooth}
  body.is-tree-fullscreen>header,body.is-tree-fullscreen>footer{display:none!important}
  body.is-tree-fullscreen{overflow:hidden}
 @media(max-width:700px){
  main{margin:12px auto;padding:0 9px}.panel{padding:15px;border-radius:13px}
  header{padding:23px 12px}.tagline{font-size:13px}
- #familyPanel>.panel{padding:8px 6px;border-radius:0}#tree{width:100%;max-width:100%;height:68dvh;min-height:320px;max-height:76dvh;padding:12px 6px 16px;overflow-x:auto;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom;contain:inline-size;scroll-behavior:smooth}
+ #familyPanel>.panel{padding:8px 6px;border-radius:0}#tree{width:100%;max-width:100%;height:auto;min-height:220px;max-height:76dvh;padding:12px 6px 16px;overflow-x:auto;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom;contain:inline-size;scroll-behavior:smooth}
  .tree-root{display:flex;justify-content:flex-start;width:max-content;min-width:100%}
- .tree-node{flex:0 0 auto;text-align:center}
+ .tree-node{flex:0 0 auto;text-align:center;padding-left:12px;padding-right:12px}
  .tree-children{display:flex!important;flex-wrap:nowrap;justify-content:center;width:max-content;min-width:100%}
- .tree-children>.tree-node{flex:0 0 auto}
+ .tree-children>.tree-node{flex:0 0 auto;padding-top:20px}
  .tree-toolbar h2{margin-bottom:0}.tree-top-actions{grid-template-columns:1fr 1fr 1fr;gap:4px}.tree-top-actions button{padding:10px 5px;font-size:13px}
  .bottom-controls{position:relative;margin-top:16px;padding:10px}.search-row{flex-direction:row}.search-row button{width:auto;min-height:44px}
  .bottom-actions{justify-content:space-between;gap:8px}.text-action{padding:8px 10px!important;font-size:14px}.zoom-controls{margin-top:2px}
@@ -160,7 +160,7 @@ function renderTree(){
  if(q&&!results.length)$('searchResults').textContent='لم يتم العثور على اسم مطابق';
  document.querySelectorAll('[data-person]').forEach(b=>b.addEventListener('click',()=>{selectPerson(b.dataset.person);centerTree(b);}));
  document.querySelectorAll('[data-select-person]').forEach(b=>b.addEventListener('click',()=>selectPerson(b.dataset.selectPerson)));
- document.querySelectorAll('#tree details').forEach(d=>d.addEventListener('toggle',()=>{const summary=d.querySelector(':scope > summary');if(summary)centerTree(summary);}));
+ document.querySelectorAll('#tree details').forEach(d=>d.addEventListener('toggle',()=>{const summary=d.querySelector(':scope > summary');if(summary){requestAnimationFrame(()=>requestAnimationFrame(()=>centerTree(summary)));}}));
  document.querySelectorAll('[data-search-person]').forEach(b=>b.addEventListener('click',()=>{const p=members.find(m=>codeOf(m)===b.dataset.searchPerson);if(p){$('search').value=nameOf(p);renderTree();selectPerson(codeOf(p));}}));
  if(selectedPersonCode){const selected=members.find(m=>codeOf(m)===selectedPersonCode);if(selected){const node=document.getElementById('member-'+selectedPersonCode.replace(/[^a-zA-Z0-9_-]/g,'_'));if(node)node.classList.add('selected');$('editPanelBtn').disabled=false;}}
 }
@@ -192,7 +192,7 @@ db.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'&&sess
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(loginInProgress)return;loginInProgress=true;const button=$('loginBtn');button.disabled=true;const identifier=$('email').value.trim();const password=$('password').value;const credentials={email:identifier,password};try{const {error}=await db.auth.signInWithPassword(credentials);if(error){message('loginMessage','تعذر تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة المرور، وتأكد من تأكيد البريد وموافقة الإدارة.','error');return;}$('password').value='';await start();}catch(error){console.error('Family viewer login failed',error);message('loginMessage','حدث خطأ أثناء تسجيل الدخول. تحقق من اتصالك وحاول مرة أخرى.','error');}finally{loginInProgress=false;button.disabled=false;}});
 $('editPanelBtn').addEventListener('click',()=>{if(!selectedPersonCode)return;const p=members.find(m=>codeOf(m)===selectedPersonCode);if(!p)return;$('personSelect').value=selectedPersonCode;$('personName').value=nameOf(p);fillProposalFields(p);$('suggestPanel').classList.remove('hidden');$('suggestPanel').scrollIntoView({behavior:'smooth',block:'start'});});
 $('searchToggleBtn').addEventListener('click',()=>{const panel=$('searchPanel');const opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);$('searchToggleBtn').setAttribute('aria-expanded',String(opening));$('searchToggleBtn').setAttribute('aria-label',opening?'إغلاق البحث':'فتح البحث');$('searchToggleBtn').title=opening?'إغلاق البحث':'بحث';if(opening){$('search').focus();}else{$('search').value='';$('searchResults').innerHTML='';renderTree();}});
-function centerTree(target){const viewport=$('tree');if(!viewport||!target)return;requestAnimationFrame(()=>{const r=target.getBoundingClientRect(),v=viewport.getBoundingClientRect();if(!r.width&&!r.height)return;const dx=(r.left+r.width/2)-(v.left+v.width/2),dy=(r.top+r.height/2)-(v.top+v.height*.42);viewport.scrollBy({left:dx,top:dy,behavior:'smooth'});});}
+function centerTree(target){const viewport=$('tree');if(!viewport||!target)return;const run=()=>{if(!target.isConnected)return;const r=target.getBoundingClientRect(),v=viewport.getBoundingClientRect();if(!r.width&&!r.height)return;const currentLeft=viewport.scrollLeft,currentTop=viewport.scrollTop;const dx=(r.left+r.width/2)-(v.left+v.width*.5),dy=(r.top+r.height/2)-(v.top+v.height*.46);const maxLeft=Math.max(0,viewport.scrollWidth-viewport.clientWidth),maxTop=Math.max(0,viewport.scrollHeight-viewport.clientHeight);const nextLeft=Math.max(-maxLeft,Math.min(0,currentLeft+dx)),nextTop=Math.max(0,Math.min(maxTop,currentTop+dy));viewport.scrollTo({left:nextLeft,top:nextTop,behavior:'smooth'});};requestAnimationFrame(()=>requestAnimationFrame(run));}
  let pageZoom=80;function setPageZoom(value){pageZoom=Math.max(35,Math.min(120,value));$('tree').style.setProperty('--tree-zoom',String(pageZoom/100));$('zoomLevel').textContent=pageZoom+'%';}
  function fitTree(){const viewport=$('tree'),root=viewport.querySelector('.tree-root');if(!root)return;setPageZoom(100);requestAnimationFrame(()=>{const availableW=Math.max(120,viewport.clientWidth-24),availableH=Math.max(120,viewport.clientHeight-36),contentW=Math.max(root.scrollWidth,root.getBoundingClientRect().width),contentH=Math.max(root.scrollHeight,root.getBoundingClientRect().height);const factor=Math.min(1,availableW/contentW,availableH/contentH);setPageZoom(Math.max(35,Math.floor(factor*100)));requestAnimationFrame(()=>centerTree(root));});}
  setPageZoom(pageZoom);$('zoomInBtn').addEventListener('click',()=>setPageZoom(pageZoom+10));$('zoomOutBtn').addEventListener('click',()=>setPageZoom(pageZoom-10));$('fitTreeBtn').addEventListener('click',fitTree);
@@ -201,7 +201,7 @@ function fullscreenActive(){return document.fullscreenElement===familyPanel||doc
 function updateFullscreenUI(active){document.body.classList.toggle('is-tree-fullscreen',active);familyPanel.classList.toggle('is-fullscreen-fallback',active&&!document.fullscreenElement&&!document.webkitFullscreenElement);fullscreenBtn.textContent=active?'خروج من ملء الشاشة':'ملء الشاشة';fullscreenBtn.setAttribute('aria-pressed',String(active));}
 async function toggleTreeFullscreen(){if(!fullscreenActive()){try{if(familyPanel.requestFullscreen){await familyPanel.requestFullscreen();}else if(familyPanel.webkitRequestFullscreen){familyPanel.webkitRequestFullscreen();}else{familyPanel.classList.add('is-fullscreen-fallback');}updateFullscreenUI(true);}catch(error){familyPanel.classList.add('is-fullscreen-fallback');updateFullscreenUI(true);}}else{try{if(document.fullscreenElement&&document.exitFullscreen){await document.exitFullscreen();}else if(document.webkitFullscreenElement&&document.webkitExitFullscreen){document.webkitExitFullscreen();}}catch(error){console.warn('Fullscreen exit fallback',error);}familyPanel.classList.remove('is-fullscreen-fallback');updateFullscreenUI(false);}}
 fullscreenBtn.addEventListener('click',toggleTreeFullscreen);
- $('centerTreeBtn').addEventListener('click',()=>{const root=$('tree').querySelector('.tree-root');if(root)centerTree(root);});
+ $('centerTreeBtn').addEventListener('click',()=>{const viewport=$('tree'),root=viewport.querySelector('.tree-root');if(!root)return;const bounds=root.getBoundingClientRect(),view=viewport.getBoundingClientRect();const dx=(bounds.left+bounds.width/2)-(view.left+view.width/2),dy=(bounds.top+bounds.height/2)-(view.top+view.height*.46);viewport.scrollBy({left:dx,top:dy,behavior:'smooth'});});
 document.addEventListener('fullscreenchange',()=>updateFullscreenUI(document.fullscreenElement===familyPanel));
 document.addEventListener('webkitfullscreenchange',()=>updateFullscreenUI(document.webkitFullscreenElement===familyPanel));
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&familyPanel.classList.contains('is-fullscreen-fallback')){familyPanel.classList.remove('is-fullscreen-fallback');updateFullscreenUI(false);}});
