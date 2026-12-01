@@ -38,7 +38,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .tree-node.selected>details>summary,.tree-node.selected>.tree-leaf{outline:2px solid #9c7447;outline-offset:3px;background:#efe1ca}
 .tree-node.has-info>details>summary,.tree-node.has-info>.tree-leaf{border-color:#c9a16e}
 .tree-node.has-info .tree-name:after{content:" •";color:#b27a37;font-size:18px}
-#tree{max-height:calc(100vh - 250px);min-height:220px;overflow:auto;overscroll-behavior:contain;padding:12px 4px 20px;direction:rtl}
+#tree{width:100%;max-width:100%;box-sizing:border-box;max-height:calc(100vh - 250px);min-height:220px;overflow:auto;overscroll-behavior:contain;padding:12px 4px 20px;direction:rtl;contain:inline-size}#tree .tree-root{zoom:var(--tree-zoom,.8)}
 .tree-root,.tree-children{list-style:none;margin:0;padding:0}
 .tree-root{display:flex;justify-content:center;min-width:max-content}
 .tree-node{position:relative;text-align:center;padding:22px 12px 0}
@@ -75,7 +75,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:700px){
  main{margin:12px auto;padding:0 9px}.panel{padding:15px;border-radius:13px}
  header{padding:23px 12px}.tagline{font-size:13px}
- #tree{width:100%;max-width:100%;max-height:calc(100dvh - 220px);min-height:180px;overflow-x:auto;overflow-y:auto;overscroll-behavior:contain}
+ #tree{width:100%;max-width:100%;box-sizing:border-box;max-height:calc(100dvh - 220px);min-height:180px;overflow-x:auto;overflow-y:auto;overscroll-behavior:contain;contain:inline-size}
  .tree-root{display:flex;justify-content:flex-start;width:max-content;min-width:100%}
  .tree-node{flex:0 0 auto;text-align:center}
  .tree-children{display:flex!important;flex-wrap:nowrap;justify-content:center;width:max-content;min-width:100%}
@@ -177,7 +177,7 @@ db.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'&&sess
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(loginInProgress)return;loginInProgress=true;const button=$('loginBtn');button.disabled=true;const identifier=$('email').value.trim();const password=$('password').value;const credentials={email:identifier,password};try{const {error}=await db.auth.signInWithPassword(credentials);if(error){message('loginMessage','تعذر تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة المرور، وتأكد من تأكيد البريد وموافقة الإدارة.','error');return;}$('password').value='';await start();}catch(error){console.error('Family viewer login failed',error);message('loginMessage','حدث خطأ أثناء تسجيل الدخول. تحقق من اتصالك وحاول مرة أخرى.','error');}finally{loginInProgress=false;button.disabled=false;}});
 $('editPanelBtn').addEventListener('click',()=>{if(!selectedPersonCode)return;const p=members.find(m=>codeOf(m)===selectedPersonCode);if(!p)return;$('personSelect').value=selectedPersonCode;$('personName').value=nameOf(p);fillProposalFields(p);$('suggestPanel').classList.remove('hidden');$('suggestPanel').scrollIntoView({behavior:'smooth',block:'start'});});
 $('searchToggleBtn').addEventListener('click',()=>{const panel=$('searchPanel');const opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);$('searchToggleBtn').setAttribute('aria-expanded',String(opening));$('searchToggleBtn').setAttribute('aria-label',opening?'إغلاق البحث':'فتح البحث');$('searchToggleBtn').title=opening?'إغلاق البحث':'بحث';if(opening){$('search').focus();}else{$('search').value='';$('searchResults').innerHTML='';renderTree();}});
-let pageZoom=80;function setPageZoom(value){pageZoom=Math.max(80,Math.min(130,value));document.documentElement.style.zoom=pageZoom+'%';$('zoomLevel').textContent=pageZoom+'%';}setPageZoom(pageZoom);$('zoomInBtn').addEventListener('click',()=>setPageZoom(pageZoom+10));$('zoomOutBtn').addEventListener('click',()=>setPageZoom(pageZoom-10));
+let pageZoom=80;function setPageZoom(value){pageZoom=Math.max(50,Math.min(120,value));$('tree').style.setProperty('--tree-zoom',String(pageZoom/100));$('zoomLevel').textContent=pageZoom+'%';}setPageZoom(pageZoom);$('zoomInBtn').addEventListener('click',()=>setPageZoom(pageZoom+10));$('zoomOutBtn').addEventListener('click',()=>setPageZoom(pageZoom-10));
 $('logoutBtn').addEventListener('click',async()=>{try{await db.auth.signOut();members=[];$('familyPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');}catch(error){console.error('Sign out failed',error);}});
 $('search').addEventListener('input',renderTree);$('searchBtn').addEventListener('click',()=>{renderTree();const first=$('searchResults').querySelector('button');if(first)first.focus();});$('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('searchBtn').click();}});$('expandBtn').addEventListener('click',()=>document.querySelectorAll('#tree details').forEach(x=>x.open=true));$('collapseBtn').addEventListener('click',()=>document.querySelectorAll('#tree details').forEach(x=>x.open=false));
 $('personSelect').addEventListener('change',()=>{const p=members.find(m=>codeOf(m)===$('personSelect').value);if(p){$('personName').value=nameOf(p);fillProposalFields(p);}else $('personName').value='';});
