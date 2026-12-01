@@ -74,6 +74,25 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .profile dl div{background:#faf8f4;padding:10px;border-radius:8px}
 .profile dt{font-size:13px;color:#817565}.profile dd{margin:5px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
 .bio{white-space:pre-wrap;line-height:1.8}.profile-card{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:start}.profile-photo{width:100%;max-width:150px;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#f0e8dc;border:1px solid #e5d6c1}.profile-photo-placeholder{display:grid;place-items:center;width:100%;max-width:150px;aspect-ratio:1;border-radius:14px;background:#f0e8dc;color:#9a8060;font-size:42px}.profile-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.profile-item{min-width:0;background:#faf8f4;padding:10px;border-radius:9px}.profile-item strong{display:block;color:#806748;font-size:12px;margin-bottom:5px}.profile-item span{display:block;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}.profile-bio{grid-column:1/-1}.profile-empty{color:#8a7a67;font-size:13px}
+.stats-panel{margin:14px 0 18px;padding:16px;border:1px solid #e7d8c3;border-radius:15px;background:linear-gradient(180deg,#fffdf9,#f8f2e8)}
+.stats-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.stats-head h2{margin:0}
+.stats-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.stat-card{background:#fff;border:1px solid #eadcc8;border-radius:12px;padding:13px;min-width:0}
+.stat-card strong{display:block;color:#7b5b38;font-size:12px;margin-bottom:7px}
+.stat-number{font-size:25px;font-weight:800;color:#392d21;line-height:1.2}
+.stat-note{font-size:12px;color:#83715c;margin-top:6px;line-height:1.6}
+.stats-branches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.stats-branch{background:#fff;border:1px solid #e5d5bd;border-radius:13px;padding:13px;min-width:0}
+.stats-branch h3{margin:0 0 10px;color:#6f5030;font-size:17px}
+.stats-subbranches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.stats-subbranch{background:#faf7f1;border-radius:9px;padding:10px;min-width:0}
+.stats-subbranch strong{display:block;font-size:13px;color:#57432e;margin-bottom:5px}
+.stats-subbranch span{font-size:19px;font-weight:bold}
+.stats-footnote{font-size:12px;line-height:1.8;color:#786b5a;margin:12px 0 0}
+@media(max-width:700px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.stats-branches{grid-template-columns:1fr}.stats-subbranches{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.stats-grid{grid-template-columns:1fr}}
+
 .name-field{background:#f8f4ed!important;font-weight:bold}
 .hidden{display:none!important}
  #treeFloatingControls{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:12000;display:flex;gap:8px;align-items:center}
@@ -115,11 +134,15 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <section id="familyPanel" class="hidden">
 <div class="panel">
 <div class="tree-toolbar"><div class="tree-top-actions"><button class="secondary icon-action" id="expandBtn" type="button" aria-label="فتح الشجرة" title="فتح الشجرة">+</button><h2></h2><button class="secondary icon-action" id="collapseBtn" type="button" aria-label="إغلاق الشجرة" title="إغلاق الشجرة">−</button></div></div>
+<section id="statsPanel" class="stats-panel hidden" aria-live="polite">
+<div class="stats-head"><h2>إحصاءات عائلة بسيوني</h2><button class="secondary" id="closeStatsBtn" type="button">إغلاق الإحصاءات</button></div>
+<div id="statsContent"><p class="small">جارٍ احتساب الإحصاءات من السجلات المعتمدة...</p></div>
+</section>
 <div id="tree">جارٍ تحميل الشجرة...</div>
 <div class="bottom-controls">
 <div class="search-wrap hidden" id="searchPanel"><div class="search-row"><input id="search" aria-label="اسم الشخص" placeholder="اكتب الاسم" autocomplete="off"><button type="button" id="searchBtn">بحث</button></div><p class="small">اختر الاسم من النتائج للانتقال إليه وتحديده.</p></div>
 <div id="searchResults" class="search-results" aria-live="polite"></div>
-<div class="bottom-actions"><button class="text-action search-icon-btn" type="button" id="searchToggleBtn" aria-label="فتح البحث" title="بحث" aria-expanded="false"><span aria-hidden="true">⌕</span></button><button class="text-action" id="editPanelBtn" disabled>تعديل</button><button class="text-action" id="logoutBtn">خروج</button></div><div class="zoom-controls" aria-label="التحكم بحجم الشجرة"><button type="button" id="zoomOutBtn" aria-label="تصغير الشجرة" title="تصغير الشجرة">−</button><span id="zoomLevel">80%</span><button type="button" id="zoomInBtn" aria-label="تكبير الشجرة" title="تكبير الشجرة">+</button><button type="button" id="fitTreeBtn" class="secondary" style="font-size:13px;padding:7px 12px;border-radius:9px" title="احتواء الشجرة وتوسيطها">احتواء الشجرة</button></div>
+<div class="bottom-actions"><button class="text-action" type="button" id="statsToggleBtn" title="إحصاءات العائلة">الإحصاءات</button><button class="text-action search-icon-btn" type="button" id="searchToggleBtn" aria-label="فتح البحث" title="بحث" aria-expanded="false"><span aria-hidden="true">⌕</span></button><button class="text-action" id="editPanelBtn" disabled>تعديل</button><button class="text-action" id="logoutBtn">خروج</button></div><div class="zoom-controls" aria-label="التحكم بحجم الشجرة"><button type="button" id="zoomOutBtn" aria-label="تصغير الشجرة" title="تصغير الشجرة">−</button><span id="zoomLevel">80%</span><button type="button" id="zoomInBtn" aria-label="تكبير الشجرة" title="تكبير الشجرة">+</button><button type="button" id="fitTreeBtn" class="secondary" style="font-size:13px;padding:7px 12px;border-radius:9px" title="احتواء الشجرة وتوسيطها">احتواء الشجرة</button></div>
 </div></div>
 <div id="treeFloatingControls"><button id="centerTreeBtn" type="button" aria-label="توسيط الشجرة" title="توسيط الشجرة">توسيط الشجرة</button><button id="fullscreenBtn" type="button" aria-label="ملء الشاشة" aria-pressed="false">ملء الشاشة</button></div>
 <div class="panel hidden" id="profilePanel" aria-live="polite"><h2>الملف الشخصي</h2><p>اختر فرداً من الشجرة لعرض معلوماته.</p></div>
@@ -142,6 +165,34 @@ function parentOf(m){const v=m.parent_code;return v===null||v===undefined||v==='
 function nameOf(m){return m.full_name??m.member_name??m.branch_code??'فرد من العائلة';}
 function ageAt(birth,death){if(!birth)return 'غير مسجل';const end=death?new Date(`${death}T00:00:00Z`):new Date();const start=new Date(`${birth}T00:00:00Z`);if(Number.isNaN(start.getTime())||end<start)return 'غير متاح';let years=end.getUTCFullYear()-start.getUTCFullYear();if(end.getUTCMonth()<start.getUTCMonth()||(end.getUTCMonth()===start.getUTCMonth()&&end.getUTCDate()<start.getUTCDate()))years--;return `${years} سنة${death?' (حتى الوفاة)':''}`;}
 async function approvedPhotoUrl(path){if(!path)return '';if(/^https?:\/\//i.test(path))return path;const {data,error}=await db.storage.from(PHOTO_BUCKET).createSignedUrl(path,300);if(error){console.warn('تعذر عرض الصورة المعتمدة',error.message);return '';}return data.signedUrl;}
+function subtreeMembers(rootCode){
+ const found=new Map();const queue=[String(rootCode)];
+ while(queue.length){const code=queue.shift();if(found.has(code))continue;const person=members.find(m=>codeOf(m)===code);if(!person)continue;found.set(code,person);members.filter(m=>parentOf(m)===code).forEach(child=>{if(!found.has(codeOf(child)))queue.push(codeOf(child));});}
+ return [...found.values()];
+}
+function statsCard(label,value,note=''){
+ return '<article class="stat-card"><strong>'+escapeHtml(label)+'</strong><div class="stat-number">'+Number(value).toLocaleString('ar-JO')+'</div>'+(note?'<div class="stat-note">'+escapeHtml(note)+'</div>':'')+'</article>';
+}
+function renderStats(){
+ const total=members.length;
+ const deceased=members.filter(m=>m.death_date).length;
+ const noDeath=total-deceased;
+ const birthKnown=members.filter(m=>m.birth_date).length;
+ const branches=[{code:'1111',label:'فرع عبدالرحمن'},{code:'1112',label:'فرع عبدالعال'}];
+ const branchMarkup=branches.map(branch=>{
+  const root=members.find(m=>codeOf(m)===branch.code);
+  if(!root)return '';
+  const people=subtreeMembers(branch.code);
+  const dead=people.filter(m=>m.death_date).length;
+  const direct=members.filter(m=>parentOf(m)===branch.code).sort((a,b)=>codeOf(a).localeCompare(codeOf(b),'en',{numeric:true}));
+  const children=direct.map(child=>{
+   const sub=subtreeMembers(codeOf(child));const subDead=sub.filter(m=>m.death_date).length;
+   return '<div class="stats-subbranch"><strong>'+escapeHtml(nameOf(child))+'</strong><span>'+sub.length.toLocaleString('ar-JO')+'</span><div class="stat-note">وفيات مسجلة: '+subDead.toLocaleString('ar-JO')+'</div></div>';
+  }).join('');
+  return '<section class="stats-branch"><h3>'+escapeHtml(branch.label)+'</h3><div class="stat-number">'+people.length.toLocaleString('ar-JO')+'</div><div class="stat-note">إجمالي أفراد الفرع المسجلين · وفيات مسجلة: '+dead.toLocaleString('ar-JO')+'</div><div class="stats-subbranches">'+(children||'<p class="small">لا توجد فروع فرعية مسجلة.</p>')+'</div></section>';
+ }).join('');
+ $('statsContent').innerHTML='<div class="stats-grid">'+statsCard('إجمالي الأسماء المسجلة',total,'وفق السجلات الحالية في الشجرة')+statsCard('وفيات لها تاريخ مسجل',deceased,'لا تُحتسب الوفاة دون تاريخ موثق')+statsCard('لا يوجد تاريخ وفاة مسجل',noDeath,'لا يعني ذلك تأكيد أن جميعهم أحياء')+statsCard('أفراد لديهم تاريخ ميلاد',birthKnown,'من أصل '+total.toLocaleString('ar-JO')+' سجلاً')+'</div><div class="stats-branches">'+branchMarkup+'</div><p class="stats-footnote">تُحسب أعداد الفروع من علاقات الأب والابن المسجلة، ويشمل عدد كل فرع الجدّ وأحفاده. هذه إحصاءات قاعدة البيانات الحالية وليست إقراراً باكتمال حصر جميع أفراد العائلة. يمكن تحديثها بعد إضافة بيانات أو اعتمادها.</p>';
+}
 async function loadFamily(){const {data,error}=await db.from('family_members_new').select('branch_code,full_name,parent_code,created_at,birth_date,birth_place,death_date,occupation,bio,photo_url').order('branch_code',{ascending:true});if(error){console.error('Family data load failed',error);return false;}members=data||[];renderTree();fillPeople();return true;}
 function renderNode(person,query,seen){
  const key=codeOf(person);if(seen.has(key))return '';seen.add(key);
@@ -207,6 +258,8 @@ $('passwordRecoveryForm').addEventListener('submit',async e=>{e.preventDefault()
 db.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'&&session){passwordRecoveryRequested=true;showPasswordRecovery();}});
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(loginInProgress)return;loginInProgress=true;const button=$('loginBtn');button.disabled=true;const identifier=$('email').value.trim();const password=$('password').value;const credentials={email:identifier,password};try{const {error}=await db.auth.signInWithPassword(credentials);if(error){message('loginMessage','تعذر تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة المرور، وتأكد من تأكيد البريد وموافقة الإدارة.','error');return;}$('password').value='';await start();}catch(error){console.error('Family viewer login failed',error);message('loginMessage','حدث خطأ أثناء تسجيل الدخول. تحقق من اتصالك وحاول مرة أخرى.','error');}finally{loginInProgress=false;button.disabled=false;}});
 $('editPanelBtn').addEventListener('click',()=>{if(!selectedPersonCode)return;const p=members.find(m=>codeOf(m)===selectedPersonCode);if(!p)return;$('personSelect').value=selectedPersonCode;$('personName').value=nameOf(p);fillProposalFields(p);$('suggestPanel').classList.remove('hidden');$('suggestPanel').scrollIntoView({behavior:'smooth',block:'start'});});
+$('statsToggleBtn').addEventListener('click',()=>{const panel=$('statsPanel');const opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);if(opening){renderStats();panel.scrollIntoView({behavior:'smooth',block:'start'});}});
+$('closeStatsBtn').addEventListener('click',()=>{$('statsPanel').classList.add('hidden');$('statsToggleBtn').focus();});
 $('searchToggleBtn').addEventListener('click',()=>{const panel=$('searchPanel');const opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);$('searchToggleBtn').setAttribute('aria-expanded',String(opening));$('searchToggleBtn').setAttribute('aria-label',opening?'إغلاق البحث':'فتح البحث');$('searchToggleBtn').title=opening?'إغلاق البحث':'بحث';if(opening){$('search').focus();}else{$('search').value='';$('searchResults').innerHTML='';renderTree();}});
 function centerTree(target){const viewport=$('tree');if(!viewport||!target)return;const run=()=>{if(!target.isConnected)return;const r=target.getBoundingClientRect(),v=viewport.getBoundingClientRect();if(!r.width&&!r.height)return;const currentLeft=viewport.scrollLeft,currentTop=viewport.scrollTop;const dx=(r.left+r.width/2)-(v.left+v.width*.5),dy=(r.top+r.height/2)-(v.top+v.height*.46);const maxLeft=Math.max(0,viewport.scrollWidth-viewport.clientWidth),maxTop=Math.max(0,viewport.scrollHeight-viewport.clientHeight);const nextLeft=Math.max(-maxLeft,Math.min(0,currentLeft+dx)),nextTop=Math.max(0,Math.min(maxTop,currentTop+dy));viewport.scrollTo({left:nextLeft,top:nextTop,behavior:'smooth'});};requestAnimationFrame(()=>requestAnimationFrame(run));}
  let pageZoom=80;function setPageZoom(value){pageZoom=Math.max(35,Math.min(120,value));$('tree').style.setProperty('--tree-zoom',String(pageZoom/100));$('zoomLevel').textContent=pageZoom+'%';}
