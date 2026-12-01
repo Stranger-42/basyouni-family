@@ -76,7 +76,11 @@ button:disabled{opacity:.55;cursor:not-allowed}
  #fullscreenBtn:focus-visible{outline:3px solid #d5b783;outline-offset:3px}
  #familyPanel:fullscreen,#familyPanel.is-fullscreen-fallback{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;margin:0;padding:0;background:#f7f3ec;z-index:11000;overflow:hidden}
  #familyPanel:fullscreen>.panel,#familyPanel.is-fullscreen-fallback>.panel{width:100%;height:100%;height:100dvh;margin:0;padding:8px 6px 60px;border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column}
- #familyPanel:fullscreen .tree-toolbar,#familyPanel:fullscreen .bottom-controls,#familyPanel:fullscreen #profilePanel,#familyPanel:fullscreen #suggestPanel,#familyPanel.is-fullscreen-fallback .tree-toolbar,#familyPanel.is-fullscreen-fallback .bottom-controls,#familyPanel.is-fullscreen-fallback #profilePanel,#familyPanel.is-fullscreen-fallback #suggestPanel{display:none!important}
+  #familyPanel:fullscreen .tree-toolbar,#familyPanel:fullscreen #profilePanel,#familyPanel:fullscreen #suggestPanel,#familyPanel.is-fullscreen-fallback .tree-toolbar,#familyPanel.is-fullscreen-fallback #profilePanel,#familyPanel.is-fullscreen-fallback #suggestPanel{display:none!important}
+  #familyPanel:fullscreen .bottom-controls,#familyPanel.is-fullscreen-fallback .bottom-controls{display:flex!important;flex:0 0 auto;position:relative;margin:0;padding:8px 4px 12px;gap:8px;background:#f7f3ec;z-index:11001}
+  #familyPanel:fullscreen .bottom-actions,#familyPanel.is-fullscreen-fallback .bottom-actions{display:flex;align-items:center;justify-content:center;gap:12px;width:100%}
+  #familyPanel:fullscreen .zoom-controls,#familyPanel:fullscreen #searchToggleBtn,#familyPanel.is-fullscreen-fallback .zoom-controls,#familyPanel.is-fullscreen-fallback #searchToggleBtn{display:none!important}
+  #familyPanel:fullscreen #editPanelBtn,#familyPanel:fullscreen #logoutBtn,#familyPanel.is-fullscreen-fallback #editPanelBtn,#familyPanel.is-fullscreen-fallback #logoutBtn{display:inline-flex!important;min-height:42px;padding:9px 18px;border-radius:10px}
  #familyPanel:fullscreen #tree,#familyPanel.is-fullscreen-fallback #tree{width:100vw;max-width:100%;height:100%;min-height:0;max-height:none;flex:1;padding:18px 8px 24px;overscroll-behavior:contain}
  body.is-tree-fullscreen>header,body.is-tree-fullscreen>footer{display:none!important}
  body.is-tree-fullscreen{overflow:hidden}
