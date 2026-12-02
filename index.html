@@ -198,24 +198,11 @@ function renderStats(){
  $('statsContent').innerHTML='<div class="stats-grid">'+statsCard('إجمالي الأسماء المسجلة',total,'وفق السجلات الحالية في الشجرة')+statsCard('المتوفون المحددون في القائمة',deceased,'وفق قائمة الوفيات المعتمدة للعائلة')+statsCard('لم تُحدد وفاتهم في القائمة',noDeath,'لا يعني ذلك أنهم جميعاً أحياء')+statsCard('أفراد لديهم تاريخ ميلاد',birthKnown,'من أصل '+total.toLocaleString('ar-JO')+' سجلاً')+'</div><div class="stats-branches">'+branchMarkup+'</div><p class="stats-footnote">تُحسب أعداد الفروع من علاقات الأب والابن المسجلة، ويشمل عدد كل فرع الجدّ وأحفاده. هذه إحصاءات قاعدة البيانات الحالية وليست إقراراً باكتمال حصر جميع أفراد العائلة. يمكن تحديثها بعد إضافة بيانات أو اعتمادها.</p>';
 }
 async function loadFamily(){const {data,error}=await db.from('family_members_new').select('branch_code,full_name,parent_code,created_at,birth_date,birth_place,death_date,occupation,bio,photo_url').order('branch_code',{ascending:true});if(error){console.error('Family data load failed',error);return false;}members=data||[];renderTree();fillPeople();return true;}
-function normalizeSearchText(value){
- return String(value??'').toLocaleLowerCase('ar')
-  .normalize('NFD').replace(/[\\u0300-\\u036f\\u064b-\\u065f\\u0670\\u0640]/g,'')
-  .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي')
-  .replace(/ة/g,'ه').replace(/ء/g,'').replace(/[^\\p{L}\\p{N}]+/gu,' ').trim();
-}
-function matchesPersonSearch(person,query){
- if(!query)return true;
- const father=members.find(m=>codeOf(m)===parentOf(person));
- const searchable=normalizeSearchText(nameOf(person)+' '+(father?nameOf(father):''));
- const terms=normalizeSearchText(query).split(/\\s+/).filter(Boolean);
- return terms.length>0&&terms.every(term=>searchable.includes(term));
-}
 function renderNode(person,query,seen){
  const key=codeOf(person);if(seen.has(key))return '';seen.add(key);
  const kids=members.filter(m=>parentOf(m)===key);const childHtml=kids.map(m=>renderNode(m,query,new Set(seen))).filter(Boolean).join('');
 
- const name=nameOf(person);const matches=!query||matchesPersonSearch(person,query);
+ const name=nameOf(person);const matches=!query||name.toLocaleLowerCase('ar').includes(query);
  if(query&&!matches&&!childHtml)return '';
  const hasInfo=['occupation','birth_date','birth_place','death_date','bio','photo_url'].some(k=>person[k]!==null&&person[k]!==undefined&&String(person[k]).trim()!=='');
  const infoClass=hasInfo?'has-info':'';
@@ -225,10 +212,10 @@ function renderNode(person,query,seen){
  return `<li class="tree-node ${infoClass} ${matches&&query?'match':''}" id="${escapeHtml(nodeId)}">${content}</li>`;
 }
 function renderTree(){
- const q=normalizeSearchText($('search').value);const roots=members.filter(m=>parentOf(m)===null);
+ const q=$('search').value.trim().toLocaleLowerCase('ar');const roots=members.filter(m=>parentOf(m)===null);
  const html=roots.map(m=>renderNode(m,q,new Set())).filter(Boolean).join('');
  $('tree').innerHTML=html?`<ul class="tree-root">${html}</ul>`:`لا توجد أسماء مطابقة. إجمالي السجلات المحمّلة: ${members.length}`;
- const results=q?members.filter(m=>matchesPersonSearch(m,q)).slice(0,30):[];
+ const results=q?members.filter(m=>nameOf(m).toLocaleLowerCase('ar').includes(q)).slice(0,30):[];
  $('searchResults').innerHTML=results.map(m=>`<button type="button" data-search-person="${escapeHtml(codeOf(m))}">${escapeHtml(nameOf(m))}</button>`).join('');
  if(q&&!results.length)$('searchResults').textContent='لم يتم العثور على اسم مطابق';
  document.querySelectorAll('[data-person]').forEach(b=>{b.addEventListener('click',()=>{selectPerson(b.dataset.person);centerTree(b);});b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectPerson(b.dataset.person);centerTree(b);}});});
