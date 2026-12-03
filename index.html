@@ -128,6 +128,30 @@ button:disabled{opacity:.55;cursor:not-allowed}
  .profile{grid-template-columns:1fr}.profile img{max-width:160px}
  .profile dl{grid-template-columns:1fr 1fr}
 }
+
+/* Responsive tree controls and modal presentation */
+.tree-right-rail{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:12010;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px;background:rgba(247,243,236,.96);border:1px solid #d8c5a8;border-radius:16px;box-shadow:0 5px 22px #38281724;max-height:calc(100dvh - 28px);overflow:auto}
+.tree-right-rail button{margin:0;min-width:48px;min-height:42px;padding:8px 10px;background:#725638;color:#fff;border:1px solid #b99768;border-radius:10px;font-size:13px;white-space:nowrap}
+.tree-right-rail .rail-zoom-level{text-align:center;color:#725638;font-size:12px;font-weight:700;padding:2px}
+#bottomLeftDock{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:12010;display:flex;gap:6px;align-items:center;padding:7px;background:rgba(247,243,236,.96);border:1px solid #d8c5a8;border-radius:14px;box-shadow:0 4px 18px #38281724}
+#bottomLeftDock button{margin:0;min-height:42px;padding:8px 12px;background:#725638;color:#fff;border-radius:10px}
+.search-result-item{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;margin:4px 0;background:#fbf8f2;color:#302a22;border:1px solid #e5d5bd;text-align:right}
+.search-result-item small{font-size:12px;color:#806748;font-weight:400;white-space:normal}
+.top-names{margin-top:12px}
+.top-name-row{display:flex;justify-content:space-between;gap:12px;padding:8px 4px;border-bottom:1px solid #eee4d6;color:#4b3a29}
+.top-name-row:last-child{border-bottom:0}
+body.modal-active:before{content:"";position:fixed;inset:0;background:rgba(30,23,16,.52);z-index:14000;pointer-events:none}
+.modal-layer:not(.hidden){position:fixed!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%);width:min(720px,calc(100vw - 24px));max-width:720px;max-height:calc(100dvh - 24px);overflow:auto;z-index:14001;margin:0!important;padding:22px 18px 18px!important;border:1px solid #d8c5a8!important;border-radius:18px!important;background:#fffdf9!important;box-shadow:0 12px 40px rgba(25,18,12,.25)!important}
+.modal-layer .modal-close{position:sticky;float:left;top:0;margin:-10px -8px 8px 0;min-width:38px;min-height:38px;padding:4px 10px;background:#eee5d9;color:#493b2c;font-size:22px;line-height:1;z-index:2}
+#searchPanel.search-floating{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:12020;width:min(560px,calc(100vw - 24px));padding:14px;background:#fffdf9;border:1px solid #d8c5a8;border-radius:14px;box-shadow:0 8px 28px #24180f30}
+@media(max-width:700px){
+ .tree-right-rail{right:5px;top:46%;gap:4px;padding:5px;border-radius:12px}
+ .tree-right-rail button{min-width:40px;min-height:40px;padding:6px 7px;font-size:11px}
+ #bottomLeftDock{left:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));padding:5px;gap:4px}
+ #bottomLeftDock button{min-height:38px;padding:7px 9px;font-size:12px}
+ .modal-layer:not(.hidden){width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:18px 12px 14px!important}
+}
+@media(max-width:390px){.tree-right-rail{right:3px}.tree-right-rail button{min-width:36px;font-size:10px;padding:5px}}
 </style>
 </head>
 <body>
@@ -148,7 +172,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <div id="searchResults" class="search-results" aria-live="polite"></div>
 <div class="bottom-actions"><button class="text-action" type="button" id="statsToggleBtn" title="إحصاءات العائلة">الإحصاءات</button><button class="text-action search-icon-btn" type="button" id="searchToggleBtn" aria-label="فتح البحث" title="بحث" aria-expanded="false"><span aria-hidden="true">⌕</span></button><button class="text-action" id="editPanelBtn" disabled>تعديل</button><button class="text-action" id="addChildBtn" disabled>إضافة ابن</button><button class="text-action hidden" id="reviewChildrenBtn" type="button">طلبات الإضافة</button><button class="text-action" id="logoutBtn">خروج</button></div><div class="zoom-controls" aria-label="التحكم بحجم الشجرة"><button type="button" id="zoomOutBtn" aria-label="تصغير الشجرة" title="تصغير الشجرة">−</button><span id="zoomLevel">80%</span><button type="button" id="zoomInBtn" aria-label="تكبير الشجرة" title="تكبير الشجرة">+</button><button type="button" id="fitTreeBtn" class="secondary" style="font-size:13px;padding:7px 12px;border-radius:9px" title="احتواء الشجرة وتوسيطها">احتواء الشجرة</button></div>
 </div></div>
-<div id="treeFloatingControls"><button id="openFiveBtn" type="button" aria-label="فتح أول خمسة فروع" title="فتح أول خمسة فروع">فتح 5 فروع</button><button id="centerTreeBtn" type="button" aria-label="توسيط الشجرة" title="توسيط الشجرة">توسيط الشجرة</button><button id="fullscreenBtn" type="button" aria-label="ملء الشاشة" aria-pressed="false">ملء الشاشة</button></div>
+<div id="treeFloatingControls" hidden></div><div id="bottomLeftDock" aria-label="إحصاءات وخروج العائلة"></div>
 <div class="panel hidden" id="profilePanel" aria-live="polite"><h2>الملف الشخصي</h2><p>اختر فرداً من الشجرة لعرض معلوماته.</p></div>
 <div class="panel hidden" id="suggestPanel"><h2>اقتراح تعديل معلومات</h2><p class="small">تُراجع الاقتراحات من المدير ولن تظهر المعلومات أو الصور المقترحة قبل الموافقة.</p><form id="suggestForm"><label for="personName">اسم الفرد</label><input id="personName" class="name-field" readonly placeholder="اختر فرداً من الشجرة أو القائمة"><label for="personSelect">اختيار الفرد</label><select id="personSelect" required><option value="">اختر الفرد</option></select><label for="occupation">المهنة</label><input id="occupation" maxlength="160"><label for="birthDate">تاريخ الميلاد</label><input id="birthDate" type="date"><label for="birthPlace">مكان الميلاد</label><input id="birthPlace" maxlength="200"><label for="deathDate">تاريخ الوفاة (إن وجد)</label><input id="deathDate" type="date"><label for="bio">نبذة تعريفية</label><textarea id="bio" rows="4" maxlength="5000"></textarea><label for="photo">صورة مقترحة</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><p class="small">JPG أو PNG أو WebP، بحد أقصى 5 ميغابايت.</p><label for="note">ملاحظة للمدير</label><textarea id="note" rows="2" maxlength="1000"></textarea><button type="submit">إرسال للمراجعة</button></form><div id="suggestMessage" aria-live="polite"></div></div>
 <div class="panel hidden" id="childSuggestionPanel"><h2>اقتراح إضافة ابن</h2><p class="small">اختر الأب من الشجرة، ثم اكتب الاسم الشخصي للابن فقط. لا تكتب اسم الأب أو بقية النسب؛ فصلة القرابة تُحدد من اختيار الأب. لن يظهر الابن في الشجرة إلا بعد موافقة المسؤول.</p><form id="childSuggestionForm"><label for="childParentSelect">الأب</label><select id="childParentSelect" required><option value="">اختر الأب</option></select><label for="childFullName">اسم الابن فقط (الاسم الشخصي)</label><input id="childFullName" maxlength="160" minlength="2" required placeholder="مثال: غيث" autocomplete="off"><label for="childNote">ملاحظة للمسؤول (اختياري)</label><textarea id="childNote" rows="2" maxlength="1000"></textarea><button id="childSubmitBtn" type="submit">إرسال طلب الإضافة</button></form><div id="childSuggestionMessage" aria-live="polite"></div></div>
@@ -211,7 +235,19 @@ function renderStats(){
  const total=members.length;
  const deceased=members.filter(m=>deceasedCodes.has(codeOf(m))).length;
  const noDeath=total-deceased;
- const birthKnown=members.filter(m=>m.birth_date).length;
+ const year=String(new Date().getFullYear());
+ const addedThisYear=members.filter(m=>String(m.created_at||'').slice(0,4)===year).length;
+ const hasDetails=members.filter(m=>['occupation','birth_date','birth_place','death_date','bio','photo_url'].some(k=>m[k]!==null&&m[k]!==undefined&&String(m[k]).trim()!=='')).length;
+ const normalizedNames=new Set(members.map(m=>normalizeSearchText(nameOf(m))).filter(Boolean));
+ const repeated=new Map();
+ members.forEach(m=>{
+  const normalized=normalizeSearchText(nameOf(m));
+  if(!normalized)return;
+  const item=repeated.get(normalized)||{name:nameOf(m),count:0};
+  item.count++;repeated.set(normalized,item);
+ });
+ const topNames=[...repeated.values()].filter(x=>x.count>1).sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'ar')).slice(0,10);
+ const topNamesMarkup=topNames.length?topNames.map((x,i)=>'<div class="top-name-row"><span>'+String(i+1).toLocaleString('ar-JO')+'. '+escapeHtml(x.name)+'</span><strong>'+x.count.toLocaleString('ar-JO')+'</strong></div>').join(''):'<p class="small">لا توجد أسماء مكررة في السجلات الحالية.</p>';
  const branches=[{code:'1111',label:'فرع عبدالرحمن'},{code:'1112',label:'فرع عبدالعال'}];
  const branchMarkup=branches.map(branch=>{
   const root=members.find(m=>codeOf(m)===branch.code);
@@ -225,11 +261,21 @@ function renderStats(){
   }).join('');
   return '<section class="stats-branch"><h3>'+escapeHtml(branch.label)+'</h3><div class="stat-number">'+people.length.toLocaleString('ar-JO')+'</div><div class="stat-note">إجمالي أفراد الفرع المسجلين · متوفون ضمن القائمة: '+dead.toLocaleString('ar-JO')+'</div><div class="stats-subbranches">'+(children||'<p class="small">لا توجد فروع فرعية مسجلة.</p>')+'</div></section>';
  }).join('');
- $('statsContent').innerHTML='<div class="stats-grid">'+statsCard('إجمالي الأسماء المسجلة',total,'وفق السجلات الحالية في الشجرة')+statsCard('المتوفون المحددون في القائمة',deceased,'وفق قائمة الوفيات المعتمدة للعائلة')+statsCard('لم تُحدد وفاتهم في القائمة',noDeath,'لا يعني ذلك أنهم جميعاً أحياء')+statsCard('أفراد لديهم تاريخ ميلاد',birthKnown,'من أصل '+total.toLocaleString('ar-JO')+' سجلاً')+'</div><div class="stats-branches">'+branchMarkup+'</div><p class="stats-footnote">تُحسب أعداد الفروع من علاقات الأب والابن المسجلة، ويشمل عدد كل فرع الجدّ وأحفاده. هذه إحصاءات قاعدة البيانات الحالية وليست إقراراً باكتمال حصر جميع أفراد العائلة. يمكن تحديثها بعد إضافة بيانات أو اعتمادها.</p>';
+ $('statsContent').innerHTML=
+  '<div class="stats-grid">'+
+  statsCard('إجمالي الأسماء المسجلة',total,'وفق السجلات الحالية في الشجرة')+
+  statsCard('الأسماء الفريدة',normalizedNames.size,'بعد توحيد اختلافات كتابة الحروف العربية')+
+  statsCard('ملفات تحتوي تفاصيل إضافية',hasDetails,'مهنة أو تواريخ أو مكان ميلاد أو نبذة أو صورة')+
+  statsCard('أضيفوا خلال السنة الحالية',addedThisYear,'وفق تاريخ إنشاء السجل')+
+  statsCard('المتوفون المحددون في القائمة',deceased,'وفق قائمة الوفيات المعتمدة للعائلة')+
+  statsCard('لم تُحدد وفاتهم في القائمة',noDeath,'لا يعني ذلك أنهم جميعاً أحياء')+
+  '</div><section class="stats-branch top-names"><h3>أكثر 10 أسماء تكراراً</h3>'+topNamesMarkup+'</section>'+
+  '<div class="stats-branches">'+branchMarkup+'</div>'+
+  '<p class="stats-footnote">تُحسب أعداد الفروع من علاقات الأب والابن المسجلة، ويشمل عدد كل فرع الجدّ وأحفاده. هذه إحصاءات السجلات الحالية وليست إقراراً باكتمال حصر جميع أفراد العائلة.</p>';
 }
 async function loadFamily(){const {data,error}=await db.from('family_members_new').select('branch_code,full_name,parent_code,created_at,birth_date,birth_place,death_date,occupation,bio,photo_url').order('branch_code',{ascending:true});if(error){console.error('Family data load failed',error);return false;}members=data||[];renderTree();fillPeople();return true;}
 function normalizeSearchText(value){
- return String(value??'').normalize('NFD').replace(/[\\u064B-\\u065F\\u0670\\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').toLocaleLowerCase('ar').trim();
+ return String(value??'').normalize('NFD').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').toLocaleLowerCase('ar').trim();
 }
 function buildLineageChain(person){
  const chain=[];
@@ -246,16 +292,24 @@ function buildLineageChain(person){
  }
  return chain;
 }
+function buildLineageDisplay(person){
+ const names=[];const seen=new Set();let current=person;
+ while(current){
+  const code=codeOf(current);if(seen.has(code))break;seen.add(code);
+  names.push(nameOf(current));
+  const parentCode=parentOf(current);if(!parentCode)break;
+  current=members.find(m=>codeOf(m)===parentCode)||null;
+ }
+ return names.slice(0,3).join(' بن ');
+}
 function personMatchesSearch(person,query){
  if(!query)return true;
- const words=normalizeSearchText(query).split(/\\s+/).filter(Boolean);
+ const words=normalizeSearchText(query).split(/\s+/).filter(word=>word&&word!=='بن'&&word!=='ابن');
  if(!words.length)return true;
- const chain=buildLineageChain(person);
- const ownName=chain[0]||'';
- if(words.length===1)return ownName.includes(words[0]);
- const orderedMatch=words.every((word,index)=>index<chain.length?chain[index].includes(word):chain.join(' ').includes(word));
- if(orderedMatch)return true;
- return chain.slice(0,3).join(' ').includes(words.join(' '));
+ const chain=buildLineageChain(person).slice(0,3);
+ if(words.length===1)return (chain[0]||'').includes(words[0]);
+ return words.every((word,index)=>Boolean(chain[index]&&chain[index].includes(word))) ||
+  chain.join(' ').includes(words.join(' '));
 }
 function renderNode(person,query,seen,depth=1){
  const key=codeOf(person);if(seen.has(key))return '';seen.add(key);
@@ -272,14 +326,7 @@ function renderNode(person,query,seen,depth=1){
 }
 function applyInitialFiveBranches(){
  const detailsList=[...document.querySelectorAll('#tree details')];
- detailsList.forEach(d=>{d.open=false;});
- detailsList.filter(d=>Number(d.dataset.depth||1)===1).forEach(d=>{d.open=true;});
- let openedCount=0;
- for(const d of detailsList){
-  if(Number(d.dataset.depth||1)<=1)continue;
-  if(openedCount>=5)break;
-  d.open=true;openedCount++;
- }
+ detailsList.forEach(d=>{d.open=Number(d.dataset.depth||1)<=5;});
 }
 function autoCenterTree(){
  const viewport=$('tree'),root=viewport&&viewport.querySelector('.tree-root');
@@ -291,7 +338,7 @@ function renderTree(){
  const html=roots.map(m=>renderNode(m,q,new Set())).filter(Boolean).join('');
  $('tree').innerHTML=html?`<ul class="tree-root">${html}</ul>`:`لا توجد أسماء مطابقة. إجمالي السجلات المحمّلة: ${members.length}`;
  const results=q?members.filter(m=>personMatchesSearch(m,q)).slice(0,30):[];
- $('searchResults').innerHTML=results.map(m=>`<button type="button" data-search-person="${escapeHtml(codeOf(m))}">${escapeHtml(nameOf(m))}</button>`).join('');
+ $('searchResults').innerHTML=results.map(m=>`<button type="button" class="search-result-item" data-search-person="${escapeHtml(codeOf(m))}"><strong>${escapeHtml(nameOf(m))}</strong><small>${escapeHtml(buildLineageDisplay(m))}</small></button>`).join('');
  if(q&&!results.length)$('searchResults').textContent='لم يتم العثور على اسم مطابق';
  document.querySelectorAll('[data-person]').forEach(b=>{b.addEventListener('click',()=>{selectPerson(b.dataset.person);centerTree(b);});b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();selectPerson(b.dataset.person);centerTree(b);}});});
  document.querySelectorAll('[data-select-person]').forEach(b=>b.addEventListener('click',()=>selectPerson(b.dataset.selectPerson)));
@@ -301,10 +348,10 @@ function renderTree(){
  if(!q){applyInitialFiveBranches();autoCenterTree();}
 }
 function fillPeople(){const sorted=members.slice().sort((a,b)=>nameOf(a).localeCompare(nameOf(b),'ar'));for(const id of ['personSelect','childParentSelect']){const s=$(id);if(!s)continue;const old=s.value;s.innerHTML='<option value="">اختر الفرد</option>';sorted.forEach(m=>{const o=document.createElement('option');o.value=codeOf(m);o.textContent=nameOf(m);s.appendChild(o);});if(members.some(m=>codeOf(m)===old))s.value=old;}}
-function selectPerson(code){const p=members.find(m=>codeOf(m)===String(code));if(!p)return;selectedPersonCode=String(code);$('personSelect').value=selectedPersonCode;$('personName').value=nameOf(p);fillProposalFields(p);renderProfile(p);$('editPanelBtn').disabled=false;$('addChildBtn').disabled=!canSuggestChildren;$('childParentSelect').value=selectedPersonCode;if(canSuggestChildren){$('childSuggestionPanel').classList.remove('hidden');$('childParentSelect').value=selectedPersonCode;}document.querySelectorAll('#tree .tree-node.selected').forEach(n=>n.classList.remove('selected'));const node=document.getElementById('member-'+selectedPersonCode.replace(/[^a-zA-Z0-9_-]/g,'_'));if(node)node.classList.add('selected');}
+function selectPerson(code){const p=members.find(m=>codeOf(m)===String(code));if(!p)return;selectedPersonCode=String(code);$('personSelect').value=selectedPersonCode;$('personName').value=nameOf(p);fillProposalFields(p);renderProfile(p);$('editPanelBtn').disabled=false;$('addChildBtn').disabled=!canSuggestChildren;$('childParentSelect').value=selectedPersonCode;if(canSuggestChildren){$('childParentSelect').value=selectedPersonCode;}document.querySelectorAll('#tree .tree-node.selected').forEach(n=>n.classList.remove('selected'));const node=document.getElementById('member-'+selectedPersonCode.replace(/[^a-zA-Z0-9_-]/g,'_'));if(node)node.classList.add('selected');}
 function fillProposalFields(p){$('occupation').value=p.occupation||'';$('birthDate').value=p.birth_date||'';$('birthPlace').value=p.birth_place||'';$('deathDate').value=p.death_date||'';$('bio').value=p.bio||'';}
 async function renderProfile(p){
- const panel=$('profilePanel');panel.classList.remove('hidden');
+ const panel=$('profilePanel');openModal('profilePanel');
  const value=(v)=>v?String(v):'غير مسجل';
  const field=(label,v,extra='')=>`<div class="profile-item ${extra}"><strong>${escapeHtml(label)}</strong><span>${escapeHtml(value(v))}</span></div>`;
  panel.innerHTML='<h2>الملف الشخصي</h2><p class="profile-empty">جارٍ تحميل معلومات الفرد...</p>';
@@ -338,30 +385,73 @@ $('resetRequestForm').addEventListener('submit',async e=>{e.preventDefault();con
 $('passwordRecoveryForm').addEventListener('submit',async e=>{e.preventDefault();const password=$('newPassword').value;const confirm=$('confirmPassword').value;if(password.length<8){message('passwordRecoveryMessage','كلمة المرور يجب ألا تقل عن 8 أحرف.','error');return;}if(password!==confirm){message('passwordRecoveryMessage','كلمتا المرور غير متطابقتين.','error');return;}const btn=$('saveNewPasswordBtn');btn.disabled=true;try{const {data:sessionData,error:sessionError}=await db.auth.getSession();if(sessionError||!sessionData.session){showRecoveryError('جلسة الاستعادة غير صالحة أو انتهت. ارجع إلى «نسيت كلمة المرور؟» واطلب رابطاً جديداً، ثم افتحه مباشرة من نفس الجهاز والمتصفح.');return;}const {data,error}=await db.auth.updateUser({password});if(error){console.error('Password update failed',error);message('passwordRecoveryMessage','لم يتم تحديث كلمة المرور: '+error.message,'error');return;}message('passwordRecoveryMessage','تم تحديث كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول بها.','success');$('passwordRecoveryForm').reset();passwordRecoveryActive=false;passwordRecoveryRequested=false;await db.auth.signOut();$('passwordRecoveryPanel').classList.add('hidden');$('loginForm').classList.remove('hidden');$('loginPanel').querySelector('.actions').classList.remove('hidden');window.history.replaceState({},document.title,window.location.pathname);}catch(error){console.error('Password update failed',error);message('passwordRecoveryMessage','حدث خطأ أثناء حفظ كلمة المرور: '+(error.message||'خطأ غير معروف'),'error');}finally{btn.disabled=false;}});
 db.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'&&session){passwordRecoveryRequested=true;showPasswordRecovery();}});
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(loginInProgress)return;loginInProgress=true;const button=$('loginBtn');button.disabled=true;const identifier=$('email').value.trim();const password=$('password').value;const credentials={email:identifier,password};try{const {error}=await db.auth.signInWithPassword(credentials);if(error){message('loginMessage','تعذر تسجيل الدخول. تحقق من البريد الإلكتروني وكلمة المرور، وتأكد من تأكيد البريد وموافقة الإدارة.','error');return;}$('password').value='';await start();}catch(error){console.error('Family viewer login failed',error);message('loginMessage','حدث خطأ أثناء تسجيل الدخول. تحقق من اتصالك وحاول مرة أخرى.','error');}finally{loginInProgress=false;button.disabled=false;}});
-$('editPanelBtn').addEventListener('click',()=>{if(!selectedPersonCode)return;const p=members.find(m=>codeOf(m)===selectedPersonCode);if(!p)return;$('personSelect').value=selectedPersonCode;$('personName').value=nameOf(p);fillProposalFields(p);$('suggestPanel').classList.remove('hidden');$('suggestPanel').scrollIntoView({behavior:'smooth',block:'start'});});
-$('statsToggleBtn').addEventListener('click',()=>{const panel=$('statsPanel');const opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);if(opening){renderStats();panel.scrollIntoView({behavior:'smooth',block:'start'});}});
-$('closeStatsBtn').addEventListener('click',()=>{$('statsPanel').classList.add('hidden');$('statsToggleBtn').focus();});
-$('searchToggleBtn').addEventListener('click',()=>{const panel=$('searchPanel');const opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);$('searchToggleBtn').setAttribute('aria-expanded',String(opening));$('searchToggleBtn').setAttribute('aria-label',opening?'إغلاق البحث':'فتح البحث');$('searchToggleBtn').title=opening?'إغلاق البحث':'بحث';if(opening){$('search').focus();}else{$('search').value='';$('searchResults').innerHTML='';renderTree();}});
+$('editPanelBtn').addEventListener('click',()=>{if(!selectedPersonCode)return;const p=members.find(m=>codeOf(m)===selectedPersonCode);if(!p)return;$('personSelect').value=selectedPersonCode;$('personName').value=nameOf(p);fillProposalFields(p);openModal('suggestPanel');});
+$('statsToggleBtn').addEventListener('click',()=>{const panel=$('statsPanel');const opening=panel.classList.contains('hidden');if(opening){renderStats();openModal('statsPanel');}else closeModal('statsPanel');});
+$('closeStatsBtn').addEventListener('click',()=>{closeModal('statsPanel');$('statsToggleBtn').focus();});
+$('searchToggleBtn').addEventListener('click',()=>{const panel=$('searchPanel');const opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);panel.classList.toggle('search-floating',opening);$('searchToggleBtn').setAttribute('aria-expanded',String(opening));$('searchToggleBtn').setAttribute('aria-label',opening?'إغلاق البحث':'فتح البحث');$('searchToggleBtn').title=opening?'إغلاق البحث':'بحث';if(opening){$('search').focus();}else{$('search').value='';$('searchResults').innerHTML='';renderTree();}});
 function centerTree(target){const viewport=$('tree');if(!viewport||!target)return;const run=()=>{if(!target.isConnected)return;const r=target.getBoundingClientRect(),v=viewport.getBoundingClientRect();if(!r.width&&!r.height)return;const currentLeft=viewport.scrollLeft,currentTop=viewport.scrollTop;const dx=(r.left+r.width/2)-(v.left+v.width*.5),dy=(r.top+r.height/2)-(v.top+v.height*.46);const maxLeft=Math.max(0,viewport.scrollWidth-viewport.clientWidth),maxTop=Math.max(0,viewport.scrollHeight-viewport.clientHeight);const nextLeft=Math.max(-maxLeft,Math.min(0,currentLeft+dx)),nextTop=Math.max(0,Math.min(maxTop,currentTop+dy));viewport.scrollTo({left:nextLeft,top:nextTop,behavior:'smooth'});};requestAnimationFrame(()=>requestAnimationFrame(run));}
  let pageZoom=80;function setPageZoom(value){pageZoom=Math.max(35,Math.min(120,value));$('tree').style.setProperty('--tree-zoom',String(pageZoom/100));$('zoomLevel').textContent=pageZoom+'%';}
  function fitTree(){const viewport=$('tree'),root=viewport.querySelector('.tree-root');if(!root)return;setPageZoom(100);requestAnimationFrame(()=>{const availableW=Math.max(120,viewport.clientWidth-24),availableH=Math.max(120,viewport.clientHeight-36),contentW=Math.max(root.scrollWidth,root.getBoundingClientRect().width),contentH=Math.max(root.scrollHeight,root.getBoundingClientRect().height);const factor=Math.min(1,availableW/contentW,availableH/contentH);setPageZoom(Math.max(35,Math.floor(factor*100)));requestAnimationFrame(()=>centerTree(root));});}
  setPageZoom(pageZoom);$('zoomInBtn').addEventListener('click',()=>setPageZoom(pageZoom+10));$('zoomOutBtn').addEventListener('click',()=>setPageZoom(pageZoom-10));$('fitTreeBtn').addEventListener('click',fitTree);
 const fullscreenBtn=$('fullscreenBtn'),familyPanel=$('familyPanel');
+function installTreeDocks(){
+ const rail=document.createElement('aside');rail.id='treeRightRail';rail.className='tree-right-rail';rail.setAttribute('aria-label','أدوات التحكم بالشجرة');
+ const ids=['expandBtn','collapseBtn','openFiveBtn','zoomOutBtn','zoomLevel','zoomInBtn','fitTreeBtn','centerTreeBtn','fullscreenBtn'];
+ ids.forEach(id=>{const el=$(id);if(!el)return;if(id==='zoomLevel'){el.classList.add('rail-zoom-level');}rail.appendChild(el);});
+ familyPanel.appendChild(rail);
+ const dock=$('bottomLeftDock');
+ ['statsToggleBtn','logoutBtn'].forEach(id=>{const el=$(id);if(el)dock.appendChild(el);});
+ const floating=$('treeFloatingControls');if(floating)floating.remove();
+ document.querySelectorAll('#profilePanel,#suggestPanel,#childSuggestionPanel,#childReviewPanel,#statsPanel').forEach(el=>el.classList.add('modal-layer'));
+}
+function openModal(id){
+ const panel=$(id);if(!panel)return;
+ panel.classList.remove('hidden');panel.classList.add('modal-layer');
+ document.body.classList.add('modal-active');
+ panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');
+ if(!panel.querySelector('[data-modal-close]')){
+  const close=document.createElement('button');close.type='button';close.className='modal-close';close.textContent='×';close.setAttribute('aria-label','إغلاق النافذة');close.dataset.modalClose='true';panel.prepend(close);
+ }
+ panel.querySelector('[data-modal-close]')?.focus();
+}
+function closeModal(id){
+ const panel=$(id);if(!panel)return;
+ panel.classList.add('hidden');panel.classList.remove('modal-layer');
+ panel.querySelector('[data-modal-close]')?.remove();
+ if(!document.querySelector('.modal-layer:not(.hidden)'))document.body.classList.remove('modal-active');
+}
+installTreeDocks();
+
 function fullscreenActive(){return document.fullscreenElement===familyPanel||document.webkitFullscreenElement===familyPanel||familyPanel.classList.contains('is-fullscreen-fallback');}
 function updateFullscreenUI(active){document.body.classList.toggle('is-tree-fullscreen',active);familyPanel.classList.toggle('is-fullscreen-fallback',active&&!document.fullscreenElement&&!document.webkitFullscreenElement);fullscreenBtn.textContent=active?'خروج من ملء الشاشة':'ملء الشاشة';fullscreenBtn.setAttribute('aria-pressed',String(active));}
 async function toggleTreeFullscreen(){if(!fullscreenActive()){try{if(familyPanel.requestFullscreen){await familyPanel.requestFullscreen();}else if(familyPanel.webkitRequestFullscreen){familyPanel.webkitRequestFullscreen();}else{familyPanel.classList.add('is-fullscreen-fallback');}updateFullscreenUI(true);}catch(error){familyPanel.classList.add('is-fullscreen-fallback');updateFullscreenUI(true);}}else{try{if(document.fullscreenElement&&document.exitFullscreen){await document.exitFullscreen();}else if(document.webkitFullscreenElement&&document.webkitExitFullscreen){document.webkitExitFullscreen();}}catch(error){console.warn('Fullscreen exit fallback',error);}familyPanel.classList.remove('is-fullscreen-fallback');updateFullscreenUI(false);}}
 fullscreenBtn.addEventListener('click',toggleTreeFullscreen);
+window.addEventListener('resize',()=>{if(!familyPanel.classList.contains('hidden'))autoCenterTree();});
  $('centerTreeBtn').addEventListener('click',autoCenterTree);
 $('openFiveBtn').addEventListener('click',()=>{applyInitialFiveBranches();autoCenterTree();});
-document.addEventListener('fullscreenchange',()=>updateFullscreenUI(document.fullscreenElement===familyPanel));
-document.addEventListener('webkitfullscreenchange',()=>updateFullscreenUI(document.webkitFullscreenElement===familyPanel));
+document.addEventListener('fullscreenchange',()=>{updateFullscreenUI(document.fullscreenElement===familyPanel);autoCenterTree();});
+document.addEventListener('webkitfullscreenchange',()=>{updateFullscreenUI(document.webkitFullscreenElement===familyPanel);autoCenterTree();});
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&familyPanel.classList.contains('is-fullscreen-fallback')){familyPanel.classList.remove('is-fullscreen-fallback');updateFullscreenUI(false);}});
+document.addEventListener('keydown',event=>{
+ if(event.key!=='Escape')return;
+ const openPanels=[...document.querySelectorAll('.modal-layer:not(.hidden)')];
+ if(openPanels.length){closeModal(openPanels[openPanels.length-1].id);event.preventDefault();return;}
+ const search=$('searchPanel');
+ if(search&&!search.classList.contains('hidden')){$('searchToggleBtn').click();event.preventDefault();}
+});
+document.addEventListener('click',event=>{
+ const openPanels=[...document.querySelectorAll('.modal-layer:not(.hidden)')];
+ if(!openPanels.length)return;
+ if(openPanels.some(panel=>panel.contains(event.target)))return;
+ closeModal(openPanels[openPanels.length-1].id);
+ event.preventDefault();event.stopPropagation();
+},true);
 $('logoutBtn').addEventListener('click',async()=>{try{if(fullscreenActive())await toggleTreeFullscreen();await db.auth.signOut();members=[];$('familyPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');}catch(error){console.error('Sign out failed',error);}});
 $('search').addEventListener('input',renderTree);$('searchBtn').addEventListener('click',()=>{renderTree();const first=$('searchResults').querySelector('button');if(first)first.focus();});$('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('searchBtn').click();}});$('expandBtn').addEventListener('click',()=>{document.querySelectorAll('#tree details').forEach(x=>x.open=true);});$('collapseBtn').addEventListener('click',()=>document.querySelectorAll('#tree details').forEach(x=>x.open=false));
-$('personSelect').addEventListener('change',()=>{const p=members.find(m=>codeOf(m)===$('personSelect').value);if(p){$('personName').value=nameOf(p);fillProposalFields(p);}else $('personName').value='';});$('addChildBtn').addEventListener('click',()=>{if(!canSuggestChildren||!selectedPersonCode)return;$('childParentSelect').value=selectedPersonCode;$('childSuggestionPanel').classList.remove('hidden');$('childSuggestionPanel').scrollIntoView({behavior:'smooth',block:'start'});});
+$('personSelect').addEventListener('change',()=>{const p=members.find(m=>codeOf(m)===$('personSelect').value);if(p){$('personName').value=nameOf(p);fillProposalFields(p);}else $('personName').value='';});$('addChildBtn').addEventListener('click',()=>{if(!canSuggestChildren||!selectedPersonCode)return;$('childParentSelect').value=selectedPersonCode;openModal('childSuggestionPanel');});
 $('childParentSelect').addEventListener('change',()=>{const p=members.find(m=>codeOf(m)===$('childParentSelect').value);if(p)selectPerson(codeOf(p));});
 $('childSuggestionForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentUser||!canSuggestChildren){message('childSuggestionMessage','حسابك غير مخوّل لإرسال طلب إضافة.','error');return;}const parent_code=$('childParentSelect').value;const full_name=$('childFullName').value.trim();if(!members.some(m=>codeOf(m)===parent_code)){message('childSuggestionMessage','اختر أباً موجوداً في الشجرة.','error');return;}if(full_name.length<2||full_name.length>160){message('childSuggestionMessage','يرجى إدخال الاسم الشخصي للابن فقط (من حرفين إلى 160 حرفاً).','error');return;}const {error}=await db.from('family_child_suggestions').insert({parent_code,full_name,suggested_by:currentUser.id,note:$('childNote').value.trim()||null,status:'pending'});if(error){console.error(error);message('childSuggestionMessage','تعذر إرسال الطلب. لم تتغير الشجرة.','error');return;}message('childSuggestionMessage','تم إرسال طلب إضافة الابن للمراجعة. سيظهر بعد الموافقة فقط.','success');$('childFullName').value='';$('childNote').value='';});
-$('reviewChildrenBtn').addEventListener('click',async()=>{$('childReviewPanel').classList.toggle('hidden');if(!$('childReviewPanel').classList.contains('hidden'))await refreshChildReviewQueue();});
+$('reviewChildrenBtn').addEventListener('click',async()=>{if($('childReviewPanel').classList.contains('hidden')){openModal('childReviewPanel');await refreshChildReviewQueue();}else closeModal('childReviewPanel');});
 $('childReviewList').addEventListener('click',async e=>{const approve=e.target.closest('[data-approve-child]');const reject=e.target.closest('[data-reject-child]');if(!isFamilyAdmin||(!approve&&!reject))return;const id=Number(approve?approve.dataset.approveChild:reject.dataset.rejectChild);if(!Number.isSafeInteger(id)||id<=0)return;const button=approve||reject;button.disabled=true;$('childReviewMessage').textContent='جارٍ تنفيذ القرار...';const fn=approve?'approve_family_child_suggestion':'reject_family_child_suggestion';const {data,error}=await db.rpc(fn,{p_suggestion_id:id});if(error){console.error(error);$('childReviewMessage').textContent=approve?'تعذرت الموافقة. قد لا يتوفر رمز فرعي (1–9) للأب؛ لم تتم إضافة الاسم.':'تعذر رفض الطلب.';button.disabled=false;return;}if(approve){$('childReviewMessage').textContent='تمت الموافقة وإضافة الابن بالرمز الفرعي '+String(data)+'.';const loaded=await loadFamily();if(!loaded)$('childReviewMessage').textContent+=' تعذر تحديث الشجرة؛ أعد تحميل الصفحة.';}else{$('childReviewMessage').textContent='تم رفض الطلب.';}await refreshChildReviewQueue();});
 $('suggestForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentUser){message('suggestMessage','انتهت الجلسة؛ سجّل الدخول مجدداً.','error');return;}const branch_code=$('personSelect').value;if(!branch_code){message('suggestMessage','اختر الفرد أولاً.','error');return;}const birth_date=$('birthDate').value||null,death_date=$('deathDate').value||null;if(death_date&&(!birth_date||death_date<birth_date)){message('suggestMessage','تاريخ الوفاة يجب ألا يسبق تاريخ الميلاد.','error');return;}const file=$('photo').files[0];if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)){message('suggestMessage','نوع الصورة أو حجمها غير مقبول.','error');return;}let photo_url=null;if(file){photo_url=`${currentUser.id}/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g,'_')}`;const {error}=await db.storage.from(PENDING_BUCKET).upload(photo_url,file,{contentType:file.type,upsert:false});if(error){message('suggestMessage','تعذر رفع الصورة للمراجعة.','error');console.error(error);return;}}const row={branch_code,suggested_by:currentUser.id,birth_date,birth_place:$('birthPlace').value.trim()||null,death_date,occupation:$('occupation').value.trim()||null,bio:$('bio').value.trim()||null,photo_url,status:'pending',created_at:new Date().toISOString(),note:$('note').value.trim()||null};const {error}=await db.from('family_member_suggestions').insert(row);if(error){if(photo_url)await db.storage.from(PENDING_BUCKET).remove([photo_url]);message('suggestMessage','تعذر إرسال الاقتراح ولم تُنشر البيانات.','error');console.error(error);return;}message('suggestMessage','تم إرسال الاقتراح للمراجعة؛ لن يظهر قبل موافقة المدير.','success');$('photo').value='';$('note').value='';});
 async function refreshChildReviewQueue(){
