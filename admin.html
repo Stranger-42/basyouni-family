@@ -15,7 +15,7 @@
 <section class="box" id="login"><h2>دخول المدير</h2><form id="loginForm"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required><button id="loginBtn" type="submit">دخول</button></form><div id="loginMsg" class="msg" aria-live="polite"></div></section>
 <section id="panel" class="hidden">
 <div class="box topline"><div><h2 style="margin-bottom:4px">إدارة الملفات الشخصية</h2><span class="small">تُحدّث الحقول الشخصية في family_members_new فقط. بيانات النسب وأكواد الفروع للقراءة فقط.</span></div><div><button id="refreshBtn">تحديث البيانات</button><span id="refreshStatus" class="small" role="status" aria-live="polite"></span><button class="red" id="logoutBtn">تسجيل الخروج</button></div></div>
-<div class="box"><h2>تعديل معلومات فرد مباشرة</h2><label for="memberSearch">بحث سريع عن الفرد</label><input id="memberSearch" type="search" placeholder="ابحث بالاسم أو رمز الفرع..." autocomplete="off"><div id="memberHierarchy" aria-live="polite"></div><p class="hint">يمكنك اختيار الأصل ثم النزول إلى الأبناء جيلاً بعد جيل. اختيار أي اسم يعرض ملفه، وتبقى بيانات النسب دون تغيير.</p><label for="memberSelect">الفرد (حسب رمز الفرع)</label><select id="memberSelect"><option value="">اختر الفرد</option></select><div id="memberCodeHint" class="hint"></div><div class="grid"><div><label for="editOccupation">المهنة</label><input id="editOccupation" maxlength="160"></div><div><label for="editBirthDate">تاريخ الميلاد</label><input id="editBirthDate" type="date"></div><div><label for="editBirthPlace">مكان الميلاد</label><input id="editBirthPlace" maxlength="200"></div><div><label for="editDeathDate">تاريخ الوفاة</label><input id="editDeathDate" type="date"></div></div><label for="editBio">نبذة</label><textarea id="editBio" rows="4" maxlength="5000"></textarea><label for="editPhoto">استبدال الصورة المعتمدة (اختياري)</label><input id="editPhoto" type="file" accept="image/jpeg,image/png,image/webp"><button id="saveProfileBtn">حفظ الملف</button><div id="profileMsg" class="msg" aria-live="polite"></div></div>
+<div class="box"><h2>تعديل معلومات فرد مباشرة</h2><label for="memberSearch">بحث سريع عن الفرد</label><input id="memberSearch" type="search" placeholder="ابحث بالاسم أو رمز الفرع..." autocomplete="off"><div id="memberHierarchy" aria-live="polite"></div><p class="hint">يمكنك اختيار الأصل ثم النزول إلى الأبناء جيلاً بعد جيل. اختيار أي اسم يعرض ملفه، وتبقى بيانات النسب دون تغيير.</p><label for="memberSelect">الفرد (حسب رمز الفرع)</label><select id="memberSelect"><option value="">اختر الفرد</option></select><div id="memberCodeHint" class="hint"></div><label for="editFullName">الاسم الكامل</label><input id="editFullName" maxlength="160" autocomplete="off" placeholder="اكتب الاسم الكامل الصحيح"><div class="grid"><div><label for="editOccupation">المهنة</label><input id="editOccupation" maxlength="160"></div><div><label for="editBirthDate">تاريخ الميلاد</label><input id="editBirthDate" type="date"></div><div><label for="editBirthPlace">مكان الميلاد</label><input id="editBirthPlace" maxlength="200"></div><div><label for="editDeathDate">تاريخ الوفاة</label><input id="editDeathDate" type="date"></div></div><label for="editBio">نبذة</label><textarea id="editBio" rows="4" maxlength="5000"></textarea><label for="editPhoto">استبدال الصورة المعتمدة (اختياري)</label><input id="editPhoto" type="file" accept="image/jpeg,image/png,image/webp"><button id="saveProfileBtn">حفظ الملف</button><div id="profileMsg" class="msg" aria-live="polite"></div></div>
 <div class="box"><h2>إدخال أب جديد بين شخص وأبيه</h2><p class="hint">اختر الشخص أولاً من البحث أو قوائم النسب أعلاه، ثم اكتب اسم أبيه الجديد. سيُضاف الأب بين الشخص وأبيه الحالي، وتُحدّث أكواد الشخص وجميع أبنائه وأحفاده تلقائياً، مع الحفاظ على بياناتهم وصورهم.</p><label for="newAncestorName">اسم الأب الجديد</label><input id="newAncestorName" maxlength="160" placeholder="اكتب اسم الأب الجديد"><button id="insertAncestorBtn">إضافة الأب وإعادة ترتيب تسلسل النسب</button><div id="ancestorMsg" class="msg" aria-live="polite"></div></div>
 <div class="box"><div class="topline"><h2>طلبات إضافة الأبناء</h2><button id="refreshChildRequestsBtn">تحديث الطلبات</button></div><p class="hint">تظهر هنا طلبات إضافة الأبناء الجديدة. لن يظهر الابن في الشجرة إلا بعد اعتماد المدير للطلب.</p><div id="childRequests">جارٍ تحميل طلبات إضافة الأبناء...</div></div>
 <div class="box"><div class="topline"><h2>اقتراحات أفراد العائلة</h2><button id="refreshSuggestionsBtn">تحديث الاقتراحات</button></div><p class="hint">لا تُنشر التعديلات أو الصور المقترحة قبل موافقة المدير.</p><div id="requests">جارٍ تحميل الطلبات...</div></div>
@@ -114,7 +114,7 @@ function hierarchyPathFor(code){
 }
 async function start(){const {data:{user},error:userError}=await db.auth.getUser();if(userError||!user){showMsg('loginMsg','يرجى تسجيل الدخول.');return;}const {data,error}=await db.rpc('is_family_admin');if(error){showMsg('loginMsg','تعذر التحقق من صلاحية المدير: '+error.message);return;}if(data!==true){showMsg('loginMsg','تم تسجيل الدخول، لكن الحساب لا يملك صلاحية المدير.');await db.auth.signOut();return;}currentAdmin=user;$('login').classList.add('hidden');$('panel').classList.remove('hidden');await refreshAll();}
 async function loadMembers(){const {data,error}=await db.from('family_members_new').select('branch_code,full_name,parent_code,created_at,birth_date,birth_place,death_date,occupation,bio,photo_url').order('branch_code',{ascending:true});if(error)throw error;const selected=$('memberSelect').value;members=data||[];renderMemberOptions();drawMemberHierarchy(selected?hierarchyPathFor(selected):[]);}
-function loadSelectedProfile(){const m=members.find(x=>memberCode(x)===$('memberSelect').value);$('memberCodeHint').textContent=m?`رمز الفرع: ${memberCode(m)} | رمز الأب: ${m.parent_code??'جذر'} — بيانات النسب للقراءة فقط.`:'';for(const [id,key] of [['editOccupation','occupation'],['editBirthDate','birth_date'],['editBirthPlace','birth_place'],['editDeathDate','death_date'],['editBio','bio']])$(id).value=m?.[key]??'';$('editPhoto').value='';}
+function loadSelectedProfile(){const m=members.find(x=>memberCode(x)===$('memberSelect').value);$('memberCodeHint').textContent=m?`رمز الفرع: ${memberCode(m)} | رمز الأب: ${m.parent_code??'جذر'} — تعديل الاسم لا يغيّر الأب أو رمز الفرع.`:'';$('editFullName').value=m?.full_name??'';for(const [id,key] of [['editOccupation','occupation'],['editBirthDate','birth_date'],['editBirthPlace','birth_place'],['editDeathDate','death_date'],['editBio','bio']])$(id).value=m?.[key]??'';$('editPhoto').value='';}
 async function refreshAll(){const button=$('refreshBtn');if(button.disabled)return;button.disabled=true;$('refreshStatus').textContent='جارٍ تحديث البيانات...';showMsg('requests','جارٍ تحميل الاقتراحات...');$('childRequests').textContent='جارٍ تحميل طلبات إضافة الأبناء...';try{await loadMembers();await loadChildRequests();await loadRequests();await loadAccountRequests();await loadApprovedMembers();$('refreshStatus').textContent='تم تحديث البيانات بنجاح.';}catch(e){$('refreshStatus').textContent='فشل التحديث: '+e.message;showMsg('requests','تعذر تحميل بيانات الإدارة. تحقق من migration والصلاحيات: '+e.message);}finally{button.disabled=false;}}
 async function loadChildRequests(){
  const area=$('childRequests');area.textContent='جارٍ تحميل طلبات إضافة الأبناء...';
@@ -269,6 +269,8 @@ if(!branch_code){showMsg('profileMsg','اختر فرداً أولاً.');return;
 const birth_date=$('editBirthDate').value||null,death_date=$('editDeathDate').value||null;
 if(death_date&&(!birth_date||death_date<birth_date)){showMsg('profileMsg','تحقق من تاريخ الميلاد والوفاة.');return;}
 const selected=members.find(m=>memberCode(m)===branch_code);
+const full_name=$('editFullName').value.trim();
+if(!full_name||full_name.length>160){showMsg('profileMsg','يرجى إدخال الاسم الكامل الصحيح (من حرف واحد إلى 160 حرفاً).');return;}
 let photo_url=selected?.photo_url??null;
 const file=$('editPhoto').files[0];
 if(file){
@@ -278,14 +280,14 @@ const {error:uploadError}=await db.storage.from(APPROVED_BUCKET).upload(uploaded
 if(uploadError)throw uploadError;
 photo_url=uploadedPath;
 }
-const patch={birth_date,birth_place:$('editBirthPlace').value.trim()||null,death_date,occupation:$('editOccupation').value.trim()||null,bio:$('editBio').value.trim()||null,photo_url};
+const patch={full_name,birth_date,birth_place:$('editBirthPlace').value.trim()||null,death_date,occupation:$('editOccupation').value.trim()||null,bio:$('editBio').value.trim()||null,photo_url};
 let updateResult;
-try{updateResult=await db.from('family_members_new').update(patch).eq('branch_code',branch_code).select('branch_code,photo_url').maybeSingle();}
+try{updateResult=await db.from('family_members_new').update(patch).eq('branch_code',branch_code).select('branch_code,full_name,photo_url').maybeSingle();}
 catch(error){updateResult={data:null,error};}
 if(updateResult.error||!updateResult.data){
 if(uploadedPath){
 let verify;
-try{verify=await db.from('family_members_new').select('branch_code,photo_url').eq('branch_code',branch_code).maybeSingle();}
+try{verify=await db.from('family_members_new').select('branch_code,full_name,photo_url').eq('branch_code',branch_code).maybeSingle();}
 catch(error){verify={data:null,error};}
 if(verify.error||!verify.data){
 keepUploadedPath=true;
@@ -303,7 +305,7 @@ showMsg('profileMsg',updateResult.error?'تعذر حفظ الملف الشخصي
 return;
 }
 keepUploadedPath=true;
-showMsg('profileMsg','تم حفظ الملف الشخصي دون تعديل بيانات النسب.');
+showMsg('profileMsg','تم حفظ الاسم والملف الشخصي. لم يتغير الأب أو رمز الفرع.');
 try{await loadMembers();}catch(error){showMsg('profileMsg','تم الحفظ، لكن تعذر تحديث قائمة الأفراد: '+error.message);}
 }catch(error){
 showMsg('profileMsg','تعذر حفظ الملف الشخصي: '+(error?.message||String(error)));
