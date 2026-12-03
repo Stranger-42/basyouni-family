@@ -361,6 +361,7 @@ async function renderProfile(p){
  const photoMarkup=photo||'<div class="profile-photo-placeholder" aria-hidden="true">👤</div>';
  const bio=p.bio?`<div class="profile-item profile-bio"><strong>نبذة عنه</strong><span>${escapeHtml(p.bio)}</span></div>`:'';
  panel.innerHTML=`<h2>الملف الشخصي</h2><div class="profile-card">${photoMarkup}<div class="profile-details">${field('الاسم الكامل',nameOf(p))}${field('المهنة',p.occupation)}${field('تاريخ الميلاد',p.birth_date)}${field('العمر',ageAt(p.birth_date,p.death_date))}${field('مكان الميلاد',p.birth_place)}${field('تاريخ الوفاة',p.death_date)}${bio}</div></div>`;
+ if(!panel.classList.contains('hidden'))openModal('profilePanel');
 }
 
 $('showSignupBtn').addEventListener('click',()=>{$('signupPanel').classList.remove('hidden');$('signupMessage').textContent='';});
@@ -440,6 +441,8 @@ document.addEventListener('keydown',event=>{
  if(search&&!search.classList.contains('hidden')){$('searchToggleBtn').click();event.preventDefault();}
 });
 document.addEventListener('click',event=>{
+ const closeButton=event.target.closest('[data-modal-close]');
+ if(closeButton){const panel=closeButton.closest('.modal-layer');if(panel)closeModal(panel.id);return;}
  const openPanels=[...document.querySelectorAll('.modal-layer:not(.hidden)')];
  if(!openPanels.length)return;
  if(openPanels.some(panel=>panel.contains(event.target)))return;
