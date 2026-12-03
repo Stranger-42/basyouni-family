@@ -184,20 +184,21 @@ async function recordFamilyVisit(){
  if(visitRecordedInPage)return;
  const year=new Date().getFullYear();
  const key='basyouni_authorized_visit_'+year;
+ let alreadyCounted=false;
  let sessionMarker=false;
  try{
-  if(sessionStorage.getItem(key)==='1')return;
-  sessionStorage.setItem(key,'1');
-  sessionMarker=true;
+  alreadyCounted=sessionStorage.getItem(key)==='1';
+  if(!alreadyCounted){sessionStorage.setItem(key,'1');sessionMarker=true;}
  }catch(_){}
  visitRecordedInPage=true;
  const target=$('visitStats');
  if(target)target.textContent='جارٍ تحديث عدد الزيارات المسجلة...';
  try{
-  const {data,error}=await db.rpc('increment_family_visit');
+  const rpcName=alreadyCounted?'get_family_visit_count':'increment_family_visit';
+  const {data,error}=await db.rpc(rpcName);
   if(error)throw error;
   const count=Number(data);
-  if(!Number.isSafeInteger(count)||count<1)throw new Error('تعذر التحقق من قيمة العداد.');
+  if(!Number.isSafeInteger(count)||count<0)throw new Error('تعذر التحقق من قيمة العداد.');
   if(target)target.textContent='الزيارات المسجلة هذا العام: '+count.toLocaleString('ar-JO')+' · تُحتسب مرة واحدة لكل جلسة متصفح بعد التحقق من صلاحية الدخول.';
  }catch(error){
   visitRecordedInPage=false;
