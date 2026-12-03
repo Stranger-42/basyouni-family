@@ -212,6 +212,90 @@ body.modal-active:before{content:"";position:fixed;inset:0;background:rgba(30,23
   bottom:calc(62px + env(safe-area-inset-bottom,0px))!important;
  }
 }
+
+/* Correct fullscreen search visibility and make the tree viewport visibly use the available space. */
+#familyPanel.is-fullscreen-fallback #searchPanel.search-floating,
+#familyPanel:fullscreen #searchPanel.search-floating{
+ display:block!important;
+ position:fixed!important;
+ left:50%!important;
+ right:auto!important;
+ bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;
+ width:min(560px,calc(100vw - 120px))!important;
+ max-height:40dvh!important;
+ overflow:auto!important;
+ transform:translateX(-50%)!important;
+ z-index:12030!important;
+ padding:12px!important;
+ background:#fffdf9!important;
+ border:1px solid #c9ae86!important;
+ border-radius:16px!important;
+ box-shadow:0 12px 36px #24180f45!important;
+}
+#familyPanel.is-fullscreen-fallback #searchResults,
+#familyPanel:fullscreen #searchResults{
+ display:grid!important;
+ position:fixed!important;
+ left:50%!important;
+ bottom:calc(76px + env(safe-area-inset-bottom,0px) + 52px)!important;
+ transform:translateX(-50%)!important;
+ width:min(560px,calc(100vw - 120px))!important;
+ max-height:30dvh!important;
+ overflow:auto!important;
+ z-index:12031!important;
+}
+#familyPanel.is-fullscreen-fallback #tree,
+#familyPanel:fullscreen #tree{
+ flex:1 1 0!important;
+ height:calc(100dvh - 12px)!important;
+ min-height:0!important;
+ max-height:none!important;
+ border:0!important;
+ border-radius:0!important;
+ background:radial-gradient(ellipse at 50% 8%,#fffdf9 0%,#f3ecdf 72%,#eee3d1 100%)!important;
+}
+#familyPanel.is-fullscreen-fallback .tree-right-rail,
+#familyPanel:fullscreen .tree-right-rail{
+ right:10px!important;
+ top:50%!important;
+ max-height:calc(100dvh - 24px)!important;
+ padding:9px!important;
+ background:rgba(255,253,249,.97)!important;
+ border:1px solid #c5a77c!important;
+ box-shadow:0 8px 26px #24180f30!important;
+}
+#familyPanel.is-fullscreen-fallback #bottomLeftDock,
+#familyPanel:fullscreen #bottomLeftDock{
+ left:10px!important;
+ bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+}
+@media(max-width:700px){
+ #familyPanel.is-fullscreen-fallback #searchPanel.search-floating,
+ #familyPanel:fullscreen #searchPanel.search-floating{
+  left:10px!important;
+  right:58px!important;
+  bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;
+  width:auto!important;
+  transform:none!important;
+ }
+ #familyPanel.is-fullscreen-fallback #searchResults,
+ #familyPanel:fullscreen #searchResults{
+  left:10px!important;
+  right:58px!important;
+  bottom:calc(64px + env(safe-area-inset-bottom,0px) + 54px)!important;
+  width:auto!important;
+  transform:none!important;
+ }
+ #familyPanel.is-fullscreen-fallback #tree,
+ #familyPanel:fullscreen #tree{
+  padding:12px 54px 76px 8px!important;
+ }
+ #familyPanel.is-fullscreen-fallback .tree-right-rail,
+ #familyPanel:fullscreen .tree-right-rail{
+  right:4px!important;
+  gap:5px!important;
+ }
+}
 </style>
 </head>
 <body>
