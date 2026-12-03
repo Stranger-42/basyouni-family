@@ -148,7 +148,7 @@ button:disabled{opacity:.55;cursor:not-allowed}
 <div id="searchResults" class="search-results" aria-live="polite"></div>
 <div class="bottom-actions"><button class="text-action" type="button" id="statsToggleBtn" title="إحصاءات العائلة">الإحصاءات</button><button class="text-action search-icon-btn" type="button" id="searchToggleBtn" aria-label="فتح البحث" title="بحث" aria-expanded="false"><span aria-hidden="true">⌕</span></button><button class="text-action" id="editPanelBtn" disabled>تعديل</button><button class="text-action" id="addChildBtn" disabled>إضافة ابن</button><button class="text-action hidden" id="reviewChildrenBtn" type="button">طلبات الإضافة</button><button class="text-action" id="logoutBtn">خروج</button></div><div class="zoom-controls" aria-label="التحكم بحجم الشجرة"><button type="button" id="zoomOutBtn" aria-label="تصغير الشجرة" title="تصغير الشجرة">−</button><span id="zoomLevel">80%</span><button type="button" id="zoomInBtn" aria-label="تكبير الشجرة" title="تكبير الشجرة">+</button><button type="button" id="fitTreeBtn" class="secondary" style="font-size:13px;padding:7px 12px;border-radius:9px" title="احتواء الشجرة وتوسيطها">احتواء الشجرة</button></div>
 </div></div>
-<div id="treeFloatingControls"><button id="centerTreeBtn" type="button" aria-label="توسيط الشجرة" title="توسيط الشجرة">توسيط الشجرة</button><button id="fullscreenBtn" type="button" aria-label="ملء الشاشة" aria-pressed="false">ملء الشاشة</button></div>
+<div id="treeFloatingControls"><button id="openFiveBtn" type="button" aria-label="فتح أول خمسة فروع" title="فتح أول خمسة فروع">فتح 5 فروع</button><button id="centerTreeBtn" type="button" aria-label="توسيط الشجرة" title="توسيط الشجرة">توسيط الشجرة</button><button id="fullscreenBtn" type="button" aria-label="ملء الشاشة" aria-pressed="false">ملء الشاشة</button></div>
 <div class="panel hidden" id="profilePanel" aria-live="polite"><h2>الملف الشخصي</h2><p>اختر فرداً من الشجرة لعرض معلوماته.</p></div>
 <div class="panel hidden" id="suggestPanel"><h2>اقتراح تعديل معلومات</h2><p class="small">تُراجع الاقتراحات من المدير ولن تظهر المعلومات أو الصور المقترحة قبل الموافقة.</p><form id="suggestForm"><label for="personName">اسم الفرد</label><input id="personName" class="name-field" readonly placeholder="اختر فرداً من الشجرة أو القائمة"><label for="personSelect">اختيار الفرد</label><select id="personSelect" required><option value="">اختر الفرد</option></select><label for="occupation">المهنة</label><input id="occupation" maxlength="160"><label for="birthDate">تاريخ الميلاد</label><input id="birthDate" type="date"><label for="birthPlace">مكان الميلاد</label><input id="birthPlace" maxlength="200"><label for="deathDate">تاريخ الوفاة (إن وجد)</label><input id="deathDate" type="date"><label for="bio">نبذة تعريفية</label><textarea id="bio" rows="4" maxlength="5000"></textarea><label for="photo">صورة مقترحة</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><p class="small">JPG أو PNG أو WebP، بحد أقصى 5 ميغابايت.</p><label for="note">ملاحظة للمدير</label><textarea id="note" rows="2" maxlength="1000"></textarea><button type="submit">إرسال للمراجعة</button></form><div id="suggestMessage" aria-live="polite"></div></div>
 <div class="panel hidden" id="childSuggestionPanel"><h2>اقتراح إضافة ابن</h2><p class="small">اختر الأب من الشجرة، ثم اكتب الاسم الشخصي للابن فقط. لا تكتب اسم الأب أو بقية النسب؛ فصلة القرابة تُحدد من اختيار الأب. لن يظهر الابن في الشجرة إلا بعد موافقة المسؤول.</p><form id="childSuggestionForm"><label for="childParentSelect">الأب</label><select id="childParentSelect" required><option value="">اختر الأب</option></select><label for="childFullName">اسم الابن فقط (الاسم الشخصي)</label><input id="childFullName" maxlength="160" minlength="2" required placeholder="مثال: غيث" autocomplete="off"><label for="childNote">ملاحظة للمسؤول (اختياري)</label><textarea id="childNote" rows="2" maxlength="1000"></textarea><button id="childSubmitBtn" type="submit">إرسال طلب الإضافة</button></form><div id="childSuggestionMessage" aria-live="polite"></div></div>
@@ -231,18 +231,35 @@ async function loadFamily(){const {data,error}=await db.from('family_members_new
 function normalizeSearchText(value){
  return String(value??'').normalize('NFD').replace(/[\\u064B-\\u065F\\u0670\\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').toLocaleLowerCase('ar').trim();
 }
+function buildLineageChain(person){
+ const chain=[];
+ const seen=new Set();
+ let current=person;
+ while(current){
+  const code=codeOf(current);
+  if(seen.has(code))break;
+  seen.add(code);
+  chain.push(normalizeSearchText(nameOf(current)));
+  const parentCode=parentOf(current);
+  if(!parentCode)break;
+  current=members.find(m=>codeOf(m)===parentCode)||null;
+ }
+ return chain;
+}
 function personMatchesSearch(person,query){
  if(!query)return true;
- const ownName=normalizeSearchText(nameOf(person));
  const words=normalizeSearchText(query).split(/\\s+/).filter(Boolean);
- if(words.length<=1)return ownName.includes(words[0]||'');
- const father=members.find(m=>codeOf(m)===parentOf(person));
- const searchable=normalizeSearchText(ownName+' '+(father?nameOf(father):''));
- return words.every(word=>searchable.includes(word));
+ if(!words.length)return true;
+ const chain=buildLineageChain(person);
+ const ownName=chain[0]||'';
+ if(words.length===1)return ownName.includes(words[0]);
+ const orderedMatch=words.every((word,index)=>index<chain.length?chain[index].includes(word):chain.join(' ').includes(word));
+ if(orderedMatch)return true;
+ return chain.slice(0,3).join(' ').includes(words.join(' '));
 }
-function renderNode(person,query,seen){
+function renderNode(person,query,seen,depth=1){
  const key=codeOf(person);if(seen.has(key))return '';seen.add(key);
- const kids=members.filter(m=>parentOf(m)===key);const childHtml=kids.map(m=>renderNode(m,query,new Set(seen))).filter(Boolean).join('');
+ const kids=members.filter(m=>parentOf(m)===key);const childHtml=kids.map(m=>renderNode(m,query,new Set(seen),depth+1)).filter(Boolean).join('');
 
  const name=nameOf(person);const matches=personMatchesSearch(person,query);
  if(query&&!matches&&!childHtml)return '';
@@ -250,8 +267,24 @@ function renderNode(person,query,seen){
  const infoClass=hasInfo?'has-info':'';
  const nameMarkup=`<span class="tree-name ${infoClass} ${deceasedCodes.has(key) ? "is-deceased" : ""}">${escapeHtml(name)}</span>`;
  const nodeId='member-'+key.replace(/[^a-zA-Z0-9_-]/g,'_');
- const content=kids.length?`<details ${query||parentOf(person)===null?'open':''}><summary data-select-person="${escapeHtml(key)}">${nameMarkup}</summary><ul class="tree-children">${childHtml}</ul></details>`:`<div class="tree-leaf" role="button" tabindex="0" data-person="${escapeHtml(key)}">${nameMarkup}</div>`;
+ const content=kids.length?`<details data-depth="${depth}" ${query||depth===1?'open':''}><summary data-select-person="${escapeHtml(key)}">${nameMarkup}</summary><ul class="tree-children">${childHtml}</ul></details>`:`<div class="tree-leaf" role="button" tabindex="0" data-person="${escapeHtml(key)}">${nameMarkup}</div>`;
  return `<li class="tree-node ${infoClass} ${matches&&query?'match':''}" id="${escapeHtml(nodeId)}">${content}</li>`;
+}
+function applyInitialFiveBranches(){
+ const detailsList=[...document.querySelectorAll('#tree details')];
+ detailsList.forEach(d=>{d.open=false;});
+ detailsList.filter(d=>Number(d.dataset.depth||1)===1).forEach(d=>{d.open=true;});
+ let openedCount=0;
+ for(const d of detailsList){
+  if(Number(d.dataset.depth||1)<=1)continue;
+  if(openedCount>=5)break;
+  d.open=true;openedCount++;
+ }
+}
+function autoCenterTree(){
+ const viewport=$('tree'),root=viewport&&viewport.querySelector('.tree-root');
+ if(!viewport||!root)return;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>centerTree(root)));
 }
 function renderTree(){
  const q=$('search').value.trim();const roots=members.filter(m=>parentOf(m)===null);
@@ -265,6 +298,7 @@ function renderTree(){
  document.querySelectorAll('#tree details').forEach(d=>d.addEventListener('toggle',()=>{const summary=d.querySelector(':scope > summary');if(summary){requestAnimationFrame(()=>requestAnimationFrame(()=>centerTree(summary)));}}));
  document.querySelectorAll('[data-search-person]').forEach(b=>b.addEventListener('click',()=>{const p=members.find(m=>codeOf(m)===b.dataset.searchPerson);if(p){$('search').value=nameOf(p);renderTree();selectPerson(codeOf(p));}}));
  if(selectedPersonCode){const selected=members.find(m=>codeOf(m)===selectedPersonCode);if(selected){const node=document.getElementById('member-'+selectedPersonCode.replace(/[^a-zA-Z0-9_-]/g,'_'));if(node)node.classList.add('selected');$('editPanelBtn').disabled=false;}}
+ if(!q){applyInitialFiveBranches();autoCenterTree();}
 }
 function fillPeople(){const sorted=members.slice().sort((a,b)=>nameOf(a).localeCompare(nameOf(b),'ar'));for(const id of ['personSelect','childParentSelect']){const s=$(id);if(!s)continue;const old=s.value;s.innerHTML='<option value="">اختر الفرد</option>';sorted.forEach(m=>{const o=document.createElement('option');o.value=codeOf(m);o.textContent=nameOf(m);s.appendChild(o);});if(members.some(m=>codeOf(m)===old))s.value=old;}}
 function selectPerson(code){const p=members.find(m=>codeOf(m)===String(code));if(!p)return;selectedPersonCode=String(code);$('personSelect').value=selectedPersonCode;$('personName').value=nameOf(p);fillProposalFields(p);renderProfile(p);$('editPanelBtn').disabled=false;$('addChildBtn').disabled=!canSuggestChildren;$('childParentSelect').value=selectedPersonCode;if(canSuggestChildren){$('childSuggestionPanel').classList.remove('hidden');$('childParentSelect').value=selectedPersonCode;}document.querySelectorAll('#tree .tree-node.selected').forEach(n=>n.classList.remove('selected'));const node=document.getElementById('member-'+selectedPersonCode.replace(/[^a-zA-Z0-9_-]/g,'_'));if(node)node.classList.add('selected');}
@@ -317,7 +351,8 @@ function fullscreenActive(){return document.fullscreenElement===familyPanel||doc
 function updateFullscreenUI(active){document.body.classList.toggle('is-tree-fullscreen',active);familyPanel.classList.toggle('is-fullscreen-fallback',active&&!document.fullscreenElement&&!document.webkitFullscreenElement);fullscreenBtn.textContent=active?'خروج من ملء الشاشة':'ملء الشاشة';fullscreenBtn.setAttribute('aria-pressed',String(active));}
 async function toggleTreeFullscreen(){if(!fullscreenActive()){try{if(familyPanel.requestFullscreen){await familyPanel.requestFullscreen();}else if(familyPanel.webkitRequestFullscreen){familyPanel.webkitRequestFullscreen();}else{familyPanel.classList.add('is-fullscreen-fallback');}updateFullscreenUI(true);}catch(error){familyPanel.classList.add('is-fullscreen-fallback');updateFullscreenUI(true);}}else{try{if(document.fullscreenElement&&document.exitFullscreen){await document.exitFullscreen();}else if(document.webkitFullscreenElement&&document.webkitExitFullscreen){document.webkitExitFullscreen();}}catch(error){console.warn('Fullscreen exit fallback',error);}familyPanel.classList.remove('is-fullscreen-fallback');updateFullscreenUI(false);}}
 fullscreenBtn.addEventListener('click',toggleTreeFullscreen);
- $('centerTreeBtn').addEventListener('click',()=>{const viewport=$('tree'),root=viewport.querySelector('.tree-root');if(!root)return;const bounds=root.getBoundingClientRect(),view=viewport.getBoundingClientRect();const dx=(bounds.left+bounds.width/2)-(view.left+view.width/2),dy=(bounds.top+bounds.height/2)-(view.top+view.height*.46);viewport.scrollBy({left:dx,top:dy,behavior:'smooth'});});
+ $('centerTreeBtn').addEventListener('click',autoCenterTree);
+$('openFiveBtn').addEventListener('click',()=>{applyInitialFiveBranches();autoCenterTree();});
 document.addEventListener('fullscreenchange',()=>updateFullscreenUI(document.fullscreenElement===familyPanel));
 document.addEventListener('webkitfullscreenchange',()=>updateFullscreenUI(document.webkitFullscreenElement===familyPanel));
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&familyPanel.classList.contains('is-fullscreen-fallback')){familyPanel.classList.remove('is-fullscreen-fallback');updateFullscreenUI(false);}});
