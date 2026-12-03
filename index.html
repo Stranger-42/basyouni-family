@@ -129,6 +129,13 @@ button:disabled{opacity:.55;cursor:not-allowed}
  .profile dl{grid-template-columns:1fr 1fr}
 }
 
+/* Let the tree use the available viewport instead of collapsing to content height */
+#familyPanel>.panel{min-height:calc(100dvh - 142px);display:flex;flex-direction:column}
+#familyPanel #tree{flex:1 1 auto;height:auto;min-height:320px;max-height:none;padding-right:78px;padding-bottom:78px}
+@media(max-width:700px){
+ #familyPanel>.panel{min-height:calc(100dvh - 112px)}
+ #familyPanel #tree{min-height:280px;padding-right:52px;padding-bottom:68px}
+}
 /* Responsive tree controls and modal presentation */
 .tree-right-rail{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:12010;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px;background:rgba(247,243,236,.96);border:1px solid #d8c5a8;border-radius:16px;box-shadow:0 5px 22px #38281724;max-height:calc(100dvh - 28px);overflow:auto}
 .tree-right-rail button{margin:0;min-width:48px;min-height:42px;padding:8px 10px;background:#725638;color:#fff;border:1px solid #b99768;border-radius:10px;font-size:13px;white-space:nowrap}
