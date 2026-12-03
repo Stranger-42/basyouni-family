@@ -159,6 +159,59 @@ body.modal-active:before{content:"";position:fixed;inset:0;background:rgba(30,23
  .modal-layer:not(.hidden){width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:18px 12px 14px!important}
 }
 @media(max-width:390px){.tree-right-rail{right:3px}.tree-right-rail button{min-width:36px;font-size:10px;padding:5px}}
+
+/* Immersive family-tree view: preserve the Gemini layout while keeping search usable. */
+#familyPanel.is-fullscreen-fallback #tree{
+ flex:1 1 auto!important;
+ min-height:0!important;
+ max-height:none!important;
+ width:100%!important;
+ padding:14px 76px 24px 18px!important;
+}
+#familyPanel.is-fullscreen-fallback .tree-root{
+ justify-content:center;
+ margin-inline:auto;
+}
+#familyPanel.is-fullscreen-fallback #searchToggleBtn{
+ display:inline-flex!important;
+ align-items:center;
+ justify-content:center;
+}
+#familyPanel.is-fullscreen-fallback #searchPanel.search-floating{
+ display:block!important;
+ position:fixed!important;
+ left:50%!important;
+ right:auto!important;
+ bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;
+ transform:translateX(-50%)!important;
+ z-index:12020!important;
+}
+#familyPanel.is-fullscreen-fallback #searchResults{
+ max-height:min(34dvh,260px);
+ overflow:auto;
+}
+#familyPanel.is-fullscreen-fallback .tree-right-rail{
+ position:fixed;
+ right:10px;
+ top:50%;
+ transform:translateY(-50%);
+}
+@media(max-width:700px){
+ #familyPanel.is-fullscreen-fallback #tree{
+  padding:12px 52px 72px 8px!important;
+ }
+ #familyPanel.is-fullscreen-fallback .tree-root{
+  justify-content:flex-start;
+  margin-inline:0;
+ }
+ #familyPanel.is-fullscreen-fallback #searchPanel.search-floating{
+  width:calc(100vw - 76px);
+  left:auto!important;
+  right:58px!important;
+  transform:none!important;
+  bottom:calc(62px + env(safe-area-inset-bottom,0px))!important;
+ }
+}
 </style>
 </head>
 <body>
@@ -333,7 +386,15 @@ function renderNode(person,query,seen,depth=1){
 }
 function applyInitialFiveBranches(){
  const detailsList=[...document.querySelectorAll('#tree details')];
- detailsList.forEach(d=>{d.open=Number(d.dataset.depth||1)<=5;});
+ detailsList.forEach(d=>{d.open=false;});
+ detailsList.filter(d=>Number(d.dataset.depth||1)===1).forEach(d=>{d.open=true;});
+ let openedCount=0;
+ for(const d of detailsList){
+  if(Number(d.dataset.depth||1)<=1)continue;
+  if(openedCount>=5)break;
+  d.open=true;
+  openedCount++;
+ }
 }
 function autoCenterTree(){
  const viewport=$('tree'),root=viewport&&viewport.querySelector('.tree-root');
@@ -482,7 +543,7 @@ async function refreshChildReviewQueue(){
  });
 }
 function denyFamilyAccess(reason){members=[];currentUser=null;$('familyPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('tree').textContent='';$('profilePanel').innerHTML='<h2>الملف الشخصي</h2><p>اختر فرداً من الشجرة لعرض معلوماته.</p>';$('profilePanel').classList.add('hidden');$('editPanelBtn').disabled=true;selectedPersonCode=null;$('personSelect').innerHTML='<option value="">اختر الفرد</option>';$('personName').value='';message('loginMessage',reason||'هذا الحساب غير معتمد لعرض شجرة العائلة. يرجى التواصل مع الإدارة.','error');}
-async function start(){if(passwordRecoveryActive){showPasswordRecovery();return false;}const {data:{user},error:userError}=await db.auth.getUser();if(passwordRecoveryActive){showPasswordRecovery();return false;}if(userError||!user){denyFamilyAccess('يرجى تسجيل الدخول بحساب العائلة المعتمد.');return false;}const {data:authorized,error:authorizationError}=await db.rpc('is_family_authorized');if(passwordRecoveryActive){showPasswordRecovery();return false;}if(authorizationError||authorized!==true){await db.auth.signOut();denyFamilyAccess('هذا الحساب غير مصرح له بعرض شجرة العائلة.');return false;}currentUser=user;const [{data:canSuggest,error:suggestPermissionError},{data:adminStatus,error:adminError}]=await Promise.all([db.rpc('is_family_contributor'),db.rpc('is_family_admin')]);canSuggestChildren=!suggestPermissionError&&canSuggest===true;isFamilyAdmin=!adminError&&adminStatus===true;$('suggestPanel').classList.toggle('hidden',!canSuggestChildren);$('childSuggestionPanel').classList.toggle('hidden',!canSuggestChildren);$('addChildBtn').classList.toggle('hidden',!canSuggestChildren);$('reviewChildrenBtn').classList.toggle('hidden',!isFamilyAdmin);$('childReviewPanel').classList.add('hidden');const loaded=await loadFamily();if(passwordRecoveryActive){members=[];$('tree').textContent='';showPasswordRecovery();return false;}if(!loaded){denyFamilyAccess('تعذر التحقق من صلاحية عرض الشجرة أو تحميل بياناتها. لم يتم عرض أي بيانات.');return false;}await recordFamilyVisit();$('loginPanel').classList.add('hidden');$('familyPanel').classList.remove('hidden');if(isFamilyAdmin)await refreshChildReviewQueue();return true;}
+async function start(){if(passwordRecoveryActive){showPasswordRecovery();return false;}const {data:{user},error:userError}=await db.auth.getUser();if(passwordRecoveryActive){showPasswordRecovery();return false;}if(userError||!user){denyFamilyAccess('يرجى تسجيل الدخول بحساب العائلة المعتمد.');return false;}const {data:authorized,error:authorizationError}=await db.rpc('is_family_authorized');if(passwordRecoveryActive){showPasswordRecovery();return false;}if(authorizationError||authorized!==true){await db.auth.signOut();denyFamilyAccess('هذا الحساب غير مصرح له بعرض شجرة العائلة.');return false;}currentUser=user;const [{data:canSuggest,error:suggestPermissionError},{data:adminStatus,error:adminError}]=await Promise.all([db.rpc('is_family_contributor'),db.rpc('is_family_admin')]);canSuggestChildren=!suggestPermissionError&&canSuggest===true;isFamilyAdmin=!adminError&&adminStatus===true;$('suggestPanel').classList.toggle('hidden',!canSuggestChildren);$('childSuggestionPanel').classList.toggle('hidden',!canSuggestChildren);$('addChildBtn').classList.toggle('hidden',!canSuggestChildren);$('reviewChildrenBtn').classList.toggle('hidden',!isFamilyAdmin);$('childReviewPanel').classList.add('hidden');const loaded=await loadFamily();if(passwordRecoveryActive){members=[];$('tree').textContent='';showPasswordRecovery();return false;}if(!loaded){denyFamilyAccess('تعذر التحقق من صلاحية عرض الشجرة أو تحميل بياناتها. لم يتم عرض أي بيانات.');return false;}await recordFamilyVisit();$('loginPanel').classList.add('hidden');$('familyPanel').classList.remove('hidden');familyPanel.classList.add('is-fullscreen-fallback');updateFullscreenUI(true);requestAnimationFrame(()=>autoCenterTree());if(isFamilyAdmin)await refreshChildReviewQueue();return true;}
 (async()=>{try{const {data,error}=await db.auth.getSession();if(passwordRecoveryRequested){if(!error&&data.session){showPasswordRecovery();}else{showRecoveryError('وصلت إلى صفحة الاستعادة، لكن لم يتم إنشاء جلسة آمنة للرابط. قد يكون الرابط مستخدماً سابقاً أو منتهي الصلاحية. اطلب رابطاً جديداً وافتحه مباشرة دون نسخه إلى متصفح آخر.');}return;}if(!error&&data.session)await start();}catch(error){console.error('Session restore failed',error);if(passwordRecoveryRequested)showRecoveryError('تعذر التحقق من رابط الاستعادة. اطلب رابطاً جديداً وحاول مرة أخرى.');else message('loginMessage','تعذر استعادة جلسة الدخول. يرجى تسجيل الدخول مجدداً.','error');}})();
 </script>
 </body>
