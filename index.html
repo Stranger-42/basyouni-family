@@ -354,7 +354,7 @@ async function renderProfile(p){
  const panel=$('profilePanel');openModal('profilePanel');
  const value=(v)=>v?String(v):'غير مسجل';
  const field=(label,v,extra='')=>`<div class="profile-item ${extra}"><strong>${escapeHtml(label)}</strong><span>${escapeHtml(value(v))}</span></div>`;
- panel.innerHTML='<h2>الملف الشخصي</h2><p class="profile-empty">جارٍ تحميل معلومات الفرد...</p>';
+ panel.innerHTML='<h2>الملف الشخصي</h2><p class="profile-empty">جارٍ تحميل معلومات الفرد...</p>';openModal('profilePanel');
  let photo='';
  if(p.photo_url){const url=await approvedPhotoUrl(p.photo_url);if(url)photo=`<img class="profile-photo" src="${escapeHtml(url)}" alt="صورة ${escapeHtml(nameOf(p))}" loading="lazy">`;}
  if(selectedPersonCode!==codeOf(p))return;
