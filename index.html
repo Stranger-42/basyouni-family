@@ -348,6 +348,28 @@ body.modal-active:before{content:"";position:fixed;inset:0;background:rgba(30,23
  .tree-right-rail button{font-size:10px;padding:4px 6px;min-height:34px}
 }
 
+
+/* Compact floating controls: keep the tree clear and make every action reachable. */
+.tree-right-rail{gap:4px;padding:5px;border-radius:12px;box-shadow:0 3px 12px #38281718;background:rgba(247,243,236,.88)}
+.tree-right-rail button{min-width:38px;min-height:36px;padding:5px 7px;border-radius:9px;font-size:12px}
+.tree-right-rail .rail-zoom-level{min-width:38px}
+#bottomLeftDock{gap:4px;padding:5px;border-radius:11px;box-shadow:0 2px 10px #38281714;background:rgba(247,243,236,.88)}
+#bottomLeftDock button{min-height:36px;padding:6px 9px;border-radius:9px;font-size:12px}
+#familyPanel.is-fullscreen-fallback #tree{padding:14px 14px 24px!important}
+@media(max-width:700px){
+ .tree-right-rail{right:6px;left:auto;top:auto;bottom:calc(58px + env(safe-area-inset-bottom,0px));transform:none;display:grid;grid-template-columns:repeat(3,minmax(34px,auto));gap:3px;padding:4px;border-radius:11px;max-height:42dvh;overflow:auto}
+ .tree-right-rail button{min-width:34px;min-height:34px;padding:4px 5px;font-size:11px;border-radius:8px}
+ .tree-right-rail .rail-zoom-level{min-width:34px;padding:0;font-size:10px}
+ #bottomLeftDock{left:6px;right:auto;bottom:calc(6px + env(safe-area-inset-bottom,0px));gap:3px;padding:4px}
+ #bottomLeftDock button{min-height:34px;padding:5px 7px;font-size:11px}
+ #familyPanel.is-fullscreen-fallback #tree{padding:10px 8px 142px!important}
+}
+@media(max-width:390px){
+ .tree-right-rail{right:4px;bottom:calc(54px + env(safe-area-inset-bottom,0px));grid-template-columns:repeat(3,minmax(32px,auto));gap:2px;padding:3px}
+ .tree-right-rail button{min-width:32px;min-height:32px;padding:3px;font-size:10px}
+ #familyPanel.is-fullscreen-fallback #tree{padding-bottom:132px!important}
+}
+
 </style>
 </head>
 <body>
@@ -602,7 +624,8 @@ const fullscreenBtn=$('fullscreenBtn'),familyPanel=$('familyPanel');
 function installTreeDocks(){
  const rail=document.createElement('aside');rail.id='treeRightRail';rail.className='tree-right-rail';rail.setAttribute('aria-label','أدوات التحكم بالشجرة');
  const ids=['expandBtn','collapseBtn','openFiveBtn','zoomOutBtn','zoomLevel','zoomInBtn','fitTreeBtn','centerTreeBtn','fullscreenBtn'];
- ids.forEach(id=>{const el=$(id);if(!el)return;if(id==='zoomLevel'){el.classList.add('rail-zoom-level');}rail.appendChild(el);});
+ const compactLabels={expandBtn:'＋',collapseBtn:'－',openFiveBtn:'٥ فروع',zoomOutBtn:'−',zoomLevel:'',zoomInBtn:'＋',fitTreeBtn:'احتواء',centerTreeBtn:'توسيط',fullscreenBtn:'⛶'};
+ ids.forEach(id=>{const el=$(id);if(!el)return;if(id==='zoomLevel'){el.classList.add('rail-zoom-level');}else{const originalLabel=el.textContent.trim();el.dataset.fullLabel=originalLabel;el.title=originalLabel;el.setAttribute('aria-label',originalLabel);el.textContent=compactLabels[id]||originalLabel;}rail.appendChild(el);});
  familyPanel.appendChild(rail);
  const dock=$('bottomLeftDock');
  ['statsToggleBtn','logoutBtn'].forEach(id=>{const el=$(id);if(el)dock.appendChild(el);});
