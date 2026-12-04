@@ -296,6 +296,58 @@ body.modal-active:before{content:"";position:fixed;inset:0;background:rgba(30,23
   gap:5px!important;
  }
 }
+
+/* Mobile-first tree layout refinement: keep controls away from the family branches. */
+.tree-right-rail{
+ position:fixed!important;
+ top:auto!important;
+ right:50%!important;
+ bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;
+ transform:translateX(50%)!important;
+ flex-direction:row!important;
+ flex-wrap:wrap!important;
+ justify-content:center!important;
+ align-items:center!important;
+ width:max-content;
+ max-width:calc(100vw - 24px);
+ max-height:none!important;
+ overflow:visible!important;
+ gap:5px!important;
+ padding:6px!important;
+}
+.tree-right-rail button{
+ min-width:42px;
+ min-height:38px;
+ padding:6px 9px;
+ font-size:12px;
+}
+#familyPanel #tree{
+ padding-bottom:112px!important;
+ scroll-padding-inline:24px;
+}
+@media(max-width:700px){
+ .tree-right-rail{
+  bottom:calc(72px + env(safe-area-inset-bottom,0px))!important;
+  max-width:calc(100vw - 16px);
+  gap:4px!important;
+  padding:5px!important;
+ }
+ .tree-right-rail button{
+  min-width:38px;
+  min-height:36px;
+  padding:5px 7px;
+  font-size:11px;
+ }
+ #familyPanel #tree{
+  padding:12px 10px 104px!important;
+  min-height:280px;
+ }
+}
+@media(max-width:390px){
+ .tree-right-rail{max-width:calc(100vw - 10px);gap:3px!important}
+ .tree-right-rail button{font-size:10px;padding:4px 6px;min-height:34px}
+}
+
 </style>
 </head>
 <body>
