@@ -98,23 +98,44 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 .name-field{background:#f8f4ed!important;font-weight:bold}
 .hidden{display:none!important}
- #treeFloatingControls{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:12000;display:flex;gap:8px;align-items:center}
-  #treeFloatingControls button{margin:0;min-height:46px;padding:10px 13px;border:1px solid #d7c2a1;border-radius:12px;background:#493a2a;color:#fff;font-size:13px;white-space:nowrap;box-shadow:0 4px 16px #24180f35;touch-action:manipulation}
-  #treeFloatingControls button:focus-visible{outline:3px solid #d5b783;outline-offset:3px}
- #familyPanel:fullscreen,#familyPanel.is-fullscreen-fallback{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;margin:0;padding:0;background:#f7f3ec;z-index:11000;overflow:hidden}
- #familyPanel:fullscreen>.panel,#familyPanel.is-fullscreen-fallback>.panel{width:100%;height:100%;height:100dvh;min-height:0;margin:0;padding:8px 6px calc(68px + env(safe-area-inset-bottom,0px));border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column}
-  #familyPanel:fullscreen .tree-toolbar,#familyPanel:fullscreen #familyPanel:fullscreen #suggestPanel,#familyPanel.is-fullscreen-fallback .tree-toolbar,#familyPanel.is-fullscreen-fallback #profilePanel,#familyPanel.is-fullscreen-fallback #suggestPanel,#familyPanel:fullscreen #childSuggestionPanel,#familyPanel:fullscreen #childReviewPanel,#familyPanel.is-fullscreen-fallback #childSuggestionPanel,#familyPanel.is-fullscreen-fallback #childReviewPanel{display:none!important}
-  #familyPanel:fullscreen .bottom-controls,#familyPanel.is-fullscreen-fallback .bottom-controls{display:flex!important;flex:0 0 auto;position:relative;margin:0;padding:3px 4px 5px;gap:4px;background:transparent;border:0;box-shadow:none;z-index:11001}
-  #familyPanel:fullscreen .bottom-actions,#familyPanel.is-fullscreen-fallback .bottom-actions{display:flex;align-items:center;justify-content:center;gap:12px;width:100%}
-  #familyPanel:fullscreen .zoom-controls,#familyPanel:fullscreen #searchToggleBtn,#familyPanel.is-fullscreen-fallback .zoom-controls,#familyPanel.is-fullscreen-fallback #searchToggleBtn,#familyPanel:fullscreen #searchResults,#familyPanel.is-fullscreen-fallback #searchResults,#familyPanel:fullscreen #searchPanel,#familyPanel.is-fullscreen-fallback #searchPanel{display:none!important}
-  #familyPanel:fullscreen #editPanelBtn,#familyPanel:fullscreen #logoutBtn,#familyPanel.is-fullscreen-fallback #editPanelBtn,#familyPanel.is-fullscreen-fallback #logoutBtn{display:inline-flex!important;min-height:42px;padding:9px 18px;border-radius:10px}
- #familyPanel:fullscreen #tree,#familyPanel.is-fullscreen-fallback #tree{width:100%;max-width:100%;height:auto;min-height:200px;max-height:calc(100dvh - 118px);flex:0 1 auto;align-self:stretch;padding:10px 8px 12px;overscroll-behavior:contain;scroll-behavior:smooth}
- body.is-tree-fullscreen>header,body.is-tree-fullscreen>footer{display:none!important}
- body.is-tree-fullscreen{overflow:hidden}
+
+#treeFloatingControls{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:12000;display:flex;gap:8px;align-items:center}
+#treeFloatingControls button{margin:0;min-height:46px;padding:10px 13px;border:1px solid #d7c2a1;border-radius:12px;background:#493a2a;color:#fff;font-size:13px;white-space:nowrap;box-shadow:0 4px 16px #24180f35;touch-action:manipulation}
+#treeFloatingControls button:focus-visible{outline:3px solid #d5b783;outline-offset:3px}
+#familyPanel>.panel{min-height:calc(100dvh - 142px);display:flex;flex-direction:column}
+#familyPanel #tree{flex:1 1 auto;width:100%;height:auto;min-height:320px;max-height:none;box-sizing:border-box;padding:18px 78px 112px 18px;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom;scroll-behavior:smooth}
+.tree-right-rail{position:fixed;right:12px;top:50%;bottom:auto;left:auto;transform:translateY(-50%);z-index:12010;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;max-height:calc(100dvh - 24px);overflow:visible}
+.tree-right-rail button,#bottomLeftDock button{margin:0;min-width:0;min-height:0;padding:2px 0;background:transparent!important;color:#60482e!important;border:0!important;border-radius:0!important;box-shadow:none!important;font-size:12px;font-weight:700;white-space:nowrap;text-shadow:0 1px 3px #f7f3ec,0 0 5px #f7f3ec}
+.tree-right-rail button:hover,#bottomLeftDock button:hover{background:transparent!important;color:#9a6d35!important;text-decoration:underline}
+.tree-right-rail .rail-zoom-level{min-width:0;padding:0 2px;background:transparent;color:#60482e;font-size:11px;font-weight:700;text-align:center;text-shadow:0 1px 3px #f7f3ec}
+#bottomLeftDock{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:12010;display:flex;gap:12px;align-items:center;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
+#searchPanel.search-floating{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:12020;width:min(560px,calc(100vw - 24px));max-height:40dvh;overflow:auto;padding:14px;background:#fffdf9;border:1px solid #d8c5a8;border-radius:14px;box-shadow:0 8px 28px #24180f30}
+.search-result-item{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;margin:4px 0;background:#fbf8f2;color:#302a22;border:1px solid #e5d5bd;text-align:right}
+.search-result-item small{font-size:12px;color:#806748;font-weight:400;white-space:normal}
+.top-names{margin-top:12px}
+.top-name-row{display:flex;justify-content:space-between;gap:12px;padding:8px 4px;border-bottom:1px solid #eee4d6;color:#4b3a29}
+.top-name-row:last-child{border-bottom:0}
+body.modal-active:before{content:"";position:fixed;inset:0;background:rgba(30,23,16,.52);z-index:14000;pointer-events:none}
+.modal-layer:not(.hidden){position:fixed!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%);width:min(720px,calc(100vw - 24px));max-width:720px;max-height:calc(100dvh - 24px);overflow:auto;z-index:14001;margin:0!important;padding:22px 18px 18px!important;border:1px solid #d8c5a8!important;border-radius:18px!important;background:#fffdf9!important;box-shadow:0 12px 40px rgba(25,18,12,.25)!important}
+.modal-layer .modal-close{position:sticky;float:left;top:0;margin:-10px -8px 8px 0;min-width:38px;min-height:38px;padding:4px 10px;background:#eee5d9;color:#493b2c;font-size:22px;line-height:1;z-index:2}
+#familyPanel:fullscreen,#familyPanel.is-fullscreen-fallback{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;margin:0;padding:0;background:#f7f3ec;z-index:11000;overflow:hidden}
+#familyPanel:fullscreen>.panel,#familyPanel.is-fullscreen-fallback>.panel{display:flex;flex-direction:column;width:100%;height:100%;min-height:0;margin:0;padding:8px 6px calc(12px + env(safe-area-inset-bottom,0px));border:0;border-radius:0;box-shadow:none}
+#familyPanel:fullscreen .tree-toolbar,#familyPanel.is-fullscreen-fallback .tree-toolbar,#familyPanel:fullscreen #profilePanel,#familyPanel.is-fullscreen-fallback #profilePanel,#familyPanel:fullscreen #suggestPanel,#familyPanel.is-fullscreen-fallback #suggestPanel,#familyPanel:fullscreen #childSuggestionPanel,#familyPanel.is-fullscreen-fallback #childSuggestionPanel,#familyPanel:fullscreen #childReviewPanel,#familyPanel.is-fullscreen-fallback #childReviewPanel{display:none!important}
+#familyPanel:fullscreen .bottom-controls,#familyPanel.is-fullscreen-fallback .bottom-controls{display:flex;flex:0 0 auto;position:relative;margin:0;padding:3px 4px 5px;gap:4px;background:transparent;border:0;box-shadow:none;z-index:11001}
+#familyPanel:fullscreen .bottom-actions,#familyPanel.is-fullscreen-fallback .bottom-actions{display:flex;align-items:center;justify-content:center;gap:12px;width:100%}
+#familyPanel:fullscreen .zoom-controls,#familyPanel.is-fullscreen-fallback .zoom-controls{display:none}
+#familyPanel:fullscreen #editPanelBtn,#familyPanel:fullscreen #logoutBtn,#familyPanel.is-fullscreen-fallback #editPanelBtn,#familyPanel.is-fullscreen-fallback #logoutBtn{display:inline-flex;min-height:42px;padding:9px 18px;border-radius:10px}
+#familyPanel:fullscreen #tree,#familyPanel.is-fullscreen-fallback #tree{flex:1 1 0;width:100%;height:auto;min-height:0;max-height:none;align-self:stretch;padding:14px 78px 90px 18px;border:0;border-radius:0;background:radial-gradient(ellipse at 50% 8%,#fffdf9 0%,#f3ecdf 72%,#eee3d1 100%)}
+#familyPanel:fullscreen .tree-right-rail,#familyPanel.is-fullscreen-fallback .tree-right-rail{right:10px;top:50%;bottom:auto;left:auto;transform:translateY(-50%);max-height:calc(100dvh - 24px);padding:0;background:transparent;border:0;box-shadow:none}
+#familyPanel:fullscreen #bottomLeftDock,#familyPanel.is-fullscreen-fallback #bottomLeftDock{left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));padding:0;background:transparent;border:0;box-shadow:none}
+#familyPanel:fullscreen #searchPanel.search-floating,#familyPanel.is-fullscreen-fallback #searchPanel.search-floating{left:50%;right:auto;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100vw - 120px));transform:translateX(-50%);z-index:12030}
+#familyPanel:fullscreen #searchResults,#familyPanel.is-fullscreen-fallback #searchResults{max-height:30dvh;overflow:auto}
+body.is-tree-fullscreen>header,body.is-tree-fullscreen>footer{display:none!important}
+body.is-tree-fullscreen{overflow:hidden}
 @media(max-width:700px){
- main{margin:12px auto;padding:0 9px}.panel{padding:15px;border-radius:13px}
- header{padding:23px 12px}.tagline{font-size:13px}
- #familyPanel>.panel{padding:8px 6px;border-radius:0}#tree{width:100%;max-width:100%;height:auto;min-height:220px;max-height:76dvh;padding:12px 6px 16px;overflow-x:auto;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-x pan-y pinch-zoom;contain:inline-size;scroll-behavior:smooth}
+ main{margin:12px auto;padding:0 9px}.panel{padding:15px;border-radius:13px}header{padding:23px 12px}.tagline{font-size:13px}
+ #familyPanel>.panel{padding:8px 6px;border-radius:0;min-height:calc(100dvh - 112px)}
+ #familyPanel #tree{min-height:280px;padding:12px 54px 104px 8px}
  .tree-root{display:flex;justify-content:flex-start;width:max-content;min-width:100%}
  .tree-node{flex:0 0 auto;text-align:center;padding-left:12px;padding-right:12px}
  .tree-children{display:flex!important;flex-wrap:nowrap;justify-content:center;width:max-content;min-width:100%}
@@ -125,276 +146,18 @@ button:disabled{opacity:.55;cursor:not-allowed}
  .search-results{display:grid;grid-template-columns:1fr;gap:6px}.search-results button{text-align:right;min-height:42px;margin:0}
  .tree-node>details>summary:before{width:16px;height:16px;font-size:11px}
  .tree-node>details>summary,.tree-leaf{min-width:104px;max-width:146px;min-height:46px;padding:9px 10px;font-size:13.5px;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.45}
- .profile{grid-template-columns:1fr}.profile img{max-width:160px}
- .profile dl{grid-template-columns:1fr 1fr}
-}
-
-/* Let the tree use the available viewport instead of collapsing to content height */
-#familyPanel>.panel{min-height:calc(100dvh - 142px);display:flex;flex-direction:column}
-#familyPanel #tree{flex:1 1 auto;height:auto;min-height:320px;max-height:none;padding-right:78px;padding-bottom:78px}
-@media(max-width:700px){
- #familyPanel>.panel{min-height:calc(100dvh - 112px)}
- #familyPanel #tree{min-height:280px;padding-right:52px;padding-bottom:68px}
-}
-/* Responsive tree controls and modal presentation */
-.tree-right-rail{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:12010;display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px;background:rgba(247,243,236,.96);border:1px solid #d8c5a8;border-radius:16px;box-shadow:0 5px 22px #38281724;max-height:calc(100dvh - 28px);overflow:auto}
-.tree-right-rail button{margin:0;min-width:48px;min-height:42px;padding:8px 10px;background:#725638;color:#fff;border:1px solid #b99768;border-radius:10px;font-size:13px;white-space:nowrap}
-.tree-right-rail .rail-zoom-level{text-align:center;color:#725638;font-size:12px;font-weight:700;padding:2px}
-#bottomLeftDock{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:12010;display:flex;gap:6px;align-items:center;padding:7px;background:rgba(247,243,236,.96);border:1px solid #d8c5a8;border-radius:14px;box-shadow:0 4px 18px #38281724}
-#bottomLeftDock button{margin:0;min-height:42px;padding:8px 12px;background:#725638;color:#fff;border-radius:10px}
-.search-result-item{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;margin:4px 0;background:#fbf8f2;color:#302a22;border:1px solid #e5d5bd;text-align:right}
-.search-result-item small{font-size:12px;color:#806748;font-weight:400;white-space:normal}
-.top-names{margin-top:12px}
-.top-name-row{display:flex;justify-content:space-between;gap:12px;padding:8px 4px;border-bottom:1px solid #eee4d6;color:#4b3a29}
-.top-name-row:last-child{border-bottom:0}
-body.modal-active:before{content:"";position:fixed;inset:0;background:rgba(30,23,16,.52);z-index:14000;pointer-events:none}
-.modal-layer:not(.hidden){position:fixed!important;top:50%!important;left:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%);width:min(720px,calc(100vw - 24px));max-width:720px;max-height:calc(100dvh - 24px);overflow:auto;z-index:14001;margin:0!important;padding:22px 18px 18px!important;border:1px solid #d8c5a8!important;border-radius:18px!important;background:#fffdf9!important;box-shadow:0 12px 40px rgba(25,18,12,.25)!important}
-.modal-layer .modal-close{position:sticky;float:left;top:0;margin:-10px -8px 8px 0;min-width:38px;min-height:38px;padding:4px 10px;background:#eee5d9;color:#493b2c;font-size:22px;line-height:1;z-index:2}
-#searchPanel.search-floating{position:fixed;left:50%;bottom:calc(78px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:12020;width:min(560px,calc(100vw - 24px));padding:14px;background:#fffdf9;border:1px solid #d8c5a8;border-radius:14px;box-shadow:0 8px 28px #24180f30}
-@media(max-width:700px){
- .tree-right-rail{right:5px;top:46%;gap:4px;padding:5px;border-radius:12px}
- .tree-right-rail button{min-width:40px;min-height:40px;padding:6px 7px;font-size:11px}
- #bottomLeftDock{left:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));padding:5px;gap:4px}
- #bottomLeftDock button{min-height:38px;padding:7px 9px;font-size:12px}
+ .profile{grid-template-columns:1fr}.profile img{max-width:160px}.profile dl{grid-template-columns:1fr 1fr}
+ .tree-right-rail{right:7px;top:auto;bottom:calc(58px + env(safe-area-inset-bottom,0px));left:auto;transform:none;flex-direction:column;align-items:flex-start;gap:5px;max-height:55dvh}
+ .tree-right-rail button,#bottomLeftDock button{font-size:11px}.tree-right-rail .rail-zoom-level{font-size:10px}
+ #bottomLeftDock{left:7px;bottom:calc(7px + env(safe-area-inset-bottom,0px));gap:9px}
+ #searchPanel.search-floating{left:10px;right:58px;bottom:calc(62px + env(safe-area-inset-bottom,0px));width:auto;transform:none}
+ #familyPanel:fullscreen #tree,#familyPanel.is-fullscreen-fallback #tree{padding:12px 54px 76px 8px}
+ #familyPanel:fullscreen .tree-right-rail,#familyPanel.is-fullscreen-fallback .tree-right-rail{right:4px;gap:5px}
+ #familyPanel:fullscreen #searchPanel.search-floating,#familyPanel.is-fullscreen-fallback #searchPanel.search-floating{left:10px;right:58px;bottom:calc(64px + env(safe-area-inset-bottom,0px));width:auto;transform:none}
+ #familyPanel:fullscreen #searchResults,#familyPanel.is-fullscreen-fallback #searchResults{max-height:28dvh}
  .modal-layer:not(.hidden){width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:18px 12px 14px!important}
 }
-@media(max-width:390px){.tree-right-rail{right:3px}.tree-right-rail button{min-width:36px;font-size:10px;padding:5px}}
-
-/* Immersive family-tree view: preserve the Gemini layout while keeping search usable. */
-#familyPanel.is-fullscreen-fallback #tree{
- flex:1 1 auto!important;
- min-height:0!important;
- max-height:none!important;
- width:100%!important;
- padding:14px 76px 24px 18px!important;
-}
-#familyPanel.is-fullscreen-fallback .tree-root{
- justify-content:center;
- margin-inline:auto;
-}
-#familyPanel.is-fullscreen-fallback #searchToggleBtn{
- display:inline-flex!important;
- align-items:center;
- justify-content:center;
-}
-#familyPanel.is-fullscreen-fallback #searchPanel.search-floating{
- display:block!important;
- position:fixed!important;
- left:50%!important;
- right:auto!important;
- bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;
- transform:translateX(-50%)!important;
- z-index:12020!important;
-}
-#familyPanel.is-fullscreen-fallback #searchResults{
- max-height:min(34dvh,260px);
- overflow:auto;
-}
-#familyPanel.is-fullscreen-fallback .tree-right-rail{
- position:fixed;
- right:10px;
- top:50%;
- transform:translateY(-50%);
-}
-@media(max-width:700px){
- #familyPanel.is-fullscreen-fallback #tree{
-  padding:12px 52px 72px 8px!important;
- }
- #familyPanel.is-fullscreen-fallback .tree-root{
-  justify-content:flex-start;
-  margin-inline:0;
- }
- #familyPanel.is-fullscreen-fallback #searchPanel.search-floating{
-  width:calc(100vw - 76px);
-  left:auto!important;
-  right:58px!important;
-  transform:none!important;
-  bottom:calc(62px + env(safe-area-inset-bottom,0px))!important;
- }
-}
-
-/* Correct fullscreen search visibility and make the tree viewport visibly use the available space. */
-#familyPanel.is-fullscreen-fallback #searchPanel.search-floating,
-#familyPanel:fullscreen #searchPanel.search-floating{
- display:block!important;
- position:fixed!important;
- left:50%!important;
- right:auto!important;
- bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;
- width:min(560px,calc(100vw - 120px))!important;
- max-height:40dvh!important;
- overflow:auto!important;
- transform:translateX(-50%)!important;
- z-index:12030!important;
- padding:12px!important;
- background:#fffdf9!important;
- border:1px solid #c9ae86!important;
- border-radius:16px!important;
- box-shadow:0 12px 36px #24180f45!important;
-}
-#familyPanel.is-fullscreen-fallback #searchResults,
-#familyPanel:fullscreen #searchResults{
- display:grid!important;
- position:fixed!important;
- left:50%!important;
- bottom:calc(76px + env(safe-area-inset-bottom,0px) + 52px)!important;
- transform:translateX(-50%)!important;
- width:min(560px,calc(100vw - 120px))!important;
- max-height:30dvh!important;
- overflow:auto!important;
- z-index:12031!important;
-}
-#familyPanel.is-fullscreen-fallback #tree,
-#familyPanel:fullscreen #tree{
- flex:1 1 0!important;
- height:calc(100dvh - 12px)!important;
- min-height:0!important;
- max-height:none!important;
- border:0!important;
- border-radius:0!important;
- background:radial-gradient(ellipse at 50% 8%,#fffdf9 0%,#f3ecdf 72%,#eee3d1 100%)!important;
-}
-#familyPanel.is-fullscreen-fallback .tree-right-rail,
-#familyPanel:fullscreen .tree-right-rail{
- right:10px!important;
- top:50%!important;
- max-height:calc(100dvh - 24px)!important;
- padding:9px!important;
- background:rgba(255,253,249,.97)!important;
- border:1px solid #c5a77c!important;
- box-shadow:0 8px 26px #24180f30!important;
-}
-#familyPanel.is-fullscreen-fallback #bottomLeftDock,
-#familyPanel:fullscreen #bottomLeftDock{
- left:10px!important;
- bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
-}
-@media(max-width:700px){
- #familyPanel.is-fullscreen-fallback #searchPanel.search-floating,
- #familyPanel:fullscreen #searchPanel.search-floating{
-  left:10px!important;
-  right:58px!important;
-  bottom:calc(64px + env(safe-area-inset-bottom,0px))!important;
-  width:auto!important;
-  transform:none!important;
- }
- #familyPanel.is-fullscreen-fallback #searchResults,
- #familyPanel:fullscreen #searchResults{
-  left:10px!important;
-  right:58px!important;
-  bottom:calc(64px + env(safe-area-inset-bottom,0px) + 54px)!important;
-  width:auto!important;
-  transform:none!important;
- }
- #familyPanel.is-fullscreen-fallback #tree,
- #familyPanel:fullscreen #tree{
-  padding:12px 54px 76px 8px!important;
- }
- #familyPanel.is-fullscreen-fallback .tree-right-rail,
- #familyPanel:fullscreen .tree-right-rail{
-  right:4px!important;
-  gap:5px!important;
- }
-}
-
-/* Mobile-first tree layout refinement: keep controls away from the family branches. */
-.tree-right-rail{
- position:fixed!important;
- top:auto!important;
- right:50%!important;
- bottom:calc(76px + env(safe-area-inset-bottom,0px))!important;
- transform:translateX(50%)!important;
- flex-direction:row!important;
- flex-wrap:wrap!important;
- justify-content:center!important;
- align-items:center!important;
- width:max-content;
- max-width:calc(100vw - 24px);
- max-height:none!important;
- overflow:visible!important;
- gap:5px!important;
- padding:6px!important;
-}
-.tree-right-rail button{
- min-width:42px;
- min-height:38px;
- padding:6px 9px;
- font-size:12px;
-}
-#familyPanel #tree{
- padding-bottom:112px!important;
- scroll-padding-inline:24px;
-}
-@media(max-width:700px){
- .tree-right-rail{
-  bottom:calc(72px + env(safe-area-inset-bottom,0px))!important;
-  max-width:calc(100vw - 16px);
-  gap:4px!important;
-  padding:5px!important;
- }
- .tree-right-rail button{
-  min-width:38px;
-  min-height:36px;
-  padding:5px 7px;
-  font-size:11px;
- }
- #familyPanel #tree{
-  padding:12px 10px 104px!important;
-  min-height:280px;
- }
-}
-@media(max-width:390px){
- .tree-right-rail{max-width:calc(100vw - 10px);gap:3px!important}
- .tree-right-rail button{font-size:10px;padding:4px 6px;min-height:34px}
-}
-
-
-
-/* Text-only floating controls: no panel, background, border, or shadow. */
-.tree-right-rail{
- position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:12010;
- display:flex;flex-direction:column;align-items:flex-start;gap:7px;
- padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;
- max-height:calc(100dvh - 24px);overflow:visible;
-}
-.tree-right-rail button{
- margin:0;min-width:0;min-height:0;padding:2px 0;
- background:transparent!important;color:#60482e!important;border:0!important;
- border-radius:0!important;box-shadow:none!important;font-size:12px;font-weight:700;
- white-space:nowrap;text-shadow:0 1px 3px #f7f3ec,0 0 5px #f7f3ec;
-}
-.tree-right-rail button:hover{background:transparent!important;color:#9a6d35!important;text-decoration:underline}
-.tree-right-rail .rail-zoom-level{min-width:0;padding:0 2px;background:transparent;color:#60482e;font-size:11px;text-align:center;text-shadow:0 1px 3px #f7f3ec}
-#bottomLeftDock{
- position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:12010;
- display:flex;gap:12px;align-items:center;padding:0;background:transparent;border:0;
- border-radius:0;box-shadow:none;
-}
-#bottomLeftDock button{
- margin:0;min-width:0;min-height:0;padding:2px 0;background:transparent!important;
- color:#60482e!important;border:0!important;border-radius:0!important;box-shadow:none!important;
- font-size:12px;font-weight:700;white-space:nowrap;text-shadow:0 1px 3px #f7f3ec,0 0 5px #f7f3ec;
-}
-#bottomLeftDock button:hover{text-decoration:underline}
-@media(max-width:700px){
- .tree-right-rail{
-  right:7px;top:auto;bottom:calc(58px + env(safe-area-inset-bottom,0px));transform:none;
-  display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:0;
-  max-height:55dvh;overflow:visible;
- }
- .tree-right-rail button{font-size:11px;padding:2px 0}
- .tree-right-rail .rail-zoom-level{font-size:10px}
- #bottomLeftDock{left:7px;bottom:calc(7px + env(safe-area-inset-bottom,0px));gap:9px;padding:0}
- #bottomLeftDock button{font-size:11px;padding:2px 0}
- #familyPanel.is-fullscreen-fallback #tree{padding:10px 8px 105px!important}
-}
-@media(max-width:390px){
- .tree-right-rail{right:5px;bottom:calc(54px + env(safe-area-inset-bottom,0px));gap:4px}
- .tree-right-rail button{font-size:10px}
- #bottomLeftDock{left:5px;gap:7px}
- #bottomLeftDock button{font-size:10px}
- #familyPanel.is-fullscreen-fallback #tree{padding-bottom:96px!important}
-}
+@media(max-width:390px){.tree-right-rail{right:5px;gap:4px}.tree-right-rail button,#bottomLeftDock button{font-size:10px}#bottomLeftDock{left:5px;gap:7px}}
 
 </style>
 </head>
@@ -650,7 +413,7 @@ const fullscreenBtn=$('fullscreenBtn'),familyPanel=$('familyPanel');
 function installTreeDocks(){
  const rail=document.createElement('aside');rail.id='treeRightRail';rail.className='tree-right-rail';rail.setAttribute('aria-label','أدوات التحكم بالشجرة');
  const ids=['expandBtn','collapseBtn','openFiveBtn','zoomOutBtn','zoomLevel','zoomInBtn','fitTreeBtn','centerTreeBtn','fullscreenBtn'];
- const compactLabels={expandBtn:'فتح الفروع',collapseBtn:'إغلاق الفروع',openFiveBtn:'فتح 5 فروع',zoomOutBtn:'−',zoomLevel:'',zoomInBtn:'+',fitTreeBtn:'احتواء الشجرة',centerTreeBtn:'توسيط الشجرة',fullscreenBtn:'خروج من ملء الشاشة'};
+ const compactLabels={expandBtn:'فتح الفروع',collapseBtn:'إغلاق الفروع',openFiveBtn:'فتح 5 فروع',zoomOutBtn:'−',zoomInBtn:'+',fitTreeBtn:'احتواء الشجرة',centerTreeBtn:'توسيط الشجرة',fullscreenBtn:'خروج من ملء الشاشة'};
  ids.forEach(id=>{const el=$(id);if(!el)return;if(id==='zoomLevel'){el.classList.add('rail-zoom-level');}else{const originalLabel=el.textContent.trim();el.dataset.fullLabel=originalLabel;el.title=originalLabel;el.setAttribute('aria-label',originalLabel);el.textContent=compactLabels[id]||originalLabel;}rail.appendChild(el);});
  familyPanel.appendChild(rail);
  const dock=$('bottomLeftDock');
@@ -728,7 +491,7 @@ async function refreshChildReviewQueue(){
  });
 }
 function denyFamilyAccess(reason){members=[];currentUser=null;$('familyPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('tree').textContent='';$('profilePanel').innerHTML='<h2>الملف الشخصي</h2><p>اختر فرداً من الشجرة لعرض معلوماته.</p>';$('profilePanel').classList.add('hidden');$('editPanelBtn').disabled=true;selectedPersonCode=null;$('personSelect').innerHTML='<option value="">اختر الفرد</option>';$('personName').value='';message('loginMessage',reason||'هذا الحساب غير معتمد لعرض شجرة العائلة. يرجى التواصل مع الإدارة.','error');}
-async function start(){if(passwordRecoveryActive){showPasswordRecovery();return false;}const {data:{user},error:userError}=await db.auth.getUser();if(passwordRecoveryActive){showPasswordRecovery();return false;}if(userError||!user){denyFamilyAccess('يرجى تسجيل الدخول بحساب العائلة المعتمد.');return false;}const {data:authorized,error:authorizationError}=await db.rpc('is_family_authorized');if(passwordRecoveryActive){showPasswordRecovery();return false;}if(authorizationError||authorized!==true){await db.auth.signOut();denyFamilyAccess('هذا الحساب غير مصرح له بعرض شجرة العائلة.');return false;}currentUser=user;const [{data:canSuggest,error:suggestPermissionError},{data:adminStatus,error:adminError}]=await Promise.all([db.rpc('is_family_contributor'),db.rpc('is_family_admin')]);canSuggestChildren=!suggestPermissionError&&canSuggest===true;isFamilyAdmin=!adminError&&adminStatus===true;$('suggestPanel').classList.toggle('hidden',!canSuggestChildren);$('childSuggestionPanel').classList.toggle('hidden',!canSuggestChildren);$('addChildBtn').classList.toggle('hidden',!canSuggestChildren);$('reviewChildrenBtn').classList.toggle('hidden',!isFamilyAdmin);$('childReviewPanel').classList.add('hidden');const loaded=await loadFamily();if(passwordRecoveryActive){members=[];$('tree').textContent='';showPasswordRecovery();return false;}if(!loaded){denyFamilyAccess('تعذر التحقق من صلاحية عرض الشجرة أو تحميل بياناتها. لم يتم عرض أي بيانات.');return false;}await recordFamilyVisit();$('loginPanel').classList.add('hidden');$('familyPanel').classList.remove('hidden');familyPanel.classList.add('is-fullscreen-fallback');updateFullscreenUI(true);requestAnimationFrame(()=>autoCenterTree());if(isFamilyAdmin)await refreshChildReviewQueue();return true;}
+async function start(){if(passwordRecoveryActive){showPasswordRecovery();return false;}const {data:{user},error:userError}=await db.auth.getUser();if(passwordRecoveryActive){showPasswordRecovery();return false;}if(userError||!user){denyFamilyAccess('يرجى تسجيل الدخول بحساب العائلة المعتمد.');return false;}const {data:authorized,error:authorizationError}=await db.rpc('is_family_authorized');if(passwordRecoveryActive){showPasswordRecovery();return false;}if(authorizationError||authorized!==true){await db.auth.signOut();denyFamilyAccess('هذا الحساب غير مصرح له بعرض شجرة العائلة.');return false;}currentUser=user;const [{data:canSuggest,error:suggestPermissionError},{data:adminStatus,error:adminError}]=await Promise.all([db.rpc('is_family_contributor'),db.rpc('is_family_admin')]);canSuggestChildren=!suggestPermissionError&&canSuggest===true;isFamilyAdmin=!adminError&&adminStatus===true;$('suggestPanel').classList.toggle('hidden',!canSuggestChildren);$('childSuggestionPanel').classList.toggle('hidden',!canSuggestChildren);$('addChildBtn').classList.toggle('hidden',!canSuggestChildren);$('reviewChildrenBtn').classList.toggle('hidden',!isFamilyAdmin);$('childReviewPanel').classList.add('hidden');const loaded=await loadFamily();if(passwordRecoveryActive){members=[];$('tree').textContent='';showPasswordRecovery();return false;}if(!loaded){denyFamilyAccess('تعذر التحقق من صلاحية عرض الشجرة أو تحميل بياناتها. لم يتم عرض أي بيانات.');return false;}await recordFamilyVisit();$('loginPanel').classList.add('hidden');$('familyPanel').classList.remove('hidden');familyPanel.classList.remove('is-fullscreen-fallback');updateFullscreenUI(false);requestAnimationFrame(()=>autoCenterTree());if(isFamilyAdmin)await refreshChildReviewQueue();return true;}
 (async()=>{try{const {data,error}=await db.auth.getSession();if(passwordRecoveryRequested){if(!error&&data.session){showPasswordRecovery();}else{showRecoveryError('وصلت إلى صفحة الاستعادة، لكن لم يتم إنشاء جلسة آمنة للرابط. قد يكون الرابط مستخدماً سابقاً أو منتهي الصلاحية. اطلب رابطاً جديداً وافتحه مباشرة دون نسخه إلى متصفح آخر.');}return;}if(!error&&data.session)await start();}catch(error){console.error('Session restore failed',error);if(passwordRecoveryRequested)showRecoveryError('تعذر التحقق من رابط الاستعادة. اطلب رابطاً جديداً وحاول مرة أخرى.');else message('loginMessage','تعذر استعادة جلسة الدخول. يرجى تسجيل الدخول مجدداً.','error');}})();
 </script>
 </body>
