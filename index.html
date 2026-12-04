@@ -349,25 +349,51 @@ body.modal-active:before{content:"";position:fixed;inset:0;background:rgba(30,23
 }
 
 
-/* Compact floating controls: keep the tree clear and make every action reachable. */
-.tree-right-rail{gap:4px;padding:5px;border-radius:12px;box-shadow:0 3px 12px #38281718;background:rgba(247,243,236,.88)}
-.tree-right-rail button{min-width:38px;min-height:36px;padding:5px 7px;border-radius:9px;font-size:12px}
-.tree-right-rail .rail-zoom-level{min-width:38px}
-#bottomLeftDock{gap:4px;padding:5px;border-radius:11px;box-shadow:0 2px 10px #38281714;background:rgba(247,243,236,.88)}
-#bottomLeftDock button{min-height:36px;padding:6px 9px;border-radius:9px;font-size:12px}
-#familyPanel.is-fullscreen-fallback #tree{padding:14px 14px 24px!important}
+
+/* Text-only floating controls: no panel, background, border, or shadow. */
+.tree-right-rail{
+ position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:12010;
+ display:flex;flex-direction:column;align-items:flex-start;gap:7px;
+ padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;
+ max-height:calc(100dvh - 24px);overflow:visible;
+}
+.tree-right-rail button{
+ margin:0;min-width:0;min-height:0;padding:2px 0;
+ background:transparent!important;color:#60482e!important;border:0!important;
+ border-radius:0!important;box-shadow:none!important;font-size:12px;font-weight:700;
+ white-space:nowrap;text-shadow:0 1px 3px #f7f3ec,0 0 5px #f7f3ec;
+}
+.tree-right-rail button:hover{background:transparent!important;color:#9a6d35!important;text-decoration:underline}
+.tree-right-rail .rail-zoom-level{min-width:0;padding:0 2px;background:transparent;color:#60482e;font-size:11px;text-align:center;text-shadow:0 1px 3px #f7f3ec}
+#bottomLeftDock{
+ position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:12010;
+ display:flex;gap:12px;align-items:center;padding:0;background:transparent;border:0;
+ border-radius:0;box-shadow:none;
+}
+#bottomLeftDock button{
+ margin:0;min-width:0;min-height:0;padding:2px 0;background:transparent!important;
+ color:#60482e!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+ font-size:12px;font-weight:700;white-space:nowrap;text-shadow:0 1px 3px #f7f3ec,0 0 5px #f7f3ec;
+}
+#bottomLeftDock button:hover{text-decoration:underline}
 @media(max-width:700px){
- .tree-right-rail{right:6px;left:auto;top:auto;bottom:calc(58px + env(safe-area-inset-bottom,0px));transform:none;display:grid;grid-template-columns:repeat(3,minmax(34px,auto));gap:3px;padding:4px;border-radius:11px;max-height:42dvh;overflow:auto}
- .tree-right-rail button{min-width:34px;min-height:34px;padding:4px 5px;font-size:11px;border-radius:8px}
- .tree-right-rail .rail-zoom-level{min-width:34px;padding:0;font-size:10px}
- #bottomLeftDock{left:6px;right:auto;bottom:calc(6px + env(safe-area-inset-bottom,0px));gap:3px;padding:4px}
- #bottomLeftDock button{min-height:34px;padding:5px 7px;font-size:11px}
- #familyPanel.is-fullscreen-fallback #tree{padding:10px 8px 142px!important}
+ .tree-right-rail{
+  right:7px;top:auto;bottom:calc(58px + env(safe-area-inset-bottom,0px));transform:none;
+  display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:0;
+  max-height:55dvh;overflow:visible;
+ }
+ .tree-right-rail button{font-size:11px;padding:2px 0}
+ .tree-right-rail .rail-zoom-level{font-size:10px}
+ #bottomLeftDock{left:7px;bottom:calc(7px + env(safe-area-inset-bottom,0px));gap:9px;padding:0}
+ #bottomLeftDock button{font-size:11px;padding:2px 0}
+ #familyPanel.is-fullscreen-fallback #tree{padding:10px 8px 105px!important}
 }
 @media(max-width:390px){
- .tree-right-rail{right:4px;bottom:calc(54px + env(safe-area-inset-bottom,0px));grid-template-columns:repeat(3,minmax(32px,auto));gap:2px;padding:3px}
- .tree-right-rail button{min-width:32px;min-height:32px;padding:3px;font-size:10px}
- #familyPanel.is-fullscreen-fallback #tree{padding-bottom:132px!important}
+ .tree-right-rail{right:5px;bottom:calc(54px + env(safe-area-inset-bottom,0px));gap:4px}
+ .tree-right-rail button{font-size:10px}
+ #bottomLeftDock{left:5px;gap:7px}
+ #bottomLeftDock button{font-size:10px}
+ #familyPanel.is-fullscreen-fallback #tree{padding-bottom:96px!important}
 }
 
 </style>
