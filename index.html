@@ -650,7 +650,7 @@ const fullscreenBtn=$('fullscreenBtn'),familyPanel=$('familyPanel');
 function installTreeDocks(){
  const rail=document.createElement('aside');rail.id='treeRightRail';rail.className='tree-right-rail';rail.setAttribute('aria-label','أدوات التحكم بالشجرة');
  const ids=['expandBtn','collapseBtn','openFiveBtn','zoomOutBtn','zoomLevel','zoomInBtn','fitTreeBtn','centerTreeBtn','fullscreenBtn'];
- const compactLabels={expandBtn:'＋',collapseBtn:'－',openFiveBtn:'٥ فروع',zoomOutBtn:'−',zoomLevel:'',zoomInBtn:'＋',fitTreeBtn:'احتواء',centerTreeBtn:'توسيط',fullscreenBtn:'⛶'};
+ const compactLabels={expandBtn:'فتح الفروع',collapseBtn:'إغلاق الفروع',openFiveBtn:'فتح 5 فروع',zoomOutBtn:'−',zoomLevel:'',zoomInBtn:'+',fitTreeBtn:'احتواء الشجرة',centerTreeBtn:'توسيط الشجرة',fullscreenBtn:'خروج من ملء الشاشة'};
  ids.forEach(id=>{const el=$(id);if(!el)return;if(id==='zoomLevel'){el.classList.add('rail-zoom-level');}else{const originalLabel=el.textContent.trim();el.dataset.fullLabel=originalLabel;el.title=originalLabel;el.setAttribute('aria-label',originalLabel);el.textContent=compactLabels[id]||originalLabel;}rail.appendChild(el);});
  familyPanel.appendChild(rail);
  const dock=$('bottomLeftDock');
