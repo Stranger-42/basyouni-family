@@ -578,7 +578,7 @@ function fillProposalFields(p){
  $('birthPlace').value=p.birth_place||'';$('deathDate').value=p.death_date||'';$('bio').value=p.bio||'';
 }
 
-async async function renderProfile(p){
+async function renderProfile(p){
  const panel=$('profilePanel');
  const value=(v)=>v?String(v):'غير مسجل';
  const field=(label,v,extra='')=>`<div class="profile-item ${extra}"><strong>${escapeHtml(label)}</strong><span>${escapeHtml(value(v))}</span></div>`;
