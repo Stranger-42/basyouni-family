@@ -71,6 +71,16 @@ button:disabled{opacity:.55;cursor:not-allowed}
   background:#efe3d0;color:#7a5832;
   font-size:13px;font-weight:700;line-height:1;cursor:pointer;
 }
+.profile-info-btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:21px;height:21px;min-width:21px;padding:0;margin:0;flex:0 0 auto;
+  border:1px solid #c7b18f;border-radius:50%;
+  background:#fffaf2;color:#765a37;font-size:13px;font-weight:700;
+  line-height:1;cursor:pointer;
+}
+.profile-info-btn:hover,.profile-info-btn:focus-visible{
+  background:#e9dcc8;border-color:#8b6a43;outline:2px solid #c8a77a;outline-offset:1px;
+}
 .tree-node>details[open]>summary .branch-toggle-btn{background:#e2cfb2;color:#4f371d}
 .branch-toggle-btn:hover{background:#d9c2a0}
 .tree-node>details>summary{list-style:none;user-select:none}
@@ -412,15 +422,17 @@ function renderNode(person,query,seen,depth=1){
  const nodeId='member-'+key.replace(/[^a-zA-Z0-9_-]/g,'_');
  const isOpen=Boolean(query||depth===1);
 
+ const infoButton=`<button type="button" class="profile-info-btn" data-open-profile="${escapeHtml(key)}" aria-label="عرض معلومات ${escapeHtml(name)}" title="معلومات الشخص">ⓘ</button>`;
  const content=kids.length?
   `<details data-depth="${depth}" ${isOpen?'open':''}>
      <summary>
-       <span class="node-label-wrapper" data-select-person="${escapeHtml(key)}">${nameMarkup}</span>
+       <span class="node-label-wrapper">${nameMarkup}</span>
+       ${infoButton}
        <button type="button" class="branch-toggle-btn" data-toggle-branch="true" aria-label="فتح أو إغلاق الفرع">${isOpen?'−':'+'}</button>
      </summary>
      <ul class="tree-children">${childHtml}</ul>
    </details>`:
-  `<div class="tree-leaf" role="button" tabindex="0" data-person="${escapeHtml(key)}">${nameMarkup}</div>`;
+  `<div class="tree-leaf" role="button" tabindex="0" data-person="${escapeHtml(key)}"><span class="node-label-wrapper">${nameMarkup}</span>${infoButton}</div>`;
  return `<li class="tree-node ${infoClass} ${matches&&query?'match':''}" id="${escapeHtml(nodeId)}">${content}</li>`;
 }
 
@@ -465,13 +477,22 @@ function bindTreeEvents(){
    return;
   }
 
-  // النقر على الاسم أو الورقة يفتح الملف الشخصي فقط دون تغيير حالة الفرع
-  const profileTrigger=e.target.closest('[data-select-person], [data-person]');
-  if(profileTrigger){
+  // زر المعلومات وحده يفتح الملف الشخصي؛ الضغط على اسم الفرع يترك
+  // عنصر summary ينفذ سلوكه الطبيعي لفتح الأبناء أو طيّهم.
+  const infoTrigger=e.target.closest('[data-open-profile]');
+  if(infoTrigger){
    e.preventDefault();
    e.stopPropagation();
-   const code=profileTrigger.dataset.selectPerson||profileTrigger.dataset.person;
-   if(code)selectPerson(code);
+   const code=infoTrigger.dataset.openProfile;
+   const person=members.find(m=>codeOf(m)===String(code));
+   if(person){selectPerson(code);renderProfile(person);}
+   return;
+  }
+
+  // الأسماء النهائية (من دون أبناء) تُحدَّد بالضغط على الاسم.
+  const leafTrigger=e.target.closest('[data-person]');
+  if(leafTrigger){
+   selectPerson(leafTrigger.dataset.person);
   }
  });
 
@@ -520,7 +541,7 @@ function selectPerson(code){
  const p=members.find(m=>codeOf(m)===String(code));if(!p)return;
  selectedPersonCode=String(code);
  $('personSelect').value=selectedPersonCode;$('personName').value=nameOf(p);
- fillProposalFields(p);renderProfile(p);
+ fillProposalFields(p);
  $('editPanelBtn').disabled=false;$('addChildBtn').disabled=!canSuggestChildren;
  $('childParentSelect').value=selectedPersonCode;
  document.querySelectorAll('#tree .tree-node.selected').forEach(n=>n.classList.remove('selected'));
@@ -534,16 +555,20 @@ function fillProposalFields(p){
 }
 
 async function renderProfile(p){
- const panel=$('profilePanel');openModal('profilePanel');
+ const panel=$('profilePanel');
  const value=(v)=>v?String(v):'غير مسجل';
  const field=(label,v,extra='')=>`<div class="profile-item ${extra}"><strong>${escapeHtml(label)}</strong><span>${escapeHtml(value(v))}</span></div>`;
  panel.innerHTML='<h2>الملف الشخصي</h2><p class="profile-empty">جارٍ تحميل معلومات الفرد...</p>';
+ openModal('profilePanel');
  let photo='';
  if(p.photo_url){const url=await approvedPhotoUrl(p.photo_url);if(url)photo=`<img class="profile-photo" src="${escapeHtml(url)}" alt="صورة ${escapeHtml(nameOf(p))}" loading="lazy">`;}
- if(selectedPersonCode!==codeOf(p))return;
+ // لا نعيد فتح اللوحة إذا أغلقها المستخدم أثناء تحميل الصورة أو اختار شخصاً آخر.
+ if(selectedPersonCode!==codeOf(p)||panel.classList.contains('hidden'))return;
  const photoMarkup=photo||'<div class="profile-photo-placeholder" aria-hidden="true">👤</div>';
  const bio=p.bio?`<div class="profile-item profile-bio"><strong>نبذة عنه</strong><span>${escapeHtml(p.bio)}</span></div>`:'';
  panel.innerHTML=`<h2>الملف الشخصي</h2><div class="profile-card">${photoMarkup}<div class="profile-details">${field('الاسم الكامل',nameOf(p))}${field('المهنة',p.occupation)}${field('تاريخ الميلاد',p.birth_date)}${field('العمر',ageAt(p.birth_date,p.death_date))}${field('مكان الميلاد',p.birth_place)}${field('تاريخ الوفاة',p.death_date)}${bio}</div></div>`;
+ // innerHTML أعلاه يستبدل زر الإغلاق؛ أعد إنشاءه بعد تحديث المحتوى.
+ openModal('profilePanel');
 }
 
 // Global Auth & Event Logic
