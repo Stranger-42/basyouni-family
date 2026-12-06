@@ -708,8 +708,8 @@ async function renderProfile(p){
  const photoMarkup=photo||'<div class="profile-photo-placeholder" aria-hidden="true">👤</div>';
  const bio=p.bio?`<div class="profile-item profile-bio"><strong>نبذة عنه</strong><span>${escapeHtml(p.bio)}</span></div>`:'';
  panel.innerHTML=`<h2>الملف الشخصي</h2><div class="profile-card">${photoMarkup}<div class="profile-details">${field('الاسم الكامل',nameOf(p))}${field('المهنة',p.occupation)}${field('تاريخ الميلاد',p.birth_date)}${field('العمر',ageAt(p.birth_date,p.death_date))}${field('مكان الميلاد',p.birth_place)}${field('تاريخ الوفاة',p.death_date)}${bio}</div></div>`;
- // innerHTML أعلاه يستبدل زر الإغلاق؛ أعد إنشاءه بعد تحديث المحتوى.
- openModal('profilePanel');
+ // innerHTML يستبدل زر الإغلاق؛ أعد إضافته دون إعادة فتح النافذة أو نقل التركيز.
+ ensureModalCloseButton(panel,false);
 }
 
 // Global Auth & Event Logic
@@ -811,14 +811,18 @@ $('zoomOutBtn').addEventListener('click',()=>setPageZoom(pageZoom-5));
 $('centerTreeBtn').addEventListener('click',()=>{const root=$('tree').querySelector('.tree-root');if(root)centerTree(root);});
 
 const familyPanel=$('familyPanel');
+function ensureModalCloseButton(panel,focus=false){
+ if(!panel)return;
+ if(!panel.querySelector('[data-modal-close]')){
+  const close=document.createElement('button');close.type='button';close.className='modal-close';close.textContent='×';close.setAttribute('aria-label','إغلاق النافذة');close.dataset.modalClose='true';panel.prepend(close);
+ }
+ if(focus)panel.querySelector('[data-modal-close]')?.focus();
+}
 function openModal(id){
  const panel=$(id);if(!panel)return;
  panel.classList.remove('hidden');panel.classList.add('modal-layer');
  document.body.classList.add('modal-active');
- if(!panel.querySelector('[data-modal-close]')){
-  const close=document.createElement('button');close.type='button';close.className='modal-close';close.textContent='×';close.setAttribute('aria-label','إغلاق النافذة');close.dataset.modalClose='true';panel.prepend(close);
- }
- panel.querySelector('[data-modal-close]')?.focus();
+ ensureModalCloseButton(panel,true);
 }
 function closeModal(id){
  const panel=$(id);if(!panel)return;
@@ -863,7 +867,8 @@ document.addEventListener('click',event=>{
 },true);
 
 $('logoutBtn').addEventListener('click',async()=>{try{if(fullscreenActive())await toggleTreeFullscreen();await db.auth.signOut();members=[];$('familyPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');}catch(error){console.error('Sign out failed',error);}});
-$('search').addEventListener('input',renderTree);$('searchBtn').addEventListener('click',()=>{renderTree();const first=$('searchResults').querySelector('button');if(first)first.focus();});$('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('searchBtn').click();}});\n$('searchResults').addEventListener('click',event=>{const result=event.target.closest('[data-search-person]');if(!result)return;revealPerson(result.dataset.searchPerson);});
+$('search').addEventListener('input',renderTree);$('searchBtn').addEventListener('click',()=>{renderTree();const first=$('searchResults').querySelector('button');if(first)first.focus();});$('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('searchBtn').click();}});
+$('searchResults').addEventListener('click',event=>{const result=event.target.closest('[data-search-person]');if(!result)return;revealPerson(result.dataset.searchPerson);});
 $('expandBtn').addEventListener('click',()=>{document.querySelectorAll('#tree details').forEach(x=>x.open=true);syncToggleIcons();});$('collapseBtn').addEventListener('click',()=>{document.querySelectorAll('#tree details').forEach(x=>x.open=false);syncToggleIcons();});
 $('personSelect').addEventListener('change',()=>{const p=members.find(m=>codeOf(m)===$('personSelect').value);if(p){$('personName').value=nameOf(p);fillProposalFields(p);}else $('personName').value='';});$('addChildBtn').addEventListener('click',()=>{if(!canSuggestChildren||!selectedPersonCode)return;$('childParentSelect').value=selectedPersonCode;openModal('childSuggestionPanel');});
 $('childParentSelect').addEventListener('change',()=>{const p=members.find(m=>codeOf(m)===$('childParentSelect').value);if(p)selectPerson(codeOf(p));});
