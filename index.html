@@ -666,8 +666,8 @@ async function renderProfile(p){
  const photoMarkup=photo||'<div class="profile-photo-placeholder" aria-hidden="true">👤</div>';
  const bio=p.bio?`<div class="profile-item profile-bio"><strong>نبذة عنه</strong><span>${escapeHtml(p.bio)}</span></div>`:'';
  panel.innerHTML=`<h2>الملف الشخصي</h2><div class="profile-card">${photoMarkup}<div class="profile-details">${field('الاسم الكامل',nameOf(p))}${field('المهنة',p.occupation)}${field('تاريخ الميلاد',p.birth_date)}${field('العمر',ageAt(p.birth_date,p.death_date))}${field('مكان الميلاد',p.birth_place)}${field('تاريخ الوفاة',p.death_date)}${bio}</div></div>`;
- // innerHTML أعلاه يستبدل زر الإغلاق؛ أعد إنشاءه بعد تحديث المحتوى.
- openModal('profilePanel');
+ // إعادة زر الإغلاق بعد استبدال محتوى اللوحة، دون إعادة فتحها أو خطف التركيز.
+ ensureModalCloseButton(panel,false);
 }
 
 // Global Auth & Event Logic
@@ -753,14 +753,21 @@ function centerTree(target){
 let pageZoom=75;
 function setPageZoom(value){pageZoom=Math.max(20,Math.min(100,value));$('tree').style.setProperty('--tree-zoom',String(pageZoom/100));$('zoomLevel').textContent=pageZoom+'%';}
 function fitTree(){
- const viewport=$('tree'),root=viewport.querySelector('.tree-root');if(!root)return;
- setPageZoom(75);
+ const viewport=$('tree'),root=viewport&&viewport.querySelector('.tree-root');if(!viewport||!root)return;
+ setPageZoom(100);
  requestAnimationFrame(()=>{
-  const availableW=Math.max(150,viewport.clientWidth-40),availableH=Math.max(150,viewport.clientHeight-60);
-  const contentW=Math.max(root.scrollWidth,root.getBoundingClientRect().width),contentH=Math.max(root.scrollHeight,root.getBoundingClientRect().height);
-  const factor=Math.min(1,availableW/contentW,availableH/contentH);
-  setPageZoom(Math.max(20,Math.floor(factor*100)));
-  requestAnimationFrame(()=>centerTree(root));
+  const cs=getComputedStyle(viewport);
+  const padX=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
+  const padY=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
+  const availableW=Math.max(120,viewport.clientWidth-padX-12);
+  const availableH=Math.max(120,viewport.clientHeight-padY-12);
+  const rect=root.getBoundingClientRect();
+  const actualW=rect.width||0,actualH=rect.height||0;
+  if(!Number.isFinite(actualW)||!Number.isFinite(actualH)||actualW<=0||actualH<=0)return;
+  const scaleFactor=Math.min(1,availableW/actualW,availableH/actualH);
+  const computedZoom=Math.max(20,Math.min(100,Math.floor(scaleFactor*100)));
+  setPageZoom(computedZoom);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>centerTree(root)));
  });
 }
 setPageZoom(pageZoom);
@@ -769,14 +776,18 @@ $('zoomOutBtn').addEventListener('click',()=>setPageZoom(pageZoom-5));
 $('centerTreeBtn').addEventListener('click',()=>{const root=$('tree').querySelector('.tree-root');if(root)centerTree(root);});
 
 const familyPanel=$('familyPanel');
+function ensureModalCloseButton(panel,focus=false){
+ if(!panel)return;
+ if(!panel.querySelector('[data-modal-close]')){
+  const close=document.createElement('button');close.type='button';close.className='modal-close';close.textContent='×';close.setAttribute('aria-label','إغلاق النافذة');close.dataset.modalClose='true';panel.prepend(close);
+ }
+ if(focus)panel.querySelector('[data-modal-close]')?.focus();
+}
 function openModal(id){
  const panel=$(id);if(!panel)return;
  panel.classList.remove('hidden');panel.classList.add('modal-layer');
  document.body.classList.add('modal-active');
- if(!panel.querySelector('[data-modal-close]')){
-  const close=document.createElement('button');close.type='button';close.className='modal-close';close.textContent='×';close.setAttribute('aria-label','إغلاق النافذة');close.dataset.modalClose='true';panel.prepend(close);
- }
- panel.querySelector('[data-modal-close]')?.focus();
+ ensureModalCloseButton(panel,true);
 }
 function closeModal(id){
  const panel=$(id);if(!panel)return;
