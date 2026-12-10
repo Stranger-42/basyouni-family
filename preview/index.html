@@ -55,13 +55,13 @@ button:disabled{opacity:.55;cursor:not-allowed}
   overflow:auto;overscroll-behavior:contain;
   touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch;
   scroll-behavior:smooth;padding:20px 20px 100px 20px;
-  direction:rtl;contain:content;scrollbar-gutter:stable;
+  direction:ltr;contain:content;scrollbar-gutter:stable;
   background:radial-gradient(circle at top,#fcf9f3 0%,#faf6ef 100%);
   border:1px solid #ece0cc;border-radius:12px;
 }
 #tree .tree-root{zoom:var(--tree-zoom,.75);transform-origin:top center}
 .tree-root,.tree-children{list-style:none;margin:0;padding:0}
-.tree-root{display:flex;justify-content:center;align-items:flex-start;min-width:max-content;margin-inline:auto}
+.tree-root{display:flex;justify-content:center;align-items:flex-start;min-width:max-content;margin-inline:auto;direction:rtl}
 .tree-node{position:relative;text-align:center;padding:20px 8px 0;flex:0 0 auto}
 .tree-node:only-child{padding-top:0}
 .tree-node>details{display:inline-block}
@@ -745,10 +745,13 @@ function centerTree(target){
   if(!target.isConnected)return;
   const r=target.getBoundingClientRect(),v=viewport.getBoundingClientRect();
   if(!r.width&&!r.height)return;
-  const currentLeft=viewport.scrollLeft,currentTop=viewport.scrollTop;
-  const dx=(r.left+r.width/2)-(v.left+v.width*.5),dy=(r.top+r.height/2)-(v.top+v.height*.46);
-  const maxLeft=Math.max(0,viewport.scrollWidth-viewport.clientWidth),maxTop=Math.max(0,viewport.scrollHeight-viewport.clientHeight);
-  const nextLeft=Math.max(-maxLeft,Math.min(0,currentLeft+dx)),nextTop=Math.max(0,Math.min(maxTop,currentTop+dy));
+  const dx=(r.left+r.width/2)-(v.left+v.width*.5);
+  const dy=(r.top+r.height/2)-(v.top+v.height*.46);
+  const maxLeft=Math.max(0,viewport.scrollWidth-viewport.clientWidth);
+  const maxTop=Math.max(0,viewport.scrollHeight-viewport.clientHeight);
+  // #tree uses an LTR scroll coordinate system; the family tree itself stays RTL.
+  const nextLeft=Math.max(0,Math.min(maxLeft,viewport.scrollLeft+dx));
+  const nextTop=Math.max(0,Math.min(maxTop,viewport.scrollTop+dy));
   viewport.scrollTo({left:nextLeft,top:nextTop,behavior:'smooth'});
  };
  requestAnimationFrame(()=>requestAnimationFrame(run));
