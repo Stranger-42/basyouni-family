@@ -858,7 +858,7 @@ function fitTree(){
 setPageZoom(pageZoom);
 $('zoomInBtn').addEventListener('click',()=>setPageZoom(pageZoom+5));
 $('zoomOutBtn').addEventListener('click',()=>setPageZoom(pageZoom-5));
-$('centerTreeBtn').addEventListener('click',()=>{const root=$('tree').querySelector('.tree-root');if(root)centerTree(root);});
+$('centerTreeBtn').addEventListener('click',()=>autoCenterTree());
 
 const familyPanel=$('familyPanel');
 function ensureModalCloseButton(panel,focus=false){
