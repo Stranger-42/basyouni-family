@@ -555,7 +555,13 @@ function applyInitialFiveBranches(){
 function autoCenterTree(){
  const viewport=$('tree'),root=viewport&&viewport.querySelector('.tree-root');
  if(!viewport||!root)return;
- requestAnimationFrame(()=>requestAnimationFrame(()=>centerTree(root)));
+ // In an RTL tree inside an LTR scroll viewport, the logical start is the
+ // right edge. Start there so the root ancestors are fully visible on phones.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(!root.isConnected)return;
+  const maxLeft=Math.max(0,viewport.scrollWidth-viewport.clientWidth);
+  viewport.scrollTo({left:maxLeft,top:0,behavior:'auto'});
+ }));
 }
 
 function bindTreeEvents(){
