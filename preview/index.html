@@ -358,6 +358,48 @@ body.is-tree-fullscreen{overflow:hidden}
   .tree-children>.tree-node{padding-top:8px;}
 }
 </style>
+<style id="final-tree-viewport-override">
+/* Final override: neutralize older conflicting rail/fullscreen rules. */
+#familyPanel #tree-container{
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+  position:relative!important;min-height:0!important;height:auto!important;
+  width:100%!important;max-width:100%!important;overflow:hidden!important;
+}
+#familyPanel #tree-container>.tree-right-rail{
+  position:relative!important;inset:auto!important;right:auto!important;left:auto!important;
+  top:auto!important;bottom:auto!important;transform:none!important;
+  display:flex!important;flex:0 0 auto!important;flex-direction:row!important;
+  align-items:center!important;justify-content:flex-start!important;flex-wrap:nowrap!important;
+  gap:4px!important;width:100%!important;max-width:100%!important;max-height:none!important;
+  overflow-x:auto!important;overflow-y:hidden!important;box-sizing:border-box!important;
+  padding:4px 6px!important;margin:0 0 6px!important;
+  background:rgba(252,250,246,.98)!important;border:1px solid #e1d3bc!important;
+  border-radius:10px!important;
+}
+#familyPanel #tree-container>.tree-right-rail button{
+  position:static!important;flex:0 0 34px!important;width:34px!important;
+  min-width:34px!important;height:34px!important;min-height:34px!important;
+  margin:0!important;padding:4px!important;transform:none!important;
+}
+#familyPanel #tree-container>.tree-right-rail .rail-zoom-level{
+  position:static!important;flex:0 0 42px!important;width:42px!important;
+  min-width:42px!important;height:28px!important;margin:0!important;
+}
+#familyPanel #tree{
+  position:relative!important;display:block!important;flex:1 1 0!important;
+  width:100%!important;max-width:100%!important;height:auto!important;
+  min-height:0!important;max-height:none!important;box-sizing:border-box!important;
+  overflow:auto!important;overscroll-behavior:contain!important;
+  padding:14px 12px 54px!important;direction:ltr!important;
+}
+#familyPanel #tree .tree-root{transform-origin:top right!important;}
+#familyPanel:fullscreen #tree-container,
+#familyPanel.is-fullscreen-fallback #tree-container{display:flex!important;flex-direction:column!important;min-height:0!important;}
+#familyPanel:fullscreen #tree-container>.tree-right-rail,
+#familyPanel.is-fullscreen-fallback #tree-container>.tree-right-rail{position:relative!important;inset:auto!important;transform:none!important;flex-direction:row!important;}
+#familyPanel:fullscreen #tree,
+#familyPanel.is-fullscreen-fallback #tree{flex:1 1 0!important;min-height:0!important;height:auto!important;padding:14px 12px 54px!important;}
+</style>
 </head>
 <body>
 <header><h1>شجرة عائلة بسيوني</h1><div>الأردن – العقبة</div><p class="tagline">جذورٌ تجمعنا، وأجيالٌ تحمل اسمنا، وتاريخٌ نفخر به ونحفظه معاً</p></header>
