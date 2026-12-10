@@ -637,6 +637,28 @@ function autoCenterTree(){
  }));
 }
 
+function toggleDetailsKeepingPosition(details){
+ const viewport=$('tree');
+ const summary=details?.querySelector(':scope > summary');
+ if(!viewport||!details||!summary)return;
+ const before=summary.getBoundingClientRect();
+ details.open=!details.open;
+ syncToggleIcons();
+ // Wait for the opened/closed descendants to finish layout, then compensate
+ // for any movement of the clicked summary in both scroll directions.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(!summary.isConnected||!viewport.isConnected)return;
+  const after=summary.getBoundingClientRect();
+  const dx=after.left-before.left;
+  const dy=after.top-before.top;
+  const maxLeft=Math.max(0,viewport.scrollWidth-viewport.clientWidth);
+  const maxTop=Math.max(0,viewport.scrollHeight-viewport.clientHeight);
+  const nextLeft=Math.max(0,Math.min(maxLeft,viewport.scrollLeft+dx));
+  const nextTop=Math.max(0,Math.min(maxTop,viewport.scrollTop+dy));
+  viewport.scrollTo({left:nextLeft,top:nextTop,behavior:'auto'});
+ }));
+}
+
 function bindTreeEvents(){
  const treeEl=$('tree');
  if(!treeEl||treeEl.dataset.bound==='1')return;
@@ -650,9 +672,18 @@ function bindTreeEvents(){
    e.stopPropagation();
    const details=toggleBtn.closest('details');
    if(!details)return;
-   details.open=!details.open;
-   syncToggleIcons();
-   // Keep the user's current viewport position when a branch is opened or closed.
+   toggleDetailsKeepingPosition(details);
+   return;
+  }
+
+  // Tapping the person's name toggles the branch while preserving that
+  // person's exact on-screen position; buttons inside summary keep their actions.
+  const summary=e.target.closest('summary');
+  if(summary&&!e.target.closest('button')){
+   e.preventDefault();
+   e.stopPropagation();
+   const details=summary.closest('details');
+   if(details)toggleDetailsKeepingPosition(details);
    return;
   }
 
