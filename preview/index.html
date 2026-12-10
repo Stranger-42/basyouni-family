@@ -54,8 +54,8 @@ button:disabled{opacity:.55;cursor:not-allowed}
   min-height:400px;max-height:80dvh;
   overflow:auto;overscroll-behavior:contain;
   touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch;
-  scroll-behavior:smooth;padding:20px 20px 100px 20px;
-  direction:ltr;contain:content;scrollbar-gutter:stable;
+  scroll-behavior:auto;padding:20px 20px 100px 20px;
+  direction:ltr;contain:content;scrollbar-gutter:stable;overflow-anchor:none;
   background:radial-gradient(circle at top,#fcf9f3 0%,#faf6ef 100%);
   border:1px solid #ece0cc;border-radius:12px;
 }
@@ -579,10 +579,7 @@ function bindTreeEvents(){
    if(!details)return;
    details.open=!details.open;
    syncToggleIcons();
-   if(details.open){
-    const summary=details.querySelector(':scope > summary');
-    centerTree(summary||details);
-   }
+   // Keep the user's current viewport position when a branch is opened or closed.
    return;
   }
 
