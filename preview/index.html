@@ -164,12 +164,15 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 /* Floating control rail (Zoom & Navigation) */
 .tree-right-rail{
-  position:absolute;right:8px;top:80px;z-index:8000;
-  display:flex;flex-direction:column;gap:5px;
-  background:rgba(252,250,246,.9);padding:6px;border:1px solid #e1d3bc;border-radius:12px;
+  position:relative;right:auto;top:auto;z-index:8000;
+  display:flex;flex-direction:row;align-items:center;justify-content:flex-start;
+  flex-wrap:nowrap;gap:4px;width:100%;box-sizing:border-box;
+  overflow-x:auto;overscroll-behavior-x:contain;
+  background:rgba(252,250,246,.96);padding:5px;
+  border:1px solid #e1d3bc;border-radius:12px;
 }
 .tree-right-rail button,.zoom-controls button{
-  width:40px;height:40px;padding:6px;background:#fff;color:#524232;
+  width:34px;height:34px;min-width:34px;padding:4px;background:#fff;color:#524232;
   border:1px solid #d4c5b0;border-radius:8px;font-size:16px;font-weight:bold;
   display:grid;place-items:center;cursor:pointer;margin:0;box-shadow:0 2px 5px #38281708;
 }
@@ -798,19 +801,16 @@ function fitTree(){
   const padX=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
   const padY=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
   const availableW=Math.max(120,viewport.clientWidth-padX-12);
-  const availableH=Math.max(120,viewport.clientHeight-padY-12);
   const rect=root.getBoundingClientRect();
-  const actualW=rect.width||0,actualH=rect.height||0;
-  if(!Number.isFinite(actualW)||!Number.isFinite(actualH)||actualW<=0||actualH<=0)return;
-  // Keep the tree readable on phones: width may scroll horizontally rather than
-  // shrinking the whole family tree to tiny text. Height still constrains zoom.
+  const actualW=rect.width||0;
+  if(!Number.isFinite(actualW)||actualW<=0)return;
+  // Keep labels readable. A tall or wide family tree should scroll inside the
+  // viewport, not force every node to shrink to fit the phone.
   const widthFit=availableW/actualW;
-  const heightFit=availableH/actualH;
-  const readableWidthFit=Math.max(0.62,widthFit);
-  const scaleFactor=Math.min(1,readableWidthFit,heightFit);
-  const computedZoom=Math.max(55,Math.min(100,Math.floor(scaleFactor*100)));
+  const readableScale=Math.max(0.68,Math.min(0.90,widthFit));
+  const computedZoom=Math.floor(readableScale*100);
   setPageZoom(computedZoom);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>centerTree(root)));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>autoCenterTree()));
  });
 }
 setPageZoom(pageZoom);
