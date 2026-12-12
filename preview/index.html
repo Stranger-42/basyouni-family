@@ -628,12 +628,15 @@ function applyInitialFiveBranches(){
 function autoCenterTree(){
  const viewport=$('tree'),root=viewport&&viewport.querySelector('.tree-root');
  if(!viewport||!root)return;
- // In an RTL tree inside an LTR scroll viewport, the logical start is the
- // right edge. Start there so the root ancestors are fully visible on phones.
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   if(!root.isConnected)return;
+  const vr=viewport.getBoundingClientRect();
+  const rr=root.getBoundingClientRect();
   const maxLeft=Math.max(0,viewport.scrollWidth-viewport.clientWidth);
-  viewport.scrollTo({left:maxLeft,top:0,behavior:'auto'});
+  const maxTop=Math.max(0,viewport.scrollHeight-viewport.clientHeight);
+  const dx=(rr.left+rr.width/2)-(vr.left+vr.width/2);
+  const left=Math.max(0,Math.min(maxLeft,viewport.scrollLeft+dx));
+  viewport.scrollTo({left,top:Math.max(0,Math.min(maxTop,viewport.scrollTop)),behavior:'auto'});
  }));
 }
 
@@ -867,24 +870,10 @@ function centerTree(target){
 let pageZoom=75;
 function setPageZoom(value){pageZoom=Math.max(20,Math.min(100,value));$('tree').style.setProperty('--tree-zoom',String(pageZoom/100));$('zoomLevel').textContent=pageZoom+'%';}
 function fitTree(){
- const viewport=$('tree'),root=viewport&&viewport.querySelector('.tree-root');if(!viewport||!root)return;
- setPageZoom(100);
- requestAnimationFrame(()=>{
-  const cs=getComputedStyle(viewport);
-  const padX=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
-  const padY=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
-  const availableW=Math.max(120,viewport.clientWidth-padX-12);
-  const rect=root.getBoundingClientRect();
-  const actualW=rect.width||0;
-  if(!Number.isFinite(actualW)||actualW<=0)return;
-  // Keep labels readable. A tall or wide family tree should scroll inside the
-  // viewport, not force every node to shrink to fit the phone.
-  const widthFit=availableW/actualW;
-  const readableScale=Math.max(0.68,Math.min(0.90,widthFit));
-  const computedZoom=Math.floor(readableScale*100);
-  setPageZoom(computedZoom);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>autoCenterTree()));
- });
+ // Keep the user's selected zoom. Centering is handled separately after layout.
+ const viewport=$('tree');
+ if(!viewport||!viewport.querySelector('.tree-root'))return;
+ requestAnimationFrame(()=>requestAnimationFrame(()=>autoCenterTree()));
 }
 setPageZoom(pageZoom);
 $('zoomInBtn').addEventListener('click',()=>setPageZoom(pageZoom+5));
@@ -950,7 +939,16 @@ document.addEventListener('click',event=>{
 $('logoutBtn').addEventListener('click',async()=>{try{if(fullscreenActive())await toggleTreeFullscreen();await db.auth.signOut();members=[];$('familyPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');}catch(error){console.error('Sign out failed',error);}});
 let hadSearchQuery=false;
 $('search').addEventListener('input',()=>{const q=$('search').value.trim();const clearedManually=hadSearchQuery&&!q;hadSearchQuery=Boolean(q);renderTree({restoreInitialBranches:clearedManually});});$('searchBtn').addEventListener('click',()=>{renderTree();const first=$('searchResults').querySelector('button');if(first)first.focus();});$('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('searchBtn').click();}});
-$('expandBtn').addEventListener('click',()=>{document.querySelectorAll('#tree details').forEach(x=>x.open=true);syncToggleIcons();});$('collapseBtn').addEventListener('click',()=>{document.querySelectorAll('#tree details').forEach(x=>x.open=false);syncToggleIcons();});
+$('expandBtn').addEventListener('click',()=>{
+ document.querySelectorAll('#tree details').forEach(x=>x.open=true);
+ syncToggleIcons();
+ requestAnimationFrame(()=>requestAnimationFrame(()=>autoCenterTree()));
+});
+$('collapseBtn').addEventListener('click',()=>{
+ document.querySelectorAll('#tree details').forEach(x=>x.open=false);
+ syncToggleIcons();
+ requestAnimationFrame(()=>requestAnimationFrame(()=>autoCenterTree()));
+});
 $('personSelect').addEventListener('change',()=>{const p=members.find(m=>codeOf(m)===$('personSelect').value);if(p){$('personName').value=nameOf(p);fillProposalFields(p);}else $('personName').value='';});$('addChildBtn').addEventListener('click',()=>{if(!canSuggestChildren||!selectedPersonCode)return;$('childParentSelect').value=selectedPersonCode;openModal('childSuggestionPanel');});
 $('childParentSelect').addEventListener('change',()=>{const p=members.find(m=>codeOf(m)===$('childParentSelect').value);if(p)selectPerson(codeOf(p));});
 $('childSuggestionForm').addEventListener('submit',async e=>{
