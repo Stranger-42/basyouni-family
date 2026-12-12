@@ -401,6 +401,20 @@ body.is-tree-fullscreen{overflow:hidden}
 #familyPanel.is-fullscreen-fallback #tree{flex:1 1 0!important;min-height:0!important;height:auto!important;padding:14px 12px 54px!important;}
  .dedication{margin:12px auto 0;max-width:760px;padding:10px 14px;border:1px solid rgba(240,223,197,.35);border-radius:12px;color:#fff4e4;font-size:14px;line-height:1.9;background:rgba(255,255,255,.07)}.dedication span{font-size:12px;color:#e8d2b2}
 #email,#loginForm label[for="email"],#editPanelBtn{display:none!important}#loginPanel>.actions,#resetRequestPanel,#passwordRecoveryPanel,#signupPanel{display:none!important}
+
+/* Immersive tree on entry: fill the available viewport and prioritize landscape use. */
+body.is-tree-fullscreen>main{width:100vw!important;max-width:none!important;margin:0!important;padding:0!important}
+#familyPanel.is-fullscreen-fallback{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;z-index:12000!important;overflow:hidden!important;background:var(--cream)!important}
+#familyPanel.is-fullscreen-fallback>.panel{height:100dvh!important;min-height:0!important;width:100vw!important;padding:8px!important;margin:0!important;border:0!important;border-radius:0!important;display:flex!important;flex-direction:column!important}
+#familyPanel.is-fullscreen-fallback #tree-container{flex:1 1 0!important;min-height:0!important;height:auto!important}
+#familyPanel.is-fullscreen-fallback #tree{flex:1 1 0!important;min-height:0!important;height:auto!important;max-height:none!important}
+#familyPanel.is-fullscreen-fallback .tree-right-rail{z-index:12002!important}
+#familyPanel.is-fullscreen-fallback .bottom-controls{z-index:12002!important}
+@media (orientation:portrait) and (max-width:900px){
+ #familyPanel.is-fullscreen-fallback>.panel{padding:5px!important}
+ #familyPanel.is-fullscreen-fallback #tree{min-height:0!important}
+}
+
 </style>
 </head>
 <body>
@@ -836,6 +850,18 @@ $('passwordRecoveryForm').addEventListener('submit',async e=>{
 db.auth.onAuthStateChange((event,session)=>{if(event==='PASSWORD_RECOVERY'&&session){passwordRecoveryRequested=true;showPasswordRecovery();}});
 
 $('loginForm').addEventListener('submit',async e=>{
+ // Enter the immersive tree surface from the user's tap; native fullscreen/landscape are best-effort.
+ const immersivePanel=$('familyPanel');
+ immersivePanel.classList.remove('hidden');
+ immersivePanel.classList.add('is-fullscreen-fallback');
+ document.body.classList.add('is-tree-fullscreen');
+ if(immersivePanel.requestFullscreen){
+  immersivePanel.requestFullscreen().then(()=>{
+   updateFullscreenUI(true);
+   try{if(screen.orientation?.lock)screen.orientation.lock('landscape').catch(()=>{});}catch(_){}
+  }).catch(()=>{});
+ }
+ 
  e.preventDefault();if(loginInProgress)return;loginInProgress=true;const button=$('loginBtn');button.disabled=true;
  const identifier="family-viewer@basyouni-family.com";const password=$('password').value;
  try{
@@ -1010,7 +1036,7 @@ async function refreshChildReviewQueue(){
   card.append(approve,reject);box.appendChild(card);
  });
 }
-function denyFamilyAccess(reason){members=[];currentUser=null;$('familyPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('tree').textContent='';$('profilePanel').innerHTML='<h2>الملف الشخصي</h2><p>اختر فرداً من الشجرة لعرض معلوماته.</p>';$('profilePanel').classList.add('hidden');$('editPanelBtn').disabled=true;selectedPersonCode=null;$('personSelect').innerHTML='<option value="">اختر الفرد</option>';$('personName').value='';message('loginMessage',reason||'هذا الحساب غير معتمد لعرض شجرة العائلة. يرجى التواصل مع الإدارة.','error');}
+function denyFamilyAccess(reason){try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});}catch(_){}familyPanel?.classList.remove('is-fullscreen-fallback');document.body.classList.remove('is-tree-fullscreen');members=[];currentUser=null;$('familyPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');$('tree').textContent='';$('profilePanel').innerHTML='<h2>الملف الشخصي</h2><p>اختر فرداً من الشجرة لعرض معلوماته.</p>';$('profilePanel').classList.add('hidden');$('editPanelBtn').disabled=true;selectedPersonCode=null;$('personSelect').innerHTML='<option value="">اختر الفرد</option>';$('personName').value='';message('loginMessage',reason||'هذا الحساب غير معتمد لعرض شجرة العائلة. يرجى التواصل مع الإدارة.','error');}
 async function start(){
  const {data:{user},error:userError}=await db.auth.getUser();
  if(userError||!user){denyFamilyAccess('يرجى تسجيل الدخول بحساب العائلة المعتمد.');return false;}
@@ -1023,7 +1049,7 @@ async function start(){
  const loaded=await loadFamily();
  if(!loaded){denyFamilyAccess('تعذر التحقق من صلاحية عرض الشجرة أو تحميل بياناتها. لم يتم عرض أي بيانات.');return false;}
  await recordFamilyVisit();$('loginPanel').classList.add('hidden');$('familyPanel').classList.remove('hidden');
- updateFullscreenUI(false);requestAnimationFrame(()=>fitTree());
+ familyPanel.classList.add('is-fullscreen-fallback');document.body.classList.add('is-tree-fullscreen');updateFullscreenUI(true);requestAnimationFrame(()=>fitTree());
  if(isFamilyAdmin)await refreshChildReviewQueue();return true;
 }
 (async()=>{
