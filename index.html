@@ -321,6 +321,27 @@ body.is-tree-fullscreen>main{width:100vw!important;max-width:none!important;marg
  #familyPanel.is-fullscreen-fallback #tree{min-height:0!important}
 }
 
+/* Distinct visual groups: branch expansion vs screen zoom */
+.tree-right-rail #openFiveBtn,
+.tree-right-rail #expandBtn,
+.tree-right-rail #collapseBtn{
+ background:#e7f1e8!important;color:#245c36!important;
+ border:1px solid #8fb99a!important;border-radius:10px!important;
+ font-size:19px!important;font-weight:800!important;
+}
+.tree-right-rail #openFiveBtn{background:#dcebdd!important;color:#285c38!important;}
+.tree-right-rail #expandBtn::after{content:"";display:block;}
+.tree-right-rail #zoomOutBtn,
+.tree-right-rail #zoomInBtn{
+ background:#e8eff8!important;color:#24558a!important;
+ border:1px solid #9bb6d5!important;border-radius:50%!important;
+ font-size:22px!important;font-weight:800!important;
+}
+.tree-right-rail #centerTreeBtn,
+.tree-right-rail #fullscreenBtn{
+ background:#f2eee7!important;color:#66513a!important;
+ border:1px solid #cdbda6!important;border-radius:10px!important;
+}
 </style>
 </head>
 <body>
@@ -337,8 +358,8 @@ body.is-tree-fullscreen>main{width:100vw!important;max-width:none!important;marg
 <div id="tree-container" style="position:relative;flex:1 1 auto;min-height:350px;">
 <div id="tree-right-rail" class="tree-right-rail" aria-label="أدوات التحكم بالشجرة">
 <button type="button" id="openFiveBtn" title="فتح الفروع الأولى">٥</button>
-<button type="button" id="expandBtn" title="فتح كل الفروع">＋</button>
-<button type="button" id="collapseBtn" title="إغلاق كل الفروع">−</button>
+<button type="button" id="expandBtn" title="فتح جميع الفروع">▾</button>
+<button type="button" id="collapseBtn" title="إغلاق جميع الفروع">▴</button>
 <button type="button" id="zoomOutBtn" title="تصغير">−</button>
 <div id="zoomLevel" class="rail-zoom-level" title="نسبة التكبير">75%</div>
 <button type="button" id="zoomInBtn" title="تكبير">＋</button>
@@ -575,6 +596,18 @@ function bindTreeEvents(){
  if(!treeEl||treeEl.dataset.bound==='1')return;
  treeEl.dataset.bound='1';
 
+ // معلومات الشخص لها أولوية مستقلة، سواء كان له أبناء أم لا.
+ treeEl.addEventListener('click',e=>{
+  const info=e.target.closest('.profile-info-btn[data-open-profile]');
+  if(info){
+   e.preventDefault();e.stopPropagation();
+   const code=String(info.dataset.openProfile||'');
+   const person=members.find(m=>codeOf(m)===code);
+   if(person){selectPerson(code);renderProfile(person);}
+   return;
+  }
+ },true);
+
  // النقر على زر الفتح/الإغلاق يبدّل الفرع فقط دون فتح الملف الشخصي
  treeEl.addEventListener('click',e=>{
   const toggleBtn=e.target.closest('.branch-toggle-btn');
@@ -673,17 +706,21 @@ async function renderProfile(p){
  const panel=$('profilePanel');
  const value=(v)=>v?String(v):'غير مسجل';
  const field=(label,v,extra='')=>`<div class="profile-item ${extra}"><strong>${escapeHtml(label)}</strong><span>${escapeHtml(value(v))}</span></div>`;
- panel.innerHTML='<h2>الملف الشخصي</h2><p class="profile-empty">جارٍ تحميل معلومات الفرد...</p>';
  openModal('profilePanel');
- let photo='';
- if(p.photo_url){const url=await approvedPhotoUrl(p.photo_url);if(url)photo=`<img class="profile-photo" src="${escapeHtml(url)}" alt="صورة ${escapeHtml(nameOf(p))}" loading="lazy">`;}
- // لا نعيد فتح اللوحة إذا أغلقها المستخدم أثناء تحميل الصورة أو اختار شخصاً آخر.
- if(selectedPersonCode!==codeOf(p)||panel.classList.contains('hidden'))return;
- const photoMarkup=photo||'<div class="profile-photo-placeholder" aria-hidden="true">👤</div>';
  const bio=p.bio?`<div class="profile-item profile-bio"><strong>نبذة عنه</strong><span>${escapeHtml(p.bio)}</span></div>`:'';
- panel.innerHTML=`<h2>الملف الشخصي</h2><div class="profile-card">${photoMarkup}<div class="profile-details">${field('الاسم الكامل',nameOf(p))}${field('المهنة',p.occupation)}${field('تاريخ الميلاد',p.birth_date)}${field('العمر',ageAt(p.birth_date,p.death_date))}${field('مكان الميلاد',p.birth_place)}${field('تاريخ الوفاة',p.death_date)}${bio}</div></div>`;
- // إعادة زر الإغلاق بعد استبدال محتوى اللوحة، دون إعادة فتحها أو خطف التركيز.
+ const photoMarkup='<div class="profile-photo-placeholder" aria-hidden="true">👤</div>';
+ panel.innerHTML=`<h2>الملف الشخصي</h2><div class="profile-card" id="profileCardContent">${photoMarkup}<div class="profile-details">${field('الاسم الكامل',nameOf(p))}${field('المهنة',p.occupation)}${field('تاريخ الميلاد',p.birth_date)}${field('العمر',ageAt(p.birth_date,p.death_date))}${field('مكان الميلاد',p.birth_place)}${field('تاريخ الوفاة',p.death_date)}${bio}</div></div>`;
  ensureModalCloseButton(panel,false);
+ if(p.photo_url){
+  try{
+   const url=await approvedPhotoUrl(p.photo_url);
+   if(url&&selectedPersonCode===codeOf(p)&&!panel.classList.contains('hidden')){
+    const card=$('profileCardContent');
+    const placeholder=card?.querySelector('.profile-photo-placeholder');
+    if(placeholder){const img=document.createElement('img');img.className='profile-photo';img.src=url;img.alt='صورة '+nameOf(p);img.loading='lazy';placeholder.replaceWith(img);}
+   }
+  }catch(error){console.warn('تعذر تحميل صورة الملف الشخصي',error);}
+ }
 }
 
 // Global Auth & Event Logic
