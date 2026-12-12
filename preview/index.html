@@ -6,15 +6,15 @@
 <title>عائلة بسيوني - الأردن، العقبة</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-// Preview safety: permit sign-in and read-only browsing only.
-// Prevent all form submissions except the login form, and block actions that
-// could change account state or family data from this preview page.
+// READ-ONLY PREVIEW SAFETY: login + authorized SELECT only.
+// All proposal, upload, review, password-reset, and account-registration actions are blocked.
 document.addEventListener('submit',event=>{
  if(event.target?.id==='loginForm')return;
  event.preventDefault();event.stopImmediatePropagation();
  const target=event.target;
- const messageId=target?.id==='signupForm'?'signupMessage':target?.id==='resetRequestForm'?'resetMessage':target?.id==='passwordRecoveryForm'?'passwordRecoveryMessage':target?.id==='childSuggestionForm'?'childSuggestionMessage':'suggestMessage';
- const box=$(messageId);if(box)box.textContent='الإرسال معطّل في نسخة المعاينة؛ لم يتم إرسال أي بيانات.';
+ const id=target?.id==='childSuggestionForm'?'childSuggestionMessage':'suggestMessage';
+ const box=document.getElementById(id);
+ if(box)box.textContent='هذه معاينة للقراءة فقط؛ لم يتم إرسال أي بيانات أو تعديلها.';
 },true);
 document.addEventListener('click',event=>{
  const blocked=event.target.closest('#showSignupBtn,#forgotPasswordBtn,#resetRequestBtn,#saveNewPasswordBtn,#signupBtn,#editPanelBtn,#addChildBtn,#reviewChildrenBtn,#childSubmitBtn,[data-approve-child],[data-reject-child]');
@@ -26,21 +26,14 @@ document.addEventListener('click',event=>{
 *{box-sizing:border-box}
 :root{--ink:#302a22;--brown:#725638;--gold:#b99768;--cream:#f7f3ec;--line:#d8c5a8}
 body{margin:0;background:var(--cream);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
-@supports (height:100dvh){body:has(#familyPanel:not(.hidden)){height:100dvh}}
-@supports not (height:100dvh){body:has(#familyPanel:not(.hidden)){height:100vh}}
-body:has(#familyPanel:not(.hidden)){display:flex;flex-direction:column;overflow:hidden}
-body:has(#familyPanel:not(.hidden))>header,body:has(#familyPanel:not(.hidden))>footer{flex:0 0 auto}
-body:has(#familyPanel:not(.hidden))>main{flex:1 1 0;min-height:0;width:100%;max-width:none;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden}
-
 header{text-align:center;padding:26px 15px 20px;background:linear-gradient(135deg,#34291f,#655039);color:#fff}
 header h1{margin:0 0 6px;font-size:clamp(22px,4vw,30px)}
 .tagline{margin:8px auto 0;max-width:600px;color:#f0dfc5;line-height:1.6;font-size:14px}
 main{max-width:1200px;margin:15px auto;padding:0 10px}
 #familyPanel{width:100%}
-main:has(#familyPanel:not(.hidden)){flex:1 1 0;min-height:0;height:auto;width:100%;max-width:none;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden}
+main:has(#familyPanel:not(.hidden)){width:100%;max-width:none;margin:0;padding:0}
 .panel{background:#fff;border:1px solid #eee5d9;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 4px 16px #38281708}
-#familyPanel{display:flex;flex:1 1 0;flex-direction:column;min-height:0;height:100%}
-#familyPanel>.panel{width:100%;height:100%;min-height:0;flex:1 1 0;margin:0;border-radius:0;border-inline:0;padding:10px;display:flex;flex-direction:column;overflow:hidden}
+#familyPanel>.panel{width:100%;min-height:100dvh;margin:0;border-radius:0;border-inline:0;padding:10px;display:flex;flex-direction:column}
 h2{font-size:18px;color:var(--brown);margin:0 0 10px}
 input,select,textarea{width:100%;padding:10px;border:1px solid #ddd2c3;border-radius:8px;font-size:15px;margin:6px 0 10px;background:#fff;color:var(--ink)}
 input:focus,select:focus,textarea:focus{outline:2px solid #c9ad85;border-color:var(--gold)}
@@ -57,17 +50,18 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 /* Tree viewport & layout */
 #tree{
-  width:100%;box-sizing:border-box;flex:1 1 0;min-height:0;max-height:none;height:100%;
+  width:100%;box-sizing:border-box;flex:1 1 auto;
+  min-height:400px;max-height:80dvh;
   overflow:auto;overscroll-behavior:contain;
   touch-action:pan-x pan-y pinch-zoom;-webkit-overflow-scrolling:touch;
-  scroll-behavior:smooth;padding:20px 20px 100px 20px;
-  direction:rtl;contain:content;scrollbar-gutter:stable;
+  scroll-behavior:auto;padding:20px 20px 100px 20px;
+  direction:ltr;contain:content;scrollbar-gutter:stable;overflow-anchor:none;
   background:radial-gradient(circle at top,#fcf9f3 0%,#faf6ef 100%);
   border:1px solid #ece0cc;border-radius:12px;
 }
 #tree .tree-root{zoom:var(--tree-zoom,.75);transform-origin:top center}
 .tree-root,.tree-children{list-style:none;margin:0;padding:0}
-.tree-root{display:flex;justify-content:center;align-items:flex-start;min-width:max-content;margin-inline:auto}
+.tree-root{display:flex;justify-content:center;align-items:flex-start;min-width:max-content;margin-inline:auto;direction:rtl}
 .tree-node{position:relative;text-align:center;padding:20px 8px 0;flex:0 0 auto}
 .tree-node:only-child{padding-top:0}
 .tree-node>details{display:inline-block}
@@ -170,12 +164,15 @@ button:disabled{opacity:.55;cursor:not-allowed}
 
 /* Floating control rail (Zoom & Navigation) */
 .tree-right-rail{
-  position:absolute;right:8px;top:80px;z-index:8000;
-  display:flex;flex-direction:column;gap:5px;
-  background:rgba(252,250,246,.9);padding:6px;border:1px solid #e1d3bc;border-radius:12px;
+  position:relative;right:auto;top:auto;z-index:8000;
+  display:flex;flex-direction:row;align-items:center;justify-content:flex-start;
+  flex-wrap:nowrap;gap:4px;width:100%;box-sizing:border-box;
+  overflow-x:auto;overscroll-behavior-x:contain;
+  background:rgba(252,250,246,.96);padding:5px;
+  border:1px solid #e1d3bc;border-radius:12px;
 }
 .tree-right-rail button,.zoom-controls button{
-  width:40px;height:40px;padding:6px;background:#fff;color:#524232;
+  width:34px;height:34px;min-width:34px;padding:4px;background:#fff;color:#524232;
   border:1px solid #d4c5b0;border-radius:8px;font-size:16px;font-weight:bold;
   display:grid;place-items:center;cursor:pointer;margin:0;box-shadow:0 2px 5px #38281708;
 }
@@ -243,11 +240,170 @@ body.is-tree-fullscreen{overflow:hidden}
   .profile-photo,.profile-photo-placeholder{max-width:120px;margin:0 auto}
   .profile-details{grid-template-columns:1fr}
 }
+
+/* 2026-12-06: mobile tree viewport and clean text-node presentation */
+#familyPanel>.panel{
+  min-height:calc(100dvh - 110px)!important;
+  height:calc(100dvh - 110px)!important;
+  display:flex!important;flex-direction:column!important;
+}
+#tree-container{display:flex!important;flex:1 1 0!important;min-height:0!important;position:relative!important;}
+#familyPanel #tree{
+  flex:1 1 0!important;height:auto!important;min-height:0!important;
+  max-height:none!important;width:100%!important;max-width:100%!important;
+  box-sizing:border-box!important;overflow:auto!important;
+}
+.tree-node>details>summary,.tree-leaf{
+  min-width:0!important;max-width:220px!important;min-height:32px!important;
+  padding:3px 5px!important;gap:5px!important;
+  border:0!important;border-radius:4px!important;
+  background:transparent!important;box-shadow:none!important;
+  font-size:14px!important;font-weight:700!important;
+}
+.tree-node>details[open]>summary,.tree-leaf{
+  border:0!important;background:transparent!important;box-shadow:none!important;
+}
+.tree-node>details>summary:hover,.tree-leaf:hover{
+  border:0!important;background:rgba(185,151,104,.10)!important;
+  box-shadow:none!important;
+}
+.node-label-wrapper{padding:3px 4px!important;border-radius:4px!important;}
+.tree-right-rail{
+  position:absolute!important;right:8px!important;top:12px!important;
+  bottom:auto!important;left:auto!important;transform:none!important;
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  gap:4px!important;padding:0!important;background:transparent!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+  max-height:calc(100% - 24px)!important;overflow:visible!important;
+}
+.tree-right-rail button,#bottomLeftDock button{
+  display:grid!important;place-items:center!important;
+  width:36px!important;min-width:36px!important;height:36px!important;min-height:36px!important;
+  margin:0!important;padding:0!important;background:transparent!important;
+  color:#60482e!important;border:0!important;border-radius:8px!important;
+  box-shadow:none!important;font-size:18px!important;font-weight:700!important;
+}
+.tree-right-rail button:hover,#bottomLeftDock button:hover{
+  background:rgba(185,151,104,.13)!important;text-decoration:none!important;
+}
+.tree-right-rail .rail-zoom-level{
+  width:auto!important;min-width:36px!important;height:24px!important;
+  padding:2px!important;background:transparent!important;border-radius:0!important;
+  color:#60482e!important;font-size:11px!important;text-align:center!important;
+}
+#bottomLeftDock{
+  display:flex!important;position:fixed!important;left:10px!important;
+  bottom:calc(10px + env(safe-area-inset-bottom,0px))!important;
+  gap:8px!important;padding:0!important;background:transparent!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+#familyPanel:fullscreen,#familyPanel.is-fullscreen-fallback{
+  width:100vw!important;height:100dvh!important;min-height:100dvh!important;
+}
+#familyPanel:fullscreen>.panel,#familyPanel.is-fullscreen-fallback>.panel{
+  width:100%!important;height:100dvh!important;min-height:0!important;
+  margin:0!important;padding:8px!important;display:flex!important;flex-direction:column!important;
+}
+#familyPanel:fullscreen #tree-container,#familyPanel.is-fullscreen-fallback #tree-container{
+  flex:1 1 0!important;min-height:0!important;height:auto!important;
+}
+#familyPanel:fullscreen #tree,#familyPanel.is-fullscreen-fallback #tree{
+  flex:1 1 0!important;height:auto!important;min-height:0!important;max-height:none!important;
+  padding:14px 54px 56px 8px!important;
+}
+#familyPanel:fullscreen .tree-right-rail,#familyPanel.is-fullscreen-fallback .tree-right-rail{
+  position:fixed!important;right:6px!important;top:50%!important;bottom:auto!important;
+  transform:translateY(-50%)!important;max-height:calc(100dvh - 24px)!important;
+}
+@media(max-width:700px){
+  #familyPanel>.panel{height:calc(100dvh - 88px)!important;min-height:calc(100dvh - 88px)!important;padding:6px!important;}
+  #tree-container{min-height:0!important;}
+  #familyPanel #tree{min-height:0!important;padding:12px 48px 48px 6px!important;}
+  .tree-node>details>summary,.tree-leaf{font-size:13px!important;max-width:180px!important;}
+  .tree-right-rail{right:4px!important;top:8px!important;gap:2px!important;}
+  .tree-right-rail button,#bottomLeftDock button{width:34px!important;min-width:34px!important;height:34px!important;min-height:34px!important;}
+  #familyPanel:fullscreen #tree,#familyPanel.is-fullscreen-fallback #tree{padding:10px 44px 44px 6px!important;}
+}
+
+</style>
+<style id="preview-readonly-ui">
+/* Read-only preview: hide every action that could imply family-data editing. */
+#addChildBtn,#editPanelBtn,#reviewChildrenBtn,#suggestPanel,#childSuggestionPanel,#childReviewPanel{display:none!important}
+</style>
+<style id="mobile-tree-layout-fix">
+/* Mobile tree: compact each node before scaling the whole family diagram. */
+@media (max-width: 600px){
+  #tree{padding:16px 28px 80px 28px;}
+  #tree .tree-root{transform-origin:top right;}
+  .tree-node{padding:14px 4px 0;}
+  .tree-node>details>summary,.tree-leaf{
+    min-width:78px;
+    max-width:126px;
+    min-height:40px;
+    padding:6px 5px;
+    gap:3px;
+    font-size:12px;
+    line-height:1.3;
+  }
+  .node-label-wrapper{padding:1px 3px;}
+  .branch-toggle-btn{
+    width:18px;height:18px;min-width:18px;
+    font-size:11px;
+  }
+  .profile-info-btn{
+    width:18px;height:18px;min-width:18px;
+    font-size:11px;
+  }
+  .tree-children{padding-top:14px;}
+  .tree-children>.tree-node{padding-top:8px;}
+}
+</style>
+<style id="final-tree-viewport-override">
+/* Final override: neutralize older conflicting rail/fullscreen rules. */
+#familyPanel #tree-container{
+  display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+  position:relative!important;min-height:0!important;height:auto!important;
+  width:100%!important;max-width:100%!important;overflow:hidden!important;
+}
+#familyPanel #tree-container>.tree-right-rail{
+  position:relative!important;inset:auto!important;right:auto!important;left:auto!important;
+  top:auto!important;bottom:auto!important;transform:none!important;
+  display:flex!important;flex:0 0 auto!important;flex-direction:row!important;
+  align-items:center!important;justify-content:flex-start!important;flex-wrap:nowrap!important;
+  gap:4px!important;width:100%!important;max-width:100%!important;max-height:none!important;
+  overflow-x:auto!important;overflow-y:hidden!important;box-sizing:border-box!important;
+  padding:4px 6px!important;margin:0 0 6px!important;
+  background:rgba(252,250,246,.98)!important;border:1px solid #e1d3bc!important;
+  border-radius:10px!important;
+}
+#familyPanel #tree-container>.tree-right-rail button{
+  position:static!important;flex:0 0 34px!important;width:34px!important;
+  min-width:34px!important;height:34px!important;min-height:34px!important;
+  margin:0!important;padding:4px!important;transform:none!important;
+}
+#familyPanel #tree-container>.tree-right-rail .rail-zoom-level{
+  position:static!important;flex:0 0 42px!important;width:42px!important;
+  min-width:42px!important;height:28px!important;margin:0!important;
+}
+#familyPanel #tree{
+  position:relative!important;display:block!important;flex:1 1 0!important;
+  width:100%!important;max-width:100%!important;height:auto!important;
+  min-height:0!important;max-height:none!important;box-sizing:border-box!important;
+  overflow:auto!important;overscroll-behavior:contain!important;
+  padding:14px 12px 54px!important;direction:ltr!important;
+}
+#familyPanel #tree .tree-root{transform-origin:top right!important;}
+#familyPanel:fullscreen #tree-container,
+#familyPanel.is-fullscreen-fallback #tree-container{display:flex!important;flex-direction:column!important;min-height:0!important;}
+#familyPanel:fullscreen #tree-container>.tree-right-rail,
+#familyPanel.is-fullscreen-fallback #tree-container>.tree-right-rail{position:relative!important;inset:auto!important;transform:none!important;flex-direction:row!important;}
+#familyPanel:fullscreen #tree,
+#familyPanel.is-fullscreen-fallback #tree{flex:1 1 0!important;min-height:0!important;height:auto!important;padding:14px 12px 54px!important;}
 </style>
 </head>
 <body>
-<div id="previewNotice" role="status" style="position:sticky;top:0;z-index:10000;padding:10px 14px;text-align:center;background:#fff0c9;color:#654719;border-bottom:1px solid #d8b979;font-size:13px;font-weight:700">نسخة معاينة تجريبية — جرّب فتح الفروع بالضغط على الأسماء، وزر ⓘ للمعلومات، وعلامة × للإغلاق. تسجيل الدخول للعرض فقط؛ الإرسال والتعديلات معطّلة هنا.</div>
 <header><h1>شجرة عائلة بسيوني</h1><div>الأردن – العقبة</div><p class="tagline">جذورٌ تجمعنا، وأجيالٌ تحمل اسمنا، وتاريخٌ نفخر به ونحفظه معاً</p></header>
+<div role="status" style="margin:8px auto;padding:9px 14px;max-width:900px;border:1px solid #b99768;border-radius:10px;background:#fffaf2;color:#60492f;text-align:center;font-size:13px">نسخة اختبار آمنة — عرض وقراءة فقط. الإضافة والتعديل والموافقات وتسجيل الزيارات معطّلة.</div>
 <main>
 <section id="loginPanel" class="panel"><h2>مرحباً بكم في شجرة العائلة</h2><p class="small">سجّل الدخول بحساب العائلة المصرح به.</p><form id="loginForm"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" placeholder="البريد الإلكتروني" required><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" placeholder="كلمة المرور" required><button id="loginBtn" type="submit">دخول</button></form><div class="actions"><button class="secondary" type="button" id="forgotPasswordBtn">نسيت كلمة المرور؟</button><button class="secondary" type="button" id="showSignupBtn">إنشاء حساب جديد</button></div><section id="resetRequestPanel" class="hidden"><h2>استعادة كلمة المرور</h2><p class="small">أدخل بريدك الإلكتروني وسنرسل لك رابطاً آمناً لتعيين كلمة مرور جديدة.</p><form id="resetRequestForm"><label for="resetEmail">البريد الإلكتروني</label><input id="resetEmail" type="email" autocomplete="email" required placeholder="name@example.com"><button id="resetRequestBtn" type="submit">إرسال رابط الاستعادة</button><button class="secondary" id="cancelResetBtn" type="button">إلغاء</button></form><div id="resetMessage" aria-live="polite"></div></section><section id="passwordRecoveryPanel" class="hidden"><h2>تعيين كلمة مرور جديدة</h2><form id="passwordRecoveryForm"><label for="newPassword">كلمة المرور الجديدة</label><input id="newPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="8 أحرف على الأقل"><label for="confirmPassword">تأكيد كلمة المرور</label><input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" required placeholder="أعد كتابة كلمة المرور"><button id="saveNewPasswordBtn" type="submit">حفظ كلمة المرور</button></form><div id="passwordRecoveryMessage" aria-live="polite"></div></section><section id="signupPanel" class="hidden"><h2>تسجيل فرد جديد</h2><form id="signupForm"><label for="signupName">الاسم الكامل</label><input id="signupName" maxlength="160" required placeholder="الاسم كما يُعرف في العائلة"><label for="signupEmail">البريد الإلكتروني</label><input id="signupEmail" type="email" autocomplete="email" required placeholder="name@example.com"><label for="signupPhone">رقم الهاتف مع مفتاح الدولة</label><input id="signupPhone" type="tel" autocomplete="tel" required placeholder="+9627XXXXXXXX"><label for="signupPassword">كلمة المرور</label><input id="signupPassword" type="password" minlength="8" autocomplete="new-password" required><button id="signupBtn" type="submit">إرسال طلب التسجيل</button><button class="secondary" type="button" id="cancelSignupBtn">إلغاء</button></form><div id="signupMessage" aria-live="polite"></div></section><div id="loginMessage" aria-live="polite"></div></section>
 <section id="familyPanel" class="hidden">
@@ -257,8 +413,9 @@ body.is-tree-fullscreen{overflow:hidden}
 <div id="statsContent"><p class="small">جارٍ احتساب الإحصاءات من السجلات المعتمدة...</p></div>
 <p id="visitStats" class="stats-footnote" aria-live="polite">جارٍ تحميل إحصاءات الزيارات...</p>
 </section>
-<div id="tree-container" style="position:relative;display:flex;flex-direction:column;flex:1 1 0;min-height:0;">
+<div id="tree-container" style="position:relative;flex:1 1 auto;min-height:350px;">
 <div id="tree-right-rail" class="tree-right-rail" aria-label="أدوات التحكم بالشجرة">
+<button type="button" id="openFiveBtn" title="فتح الفروع الأولى">٥</button>
 <button type="button" id="expandBtn" title="فتح كل الفروع">＋</button>
 <button type="button" id="collapseBtn" title="إغلاق كل الفروع">−</button>
 <button type="button" id="zoomOutBtn" title="تصغير">−</button>
@@ -318,33 +475,19 @@ function statsCard(label,value,note=''){
 }
 
 async function recordFamilyVisit(){
- if(visitRecordedInPage)return;
- const year=new Date().getFullYear();
- const key='basyouni_authorized_visit_'+year;
- let alreadyCounted=false;
- let sessionMarker=false;
- try{alreadyCounted=sessionStorage.getItem(key)==='1';if(!alreadyCounted){sessionStorage.setItem(key,'1');sessionMarker=true;}}catch(_){}
+ // Deliberately disabled in the preview: do not read or increment production visit counters.
  visitRecordedInPage=true;
  const target=$('visitStats');
- if(target)target.textContent='جارٍ تحديث عدد الزيارات المسجلة...';
- try{
-  const rpcName=alreadyCounted?'get_family_visit_count':'increment_family_visit';
-  const {data,error}=await db.rpc(rpcName);
-  if(error)throw error;
-  const count=Number(data);
-  if(!Number.isSafeInteger(count)||count<0)throw new Error('تعذر التحقق من قيمة العداد.');
-  if(target)target.textContent='الزيارات المسجلة هذا العام: '+count.toLocaleString('ar-JO')+' · تُحتسب مرة واحدة لكل جلسة متصفح بعد التحقق من صلاحية الدخول.';
- }catch(error){
-  visitRecordedInPage=false;
-  if(sessionMarker){try{sessionStorage.removeItem(key);}catch(_){}}
-  if(target)target.textContent='تعذر تحميل إحصاءات الزيارات حالياً.';
-  console.warn('Family visit counter unavailable',error);
- }
+ if(target)target.textContent='عداد الزيارات معطّل في نسخة الاختبار الآمنة.';
+}
+
+function isDeceasedPerson(person){
+ return Boolean(person&&(deceasedCodes.has(codeOf(person))||String(person.death_date||'').trim()));
 }
 
 function renderStats(){
  const total=members.length;
- const deceased=members.filter(m=>deceasedCodes.has(codeOf(m))).length;
+ const deceased=members.filter(isDeceasedPerson).length;
  const noDeath=total-deceased;
  const year=String(new Date().getFullYear());
  const addedThisYear=members.filter(m=>String(m.created_at||'').slice(0,4)===year).length;
@@ -364,13 +507,13 @@ function renderStats(){
   const root=members.find(m=>codeOf(m)===branch.code);
   if(!root)return '';
   const people=subtreeMembers(branch.code);
-  const dead=people.filter(m=>deceasedCodes.has(codeOf(m))).length;
+  const dead=people.filter(isDeceasedPerson).length;
   const direct=members.filter(m=>parentOf(m)===branch.code).sort((a,b)=>codeOf(a).localeCompare(codeOf(b),'en',{numeric:true}));
   const children=direct.map(child=>{
-   const sub=subtreeMembers(codeOf(child));const subDead=sub.filter(m=>deceasedCodes.has(codeOf(m))).length;
-   return '<div class="stats-subbranch"><strong>'+escapeHtml(nameOf(child))+'</strong><span>'+sub.length.toLocaleString('ar-JO')+'</span><div class="stat-note">متوفون ضمن القائمة: '+subDead.toLocaleString('ar-JO')+'</div></div>';
+   const sub=subtreeMembers(codeOf(child));const subDead=sub.filter(isDeceasedPerson).length;
+   return '<div class="stats-subbranch"><strong>'+escapeHtml(nameOf(child))+'</strong><span>'+sub.length.toLocaleString('ar-JO')+'</span><div class="stat-note">متوفون حسب السجلات والقائمة: '+subDead.toLocaleString('ar-JO')+'</div></div>';
   }).join('');
-  return '<section class="stats-branch"><h3>'+escapeHtml(branch.label)+'</h3><div class="stat-number">'+people.length.toLocaleString('ar-JO')+'</div><div class="stat-note">إجمالي أفراد الفرع المسجلين · متوفون ضمن القائمة: '+dead.toLocaleString('ar-JO')+'</div><div class="stats-subbranches">'+(children||'<p class="small">لا توجد فروع فرعية مسجلة.</p>')+'</div></section>';
+  return '<section class="stats-branch"><h3>'+escapeHtml(branch.label)+'</h3><div class="stat-number">'+people.length.toLocaleString('ar-JO')+'</div><div class="stat-note">إجمالي أفراد الفرع المسجلين · متوفون حسب السجلات والقائمة: '+dead.toLocaleString('ar-JO')+'</div><div class="stats-subbranches">'+(children||'<p class="small">لا توجد فروع فرعية مسجلة.</p>')+'</div></section>';
  }).join('');
  $('statsContent').innerHTML=
   '<div class="stats-grid">'+
@@ -378,8 +521,8 @@ function renderStats(){
   statsCard('الأسماء الفريدة',normalizedNames.size,'بعد توحيد اختلافات كتابة الحروف العربية')+
   statsCard('ملفات تحتوي تفاصيل إضافية',hasDetails,'مهنة أو تواريخ أو مكان ميلاد أو نبذة أو صورة')+
   statsCard('أضيفوا خلال السنة الحالية',addedThisYear,'وفق تاريخ إنشاء السجل')+
-  statsCard('المتوفون المحددون في القائمة',deceased,'وفق قائمة الوفيات المعتمدة للعائلة')+
-  statsCard('لم تُحدد وفاتهم في القائمة',noDeath,'لا يعني ذلك أنهم جميعاً أحياء')+
+  statsCard('المتوفون حسب تاريخ الوفاة أو القائمة المعتمدة',deceased,'وفق تاريخ الوفاة المسجل أو القائمة العائلية المعتمدة')+
+  statsCard('لم يُسجل تاريخ وفاتهم أو يُحددوا في القائمة',noDeath,'لا يعني ذلك أنهم جميعاً أحياء')+
   '</div><section class="stats-branch top-names"><h3>أكثر 10 أسماء تكراراً</h3>'+topNamesMarkup+'</section>'+
   '<div class="stats-branches">'+branchMarkup+'</div>'+
   '<p class="stats-footnote">تُحسب أعداد الفروع من علاقات الأب والابن المسجلة، ويشمل عدد كل فرع الجدّ وأحفاده. هذه إحصاءات السجلات الحالية وليست إقراراً باكتمال حصر جميع أفراد العائلة.</p>';
@@ -442,7 +585,7 @@ function renderNode(person,query,seen,depth=1){
  if(query&&!matches&&!childHtml)return '';
  const hasInfo=['occupation','birth_date','birth_place','death_date','bio','photo_url'].some(k=>person[k]!==null&&person[k]!==undefined&&String(person[k]).trim()!=='');
  const infoClass=hasInfo?'has-info':'';
- const nameMarkup=`<span class="tree-name ${infoClass} ${deceasedCodes.has(key) ? "is-deceased" : ""}">${escapeHtml(name)}</span>`;
+ const nameMarkup=`<span class="tree-name ${infoClass} ${isDeceasedPerson(person) ? "is-deceased" : ""}">${escapeHtml(name)}</span>`;
  const nodeId='member-'+key.replace(/[^a-zA-Z0-9_-]/g,'_');
  const isOpen=Boolean(query||depth===1);
 
@@ -461,14 +604,23 @@ function renderNode(person,query,seen,depth=1){
 }
 
 function applyInitialFiveBranches(){
- const detailsList=[...document.querySelectorAll('#tree details')];
- detailsList.forEach(d=>{d.open=false;});
- detailsList.filter(d=>Number(d.dataset.depth||1)===1).forEach(d=>{d.open=true;});
- let openedCount=0;
- for(const d of detailsList){
-  if(Number(d.dataset.depth||1)<=1)continue;
-  if(openedCount>=5)break;
-  d.open=true;openedCount++;
+ const allDetails=[...document.querySelectorAll('#tree details')];
+ allDetails.forEach(d=>{d.open=false;});
+
+ const openBranch=code=>{
+  const node=document.getElementById('member-'+String(code).replace(/[^a-zA-Z0-9_-]/g,'_'));
+  const details=node?.querySelector(':scope > details');
+  if(details)details.open=true;
+ };
+ ['1','11','111','1111','1112'].forEach(openBranch);
+
+ const level111=document.getElementById('member-111');
+ const children=level111?.querySelector(':scope > details > .tree-children');
+ if(children){
+  [...children.querySelectorAll(':scope > .tree-node')].slice(0,5).forEach(node=>{
+   const details=node.querySelector(':scope > details');
+   if(details)details.open=true;
+  });
  }
  syncToggleIcons();
 }
@@ -476,7 +628,35 @@ function applyInitialFiveBranches(){
 function autoCenterTree(){
  const viewport=$('tree'),root=viewport&&viewport.querySelector('.tree-root');
  if(!viewport||!root)return;
- requestAnimationFrame(()=>requestAnimationFrame(()=>centerTree(root)));
+ // In an RTL tree inside an LTR scroll viewport, the logical start is the
+ // right edge. Start there so the root ancestors are fully visible on phones.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(!root.isConnected)return;
+  const maxLeft=Math.max(0,viewport.scrollWidth-viewport.clientWidth);
+  viewport.scrollTo({left:maxLeft,top:0,behavior:'auto'});
+ }));
+}
+
+function toggleDetailsKeepingPosition(details){
+ const viewport=$('tree');
+ const summary=details?.querySelector(':scope > summary');
+ if(!viewport||!details||!summary)return;
+ const before=summary.getBoundingClientRect();
+ details.open=!details.open;
+ syncToggleIcons();
+ // Wait for the opened/closed descendants to finish layout, then compensate
+ // for any movement of the clicked summary in both scroll directions.
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(!summary.isConnected||!viewport.isConnected)return;
+  const after=summary.getBoundingClientRect();
+  const dx=after.left-before.left;
+  const dy=after.top-before.top;
+  const maxLeft=Math.max(0,viewport.scrollWidth-viewport.clientWidth);
+  const maxTop=Math.max(0,viewport.scrollHeight-viewport.clientHeight);
+  const nextLeft=Math.max(0,Math.min(maxLeft,viewport.scrollLeft+dx));
+  const nextTop=Math.max(0,Math.min(maxTop,viewport.scrollTop+dy));
+  viewport.scrollTo({left:nextLeft,top:nextTop,behavior:'auto'});
+ }));
 }
 
 function bindTreeEvents(){
@@ -492,12 +672,18 @@ function bindTreeEvents(){
    e.stopPropagation();
    const details=toggleBtn.closest('details');
    if(!details)return;
-   details.open=!details.open;
-   syncToggleIcons();
-   if(details.open){
-    const summary=details.querySelector(':scope > summary');
-    centerTree(summary||details);
-   }
+   toggleDetailsKeepingPosition(details);
+   return;
+  }
+
+  // Tapping the person's name toggles the branch while preserving that
+  // person's exact on-screen position; buttons inside summary keep their actions.
+  const summary=e.target.closest('summary');
+  if(summary&&!e.target.closest('button')){
+   e.preventDefault();
+   e.stopPropagation();
+   const details=summary.closest('details');
+   if(details)toggleDetailsKeepingPosition(details);
    return;
   }
 
@@ -526,7 +712,7 @@ function bindTreeEvents(){
  },true);
 }
 
-function renderTree(){
+function renderTree(options={}){
  bindTreeEvents();
  const q=$('search').value.trim();const roots=members.filter(m=>parentOf(m)===null);
  const html=roots.map(m=>renderNode(m,q,new Set())).filter(Boolean).join('');
@@ -543,7 +729,7 @@ function renderTree(){
    $('editPanelBtn').disabled=false;
   }
  }
- if(!q&&!initialTreePositioned){
+ if(!q&&(!initialTreePositioned||options.restoreInitialBranches)){
   initialTreePositioned=true;
   applyInitialFiveBranches();
   autoCenterTree();
@@ -591,8 +777,8 @@ async function renderProfile(p){
  const photoMarkup=photo||'<div class="profile-photo-placeholder" aria-hidden="true">👤</div>';
  const bio=p.bio?`<div class="profile-item profile-bio"><strong>نبذة عنه</strong><span>${escapeHtml(p.bio)}</span></div>`:'';
  panel.innerHTML=`<h2>الملف الشخصي</h2><div class="profile-card">${photoMarkup}<div class="profile-details">${field('الاسم الكامل',nameOf(p))}${field('المهنة',p.occupation)}${field('تاريخ الميلاد',p.birth_date)}${field('العمر',ageAt(p.birth_date,p.death_date))}${field('مكان الميلاد',p.birth_place)}${field('تاريخ الوفاة',p.death_date)}${bio}</div></div>`;
- // innerHTML أعلاه يستبدل زر الإغلاق؛ أعد إنشاءه بعد تحديث المحتوى.
- openModal('profilePanel');
+ // إعادة زر الإغلاق بعد استبدال محتوى اللوحة، دون إعادة فتحها أو خطف التركيز.
+ ensureModalCloseButton(panel,false);
 }
 
 // Global Auth & Event Logic
@@ -658,7 +844,7 @@ $('loginForm').addEventListener('submit',async e=>{
 $('editPanelBtn').addEventListener('click',()=>{if(!selectedPersonCode)return;const p=members.find(m=>codeOf(m)===selectedPersonCode);if(!p)return;$('personSelect').value=selectedPersonCode;$('personName').value=nameOf(p);fillProposalFields(p);openModal('suggestPanel');});
 $('statsToggleBtn').addEventListener('click',()=>{const panel=$('statsPanel');const opening=panel.classList.contains('hidden');if(opening){renderStats();openModal('statsPanel');}else closeModal('statsPanel');});
 $('closeStatsBtn').addEventListener('click',()=>{closeModal('statsPanel');$('statsToggleBtn').focus();});
-$('searchToggleBtn').addEventListener('click',()=>{const panel=$('searchPanel');const opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);panel.classList.toggle('search-floating',opening);if(opening){$('search').focus();}else{$('search').value='';$('searchResults').innerHTML='';renderTree();}});
+$('searchToggleBtn').addEventListener('click',()=>{const panel=$('searchPanel');const opening=panel.classList.contains('hidden');panel.classList.toggle('hidden',!opening);panel.classList.toggle('search-floating',opening);if(opening){$('search').focus();}else{$('search').value='';$('searchResults').innerHTML='';hadSearchQuery=false;renderTree({restoreInitialBranches:true});}});
 
 function centerTree(target){
  const viewport=$('tree');if(!viewport||!target)return;
@@ -666,42 +852,58 @@ function centerTree(target){
   if(!target.isConnected)return;
   const r=target.getBoundingClientRect(),v=viewport.getBoundingClientRect();
   if(!r.width&&!r.height)return;
-  const currentLeft=viewport.scrollLeft,currentTop=viewport.scrollTop;
-  const dx=(r.left+r.width/2)-(v.left+v.width*.5),dy=(r.top+r.height/2)-(v.top+v.height*.46);
-  const maxLeft=Math.max(0,viewport.scrollWidth-viewport.clientWidth),maxTop=Math.max(0,viewport.scrollHeight-viewport.clientHeight);
-  const nextLeft=Math.max(-maxLeft,Math.min(0,currentLeft+dx)),nextTop=Math.max(0,Math.min(maxTop,currentTop+dy));
+  const dx=(r.left+r.width/2)-(v.left+v.width*.5);
+  const dy=(r.top+r.height/2)-(v.top+v.height*.46);
+  const maxLeft=Math.max(0,viewport.scrollWidth-viewport.clientWidth);
+  const maxTop=Math.max(0,viewport.scrollHeight-viewport.clientHeight);
+  // #tree uses an LTR scroll coordinate system; the family tree itself stays RTL.
+  const nextLeft=Math.max(0,Math.min(maxLeft,viewport.scrollLeft+dx));
+  const nextTop=Math.max(0,Math.min(maxTop,viewport.scrollTop+dy));
   viewport.scrollTo({left:nextLeft,top:nextTop,behavior:'smooth'});
  };
  requestAnimationFrame(()=>requestAnimationFrame(run));
 }
 
 let pageZoom=75;
-function setPageZoom(value){pageZoom=Math.max(30,Math.min(100,value));$('tree').style.setProperty('--tree-zoom',String(pageZoom/100));$('zoomLevel').textContent=pageZoom+'%';}
+function setPageZoom(value){pageZoom=Math.max(20,Math.min(100,value));$('tree').style.setProperty('--tree-zoom',String(pageZoom/100));$('zoomLevel').textContent=pageZoom+'%';}
 function fitTree(){
- const viewport=$('tree'),root=viewport.querySelector('.tree-root');if(!root)return;
- setPageZoom(75);
+ const viewport=$('tree'),root=viewport&&viewport.querySelector('.tree-root');if(!viewport||!root)return;
+ setPageZoom(100);
  requestAnimationFrame(()=>{
-  const availableW=Math.max(150,viewport.clientWidth-40),availableH=Math.max(150,viewport.clientHeight-60);
-  const contentW=Math.max(root.scrollWidth,root.getBoundingClientRect().width),contentH=Math.max(root.scrollHeight,root.getBoundingClientRect().height);
-  const factor=Math.min(1,availableW/contentW,availableH/contentH);
-  setPageZoom(Math.max(30,Math.floor(factor*100)));
-  requestAnimationFrame(()=>centerTree(root));
+  const cs=getComputedStyle(viewport);
+  const padX=(parseFloat(cs.paddingLeft)||0)+(parseFloat(cs.paddingRight)||0);
+  const padY=(parseFloat(cs.paddingTop)||0)+(parseFloat(cs.paddingBottom)||0);
+  const availableW=Math.max(120,viewport.clientWidth-padX-12);
+  const rect=root.getBoundingClientRect();
+  const actualW=rect.width||0;
+  if(!Number.isFinite(actualW)||actualW<=0)return;
+  // Keep labels readable. A tall or wide family tree should scroll inside the
+  // viewport, not force every node to shrink to fit the phone.
+  const widthFit=availableW/actualW;
+  const readableScale=Math.max(0.68,Math.min(0.90,widthFit));
+  const computedZoom=Math.floor(readableScale*100);
+  setPageZoom(computedZoom);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>autoCenterTree()));
  });
 }
 setPageZoom(pageZoom);
 $('zoomInBtn').addEventListener('click',()=>setPageZoom(pageZoom+5));
 $('zoomOutBtn').addEventListener('click',()=>setPageZoom(pageZoom-5));
-$('centerTreeBtn').addEventListener('click',()=>{const root=$('tree').querySelector('.tree-root');if(root)centerTree(root);});
+$('centerTreeBtn').addEventListener('click',()=>autoCenterTree());
 
 const familyPanel=$('familyPanel');
+function ensureModalCloseButton(panel,focus=false){
+ if(!panel)return;
+ if(!panel.querySelector('[data-modal-close]')){
+  const close=document.createElement('button');close.type='button';close.className='modal-close';close.textContent='×';close.setAttribute('aria-label','إغلاق النافذة');close.dataset.modalClose='true';panel.prepend(close);
+ }
+ if(focus)panel.querySelector('[data-modal-close]')?.focus();
+}
 function openModal(id){
  const panel=$(id);if(!panel)return;
  panel.classList.remove('hidden');panel.classList.add('modal-layer');
  document.body.classList.add('modal-active');
- if(!panel.querySelector('[data-modal-close]')){
-  const close=document.createElement('button');close.type='button';close.className='modal-close';close.textContent='×';close.setAttribute('aria-label','إغلاق النافذة');close.dataset.modalClose='true';panel.prepend(close);
- }
- panel.querySelector('[data-modal-close]')?.focus();
+ ensureModalCloseButton(panel,true);
 }
 function closeModal(id){
  const panel=$(id);if(!panel)return;
@@ -746,7 +948,8 @@ document.addEventListener('click',event=>{
 },true);
 
 $('logoutBtn').addEventListener('click',async()=>{try{if(fullscreenActive())await toggleTreeFullscreen();await db.auth.signOut();members=[];$('familyPanel').classList.add('hidden');$('loginPanel').classList.remove('hidden');}catch(error){console.error('Sign out failed',error);}});
-$('search').addEventListener('input',renderTree);$('searchBtn').addEventListener('click',()=>{renderTree();const first=$('searchResults').querySelector('button');if(first)first.focus();});$('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('searchBtn').click();}});
+let hadSearchQuery=false;
+$('search').addEventListener('input',()=>{const q=$('search').value.trim();const clearedManually=hadSearchQuery&&!q;hadSearchQuery=Boolean(q);renderTree({restoreInitialBranches:clearedManually});});$('searchBtn').addEventListener('click',()=>{renderTree();const first=$('searchResults').querySelector('button');if(first)first.focus();});$('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('searchBtn').click();}});
 $('expandBtn').addEventListener('click',()=>{document.querySelectorAll('#tree details').forEach(x=>x.open=true);syncToggleIcons();});$('collapseBtn').addEventListener('click',()=>{document.querySelectorAll('#tree details').forEach(x=>x.open=false);syncToggleIcons();});
 $('personSelect').addEventListener('change',()=>{const p=members.find(m=>codeOf(m)===$('personSelect').value);if(p){$('personName').value=nameOf(p);fillProposalFields(p);}else $('personName').value='';});$('addChildBtn').addEventListener('click',()=>{if(!canSuggestChildren||!selectedPersonCode)return;$('childParentSelect').value=selectedPersonCode;openModal('childSuggestionPanel');});
 $('childParentSelect').addEventListener('change',()=>{const p=members.find(m=>codeOf(m)===$('childParentSelect').value);if(p)selectPerson(codeOf(p));});
@@ -819,7 +1022,7 @@ async function start(){
  $('suggestPanel').classList.toggle('hidden',!canSuggestChildren);$('childSuggestionPanel').classList.toggle('hidden',!canSuggestChildren);$('addChildBtn').classList.toggle('hidden',!canSuggestChildren);$('reviewChildrenBtn').classList.toggle('hidden',!isFamilyAdmin);$('childReviewPanel').classList.add('hidden');
  const loaded=await loadFamily();
  if(!loaded){denyFamilyAccess('تعذر التحقق من صلاحية عرض الشجرة أو تحميل بياناتها. لم يتم عرض أي بيانات.');return false;}
- $('visitStats').textContent='نسخة معاينة: لا يتم تسجيل الزيارات في هذه الصفحة.';$('loginPanel').classList.add('hidden');$('familyPanel').classList.remove('hidden');
+ await recordFamilyVisit();$('loginPanel').classList.add('hidden');$('familyPanel').classList.remove('hidden');
  updateFullscreenUI(false);requestAnimationFrame(()=>fitTree());
  if(isFamilyAdmin)await refreshChildReviewQueue();return true;
 }
